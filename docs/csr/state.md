@@ -755,8 +755,24 @@ cores**, so ~48 is the right ask - not the 64 used, and not the 24-32 that
 Peak RSS **74.9 GiB**, so 128G was right and the table's 96G would have been
 tight. 1:05-1:16 each, 305 core-h allocated and 194 used. **¶346's prop for 64
 cores was ¶60, retracted at ¶70; see `retractions.md`.** The barrier is
-`bar11 - bar01`. Open: step 4's larger basis, the QM-region question above, and
-leg 2.
+`bar11 - bar01`.
+
+**¶348: THE QM-REGION QUESTION IS ANSWERED AND IT IS A RULE VIOLATION.** Of the
+14 atoms within 3.0 Å of Zn1 in `scan_01`, twelve are QM and **four are not:
+`HOH D:3095` (O at 2.705, H2 2.886) and `HOH D:3171` (O at 2.791, H1 2.427)**.
+`*qmreg_michrks` (`site.yaml`:471) has **no chain D entry at all**, so no water
+is QM anywhere on leg 1. **The gate misses this because its radius is 2.50 Å**,
+where the donors are exactly four (His88 NE2 2.058, His164 NE2 2.007, O01 1.779,
+O2x 2.226, all QM) and `range [4, 5]` passes - while the user's rule is stated at
+**3.0 Å** ("cannot be modelled by MM and require QM"). The violation lives in the
+2.50-3.00 Å band and nothing in the pipeline checks that sphere. These waters are
+the **leading candidate** for `scan_15`'s -13.586 MM term (D:3171 moves 1.652 Å
+to scan_15, D:3095 0.851 Å, both more than Ser186's 1.078) but **NOT a
+demonstrated cause** - no per-residue MM decomposition was done, and ¶333's
+retraction is the precedent against treating displacement as attribution. **The
+barrier is unaffected** (scan_11's MM term is 3.9). Changing the region is the
+user's call: it would touch every leg-1 section, and ¶323 forbids doing it to
+`bar15` alone. Open: step 4's larger basis, the region decision, and leg 2.
 
 **THE PROBLEM THAT WAS OPEN UNTIL ¶344, AND ITS NAME IN THE LITERATURE
 (¶341).** `saddle1` **held O01-C4x at 2.02 Å (+-0.07) across all 101 frames** -

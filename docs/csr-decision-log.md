@@ -21162,6 +21162,83 @@ says so in its own anchor, and two entries in a row reasoned around it.
 Bunya was still at **915c8ed** when these were read; the pull ¶346 deferred can
 happen now that nothing is running.
 
+**¶348 - ¶347's open question 2 is ANSWERED, and the answer is a standing rule
+being broken: TWO WATERS SIT ON THE ZINC AT 2.71 AND 2.79 Å AND BOTH ARE IN THE
+MM REGION. `*qmreg_michrks` contains no chain D at all. The gate does not catch
+it because the gate's radius is 2.50 Å and the user's rule radius is 3.0 Å -
+the violation lives in the band between them.** (2026-11-30, no compute)
+
+Every atom within 3.0 Å of Zn1 in `scan_01`, by direct distance from the zinc at
+(25.224, 35.608, 53.380), all 14 of them - which is exactly the count
+`shell_shift.py`'s 0-3 Å shell reports, so the two tools agree:
+
+    atom   residue        d/Å    in *qmreg_michrks?
+    NE2    HIS A  88    2.058    yes
+    CE1    HIS A  88    2.858    yes
+    NE2    HIS A 164    2.007    yes
+    CE1    HIS A 164    2.731    yes
+    HE1    HIS A 164    2.884    yes
+    HG     SER A 186    2.833    yes
+    O01    OH  C   2    1.779    yes   (the nucleophile)
+    H03    OH  C   2    2.360    yes
+    O2x    mer C   1    2.226    yes   (the scissile carbonyl)
+    ZN     ZN  B   1    0.000    yes
+    O      HOH D3095    2.705    **NO**
+    H2     HOH D3095    2.886    **NO**
+    O      HOH D3171    2.791    **NO**
+    H1     HOH D3171    2.427    **NO**
+
+`*qmreg_michrks` (`site.yaml`:471) is `B: {1: ZN}`, `C: {2: OH, 1: mer}` and
+`A: {88, 164 HIS, 92 ASP, 225 ASN, 90 ARG, 226 LYS, 186 SER}`. **There is no
+chain D entry, so no water is QM in any calculation on leg 1** - not the scan,
+not these four single points.
+
+## WHY THE GATE DID NOT CATCH IT
+
+At the gate's **2.50 Å** cut the donors are His88 NE2 2.058, His164 NE2 2.007,
+hydroxide O01 1.779 and carbonyl O2x 2.226 - **exactly four, and all four are
+QM**, so `Zn coordination number, range [4, 5]` passes and
+[[the-michaelis-complex-is-four-coordinate-at-the-zinc]]'s "2 His + hydroxide +
+carbonyl = four" describes this structure correctly at that radius.
+
+The user's rule is stated at a different radius: *"the only thing that needs to
+be restrained are coordinating atoms in the metal's direct environment - roughly
+3 angstroms, as they cannot be modelled by MM and require QM"*, and *"we don't
+use classical MD for coordination - that's a hard rule"*. **In the 2.50-3.00 Å
+band there are two water oxygens and two of their hydrogens, and all four are
+MM.** So the gate and the rule are measuring different spheres, and nothing in
+the pipeline checks the rule's sphere.
+
+## WHAT IT DOES AND DOES NOT EXPLAIN
+
+These two waters are the **leading candidate** for `scan_15`'s -13.586 kcal/mol
+MM term (¶347), and they are candidates with measured displacements:
+`D:3171` moves **1.652 Å** from scan_01 to scan_15 and 1.213 Å to scan_11,
+`D:3095` **0.851** and 0.785 Å. Those are larger than Ser186's 1.078 and
+Asp92's 0.962, on species inside the coordination sphere, described by a
+forcefield.
+
+**But candidate is all it is.** No per-residue decomposition of the MM energy was
+done, and the displacements do not track the MM term monotonically - the waters
+move 0.79-1.21 Å by scan_11 where the MM term is only -3.887, and 0.85-1.65 Å
+by scan_15 where it is -13.586. So they cannot be declared the cause without the
+decomposition, and ¶333's retraction is the precedent for not making that leap:
+a displacement measurement is not an energy attribution.
+
+**The barrier does not rest on this.** `scan_11`'s MM term is -3.887, 17.1% of
+the barrier, which passes Sun & Ryde either way. What rests on it is the
+**intermediate** at 15.306, and leg 2, which starts there.
+
+## WHAT IS NOT PROPOSED HERE
+
+Putting the two waters in the QM region would be a change to the QM region on
+every leg-1 section, which is outside mcube defaults and is the user's call, not
+mine - and ¶323's rule is that a comparison with a second variable changed
+decides nothing, so it cannot be done to `bar15` alone. Recorded as a finding
+with its measurement, for the user to decide. Also unresolved, and older: the
+six-coordinate zinc at 3 Å is the same artefact ¶52, ¶191 and ¶256 kept
+meeting, and ¶256 saw "three waters resident at 100%" on the product arm.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

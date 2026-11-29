@@ -117,7 +117,10 @@ step 4.
 `scan_15`'s MM term is **-13.586 kcal/mol, 88.8% of that point's total**, and the
 movers are first-shell - the nucleophile 2.003 Å, a water 1.652 Å at 2.79 Å
 from Zn1, Ser186 1.078, Asp92 0.962. That is Sun & Ryde's *other* branch:
-chemistry described by MM, i.e. **the QM region may be too small**, which is a
+chemistry described by MM, i.e. **the QM region may be too small** - and ¶348
+confirmed it is, by measurement: **both of those waters are outside
+`*qmreg_michrks`, which has no chain D entry at all**
+([[two-zinc-coordinating-waters-are-outside-the-qm-region]]). That is a
 question about the region and not about the barrier, since `scan_11`'s MM term is
 3.9 rather than 13.6. The intermediate itself moves from 0.854 kcal/mol at GFN2
 to **15.306** at DFT, its well below the top shrinking 13.676 → 7.400.
@@ -130,6 +133,7 @@ so it cancels. It says nothing about leg 2, which has no barrier to score:
 `ringopen` climbs monotonically to 53.03 kcal/mol with no interior maximum.
 
 ## Supported by
+- [[two-zinc-coordinating-waters-are-outside-the-qm-region]]
 - [[far-field-environment-energy-is-not-part-of-the-barrier]]
 - [[our-stage-energies-are-not-on-a-common-surface]]
 
