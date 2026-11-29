@@ -21239,6 +21239,10 @@ with its measurement, for the user to decide. Also unresolved, and older: the
 six-coordinate zinc at 3 Å is the same artefact ¶52, ¶191 and ¶256 kept
 meeting, and ¶256 saw "three waters resident at 100%" on the product arm.
 
+**Bunya is now at `768d2f2` on `fix/pipeline-review`, clean and level with
+origin** - the pull ¶346 deferred while four jobs held `src/mcube/*.py` open.
+`.cc/` is untracked there and is not ours to touch.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
