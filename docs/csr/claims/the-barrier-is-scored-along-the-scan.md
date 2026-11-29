@@ -1,8 +1,8 @@
 ---
 type: claim
 status: supported
-entries: [¶235, ¶308, ¶332, ¶341, ¶344, ¶346]
-checked: [¶344, ¶346]
+entries: [¶235, ¶308, ¶332, ¶341, ¶344, ¶346, ¶347]
+checked: [¶344, ¶347]
 ---
 
 # Leg 1's barrier is scored along the scan, and no freely optimised structure enters it
@@ -48,6 +48,14 @@ an assumption about cancellation. A free optimisation releases that strain at on
 point only, which is the entire defect behind `saddle1` finishing 6.38 kcal/mol
 below its own reactant ([[our-stage-energies-are-not-on-a-common-surface]]).
 
+**¶347 TESTED THIS AND IT HELD.** The barrier's MM term came out
+**-3.887 kcal/mol - 17.1% of the barrier, 14.6% of the QM term** - against
+`saddle1`'s 18.41, which exceeded the barrier it sat in. And `shell_shift.py` on
+scan_01 → scan_15, the pair ¶344 never measured, gives **96.2% of the squared
+displacement inside 8 Å**, 3.1% in 8-12 Å, and exactly 0.000 Å beyond 16 Å -
+the same radial shape as to the top, so the far field does not move with the
+reaction anywhere on leg 1.
+
 So the fix is to stop differencing a freely optimised point against a scan point,
 not to freeze anything. A frozen-splice construction is what ¶332 itself flagged
 as introducing its own bias, and it would be solving a problem the scan does not
@@ -67,9 +75,12 @@ region at 0.8 kcal/mol average, 1.6 maximum, and the chemistry here is inside
     maximum       `scan_11`, 14.237 kcal/mol at O01-C4x 2.0302 Å
     intermediate  `scan_15`, 0.561 kcal/mol at 1.45 Å, also `ringopen`'s input,
                   verified to 0.065 kcal/mol
-    barrier       **14.53 kcal/mol at GFN2**; the DFT value comes from
-                  jobs 33876755/56/57/58, submitted and running at ¶346,
-                  as `bar11 - bar01`
+    barrier       **22.71 kcal/mol** (95.0 kJ/mol) at wb97x-v/def2-SVP/MM,
+                  measured ¶347 on jobs 33876755/56/57/58; GFN2 gave 14.53,
+                  so DFT is 1.563× steeper
+    reference     immaterial: 22.706 from `scan_01`, 22.739 from `scan_00`,
+                  a 0.033 spread, and the GFN2 ordering flipped - the
+                  reactant region is FLAT at DFT (¶347)
     level         identical across all four and therefore INHERITED, never
                   stated per section: a barrier is a difference
 
@@ -92,6 +103,24 @@ reasons: ¶340's free reactant minimum and ¶342's reverse scan.
 Unchanged: report a potential-energy barrier as one and **never set it beside a
 free energy**. CphA's ~14 kcal/mol is a PMF, and Melia 2015 measures PE − FE at
 6.3-13.2 kcal/mol in that same enzyme.
+
+## What ¶347 leaves open
+
+**22.71 is not the publishable number.** `docs/qm-levels.md` step 4 asks for
+single points at a **larger basis** for the final energies (its worked example
+names def2-tzvpd); `*sp_only` carries only `sp_cores: 64`, so functional and
+basis fell to the library default. The number answers ¶308's "a total, not a QM
+energy" and its GFN2 objection, and is at ¶215's benchmark level, but it is not
+step 4.
+
+**And the tetrahedral intermediate is a separate question from the barrier.**
+`scan_15`'s MM term is **-13.586 kcal/mol, 88.8% of that point's total**, and the
+movers are first-shell - the nucleophile 2.003 Å, a water 1.652 Å at 2.79 Å
+from Zn1, Ser186 1.078, Asp92 0.962. That is Sun & Ryde's *other* branch:
+chemistry described by MM, i.e. **the QM region may be too small**, which is a
+question about the region and not about the barrier, since `scan_11`'s MM term is
+3.9 rather than 13.6. The intermediate itself moves from 0.854 kcal/mol at GFN2
+to **15.306** at DFT, its well below the top shrinking 13.676 → 7.400.
 
 ## What this does not say
 

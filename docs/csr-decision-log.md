@@ -20963,6 +20963,205 @@ handoff point. **No further job is implied by these finishing** - ¶344 retired
 to score (¶341). The next thing after these numbers is a decision about leg 2,
 not a submission.
 
+**¶347 - LEG 1 HAS A DFT BARRIER: 22.71 kcal/mol. The reference choice turned
+out not to matter (0.033), ¶344's construction is VINDICATED and now beyond its
+own measured scope, and the number is NOT YET PUBLISHABLE because it is
+def2-SVP where `qm-levels.md` step 4 asks for a larger basis. Third and last
+correction to the resource story: ¶346 propped 64 cores on ¶60, whose 96.2% was
+retracted at ¶70 in the same file ¶346 was editing.** (2026-11-30, user:
+"new pane opened, report now")
+
+All four COMPLETED. §sp≠ wb97x-v/def2-SVP/MM, 129 QM atoms, 1259 basis
+functions, charge 2, mult 1, long-range dispersion on, all four SCFs converged,
+zero non-convergence warnings, `.err` carrying only the resource warning below
+and benign `ECP def2-svp not found` lines.
+
+    section  job        geometry   O01-C4x   total (Eh)        elapsed
+    bar00    33876755   scan_00    3.6259    -5317.479961620   01:07:49
+    bar01    33876756   scan_01    3.4809    -5317.479909384   01:05:42
+    bar11    33876757   scan_11    2.0302    -5317.443724973   01:16:24
+    bar15    33876758   scan_15    1.4500    -5317.455517908   01:15:55
+
+## THE NUMBERS, AND ¶317's IDENTITY HOLDS EXACTLY
+
+QM + MM - total is **0.000e+00 Eh in all four**, so the decomposition is exact
+and every term below is a measurement rather than a subtraction of near-equals.
+Relative to `bar01`, in kcal/mol:
+
+    point      dQM       dMM      dTOT     GFN2    DFT-GFN2
+    scan_00   -0.028    -0.004    -0.033   +0.293    -0.326
+    scan_01    0.000     0.000     0.000    0.000     0.000
+    scan_11  +26.593    -3.887   +22.706  +14.530    +8.176
+    scan_15  +28.892   -13.586   +15.306   +0.854   +14.452
+
+**ΔE§ = 22.71 kcal/mol (95.0 kJ/mol)** against GFN2's 14.53, so DFT is
+**1.563× steeper**. No speedup or steepness factor is carried over from ¶58 or
+¶60 to support that - ¶70 forbids quoting those - and the two levels differ
+anyway (wb97x-v here, wB97X-D3(BJ) there).
+
+## THE REFERENCE CHOICE IS IMMATERIAL, WHICH IS WHY IT WAS SCORED
+
+`bar00` was scored beside `bar01` so the choice would show in the results rather
+than be argued in a log entry (¶345). It shows, and the answer is **0.033
+kcal/mol**: 22.706 from `scan_01`, 22.739 from `scan_00`. **The GFN2 ordering
+also FLIPPED** - GFN2 put point 1 below point 0 by 0.293, DFT puts point 0 below
+point 1 by 0.033 - and both are below any meaning we can attach to 0.1 kcal/mol
+here, so the honest statement is that **the reactant region is FLAT at DFT** and
+no reference choice in it changes the barrier. ¶340's free reactant minimum was
+withdrawn for other reasons; this is the measurement that shows it was also
+unnecessary.
+
+## ¶344 IS VINDICATED, AND BEYOND THE SCOPE IT MEASURED
+
+The barrier's MM term is **-3.887 kcal/mol: 17.1% of the barrier, 14.6% of the
+QM term**. Sun & Ryde's criterion is that an MM term *dominating* the barrier
+indicates too small a QM region or an insufficiently relaxed MM region. It does
+not dominate. Set beside `saddle1`, where the MM term fell **18.41** and exceeded
+the barrier it sat in, and beside Kastner & Sherwood's 83.3 against 73.1 kJ/mol,
+ours is 16.3 against 95.0 kJ/mol. **That is what ¶344 predicted and the
+prediction is now tested rather than argued.**
+
+`scan_15`'s MM term is a different matter: **-13.586 kcal/mol, 88.8% of that
+point's total**. On ¶317's rule that is exactly the case that must be
+decomposed, not reported, so `shell_shift.py` was run on the pair ¶344 never
+measured (scan_01 → scan_15, 5 shells, 47,979 atoms):
+
+    shell/Å    01→11 sum d^2   01→15 sum d^2      01→15 max
+     0-3            9.01            15.19          2.003 Å
+     3-6            4.73            10.22          1.240
+     6-8            1.64             6.03          1.027
+    8-12            0.69             1.00          0.235
+    12-16           0.26             0.25          0.201
+    >16            0.000            0.000          0.000
+    ------------------------------------------------------------
+    inside 6 Å      84.1%           77.7%
+    inside 8 Å      94.2%           96.2%
+    in 8-12 Å        4.2%            3.1%
+
+**It is NOT far-field.** 96.2% of the squared displacement is inside 8 Å, the
+8-12 Å shell holds 3.1% with a 0.235 Å maximum, and the 46,164 atoms beyond
+16 Å moved **exactly 0.000 Å** - the frozen set, and a third independent check
+that atom ordering is faithful across these files. The movers are first and
+second shell and they are the reacting atoms: the **nucleophile `C:2:OH` 2.003 Å**,
+water `D:3171` **1.652 Å at 2.79 Å from Zn1**, **Ser186 1.078**, **Asp92 0.962**,
+the substrate 0.900, His164 0.541, the zinc 0.509, Lys226 0.340.
+
+So the radial shape is the SAME all along leg 1 - 84.1% inside 6 Å to the top,
+77.7% to the intermediate - and ¶344's settlement, measured only on
+scan_00 → scan_11, holds to scan_15 as well. **The far field does not move with
+the reaction anywhere on leg 1.**
+
+**But that reading of -13.586 points somewhere specific, and it is Sun & Ryde's
+OTHER branch.** A large MM term carried by first-shell motion is not environment
+error; it is **chemistry being described by MM**, which is the signature of a QM
+region that is too small. The named candidates are on the table above: the waters
+at **2.79 and 2.89 Å from the zinc that move 1.65 and 0.85 Å**. Whether they are
+inside `*qmreg_michrks`'s 129 atoms is the question this raises, and it is a
+question about the region, not about the barrier - `scan_11`'s MM term is 3.9,
+not 13.6, so **the barrier does not depend on the answer**.
+
+## THE INTERMEDIATE CHANGES CHARACTER, WHICH IS LEG 2's PROBLEM
+
+GFN2 put the tetrahedral intermediate **0.854 kcal/mol** above the reactant,
+essentially isoenergetic. DFT puts it at **15.306**, and its well below the
+barrier top goes from **13.676 to 7.400 kcal/mol**. Leg 2 starts from exactly
+this structure, so whatever is decided there now starts 15.3 rather than 0.9
+above the reactant. Nothing is concluded here; recorded because leg 2's open
+question (¶341: no interior maximum over 53 kcal/mol of ring opening) is now a
+question asked from a higher shelf.
+
+## 22.71 IS NOT THE PUBLISHABLE NUMBER, AND THAT GAP IS MINE
+
+`docs/qm-levels.md` sets the ladder, and **step 4 is "single points at a larger
+basis on those geometries for the final energies"**, its worked example naming
+`sp_basis: def2-tzvpd` as *"the reported energy"*. ¶344 said leg 1 goes step 2
+→ step 4, skipping step 3's re-optimisation. **What actually ran is the `sp`
+stage at step 2's basis.** `*sp_only` carries **only `sp_cores: 64`** - no
+functional, no basis - so both fell to the library default, wb97x-v/def2-SVP
+(`sp.py`:26, 129, 203). Using the default was right under the standing rule about
+mcube defaults; **not noticing that the default is not step 4 was not.**
+
+What the number is good for, stated exactly: it answers ¶308's refusal 3 ("a
+total, not a QM energy") and refusal 2's GFN2 objection, it is at the level
+¶215's cluster benchmark used so it is comparable with that calibration point,
+and all four points share it so the difference is sound. **It is not step 4 and
+must not be quoted as the final barrier.** Refusal 1 - the maximum of a driven
+scan is not a transition state - stands untouched.
+
+## RESOURCES: THE THIRD CORRECTION, AND THIS TIME MEASURED ON THESE JOBS
+
+¶345 justified 64 cores by a superlinear ratio; ¶346 withdrew that and propped
+the choice on **¶60's 96.2% efficiency** and ¶62's choice. **`retractions.md`
+line 82 - in the file ¶346 was editing, three lines from where it wrote - says:**
+
+    | ¶60 | DFT at 96.2% efficiency; a DFT/MM single point costs 4-5 h on 16
+    cores | ¶70 - a **mixed** job; 37% on 64 cores, ~26 min per single point,
+    "no speedup factor should be quoted".
+
+And `docs/running-on-bunya.md` - **the file this log's own Resources anchor points
+at** - was corrected on 2026-10-20 to read *"DFT scales, but not to 64 cores"*,
+to measure **36.9/37.2/38.1%** on jobs 30207244/5/6, and to say *"ask for 24-32
+cores for a single point of this size, not 64"* and that 96 GB is the right
+request. mcube printed the same thing at run time, in `.err`:
+
+    [WARNING] 64 CPUs allocated but sp uses about 32; the rest is wasted.
+    See the resources table in docs/running-on-bunya.md.
+
+**Three sources said 64 was wrong before these jobs ran and none was consulted.**
+¶345 went to `sacct`, ¶346 went to the log, and the answer was in the file both
+were pointing at.
+
+**Now the measurement, on these four jobs, which is the first clean one at this
+region size and this functional:**
+
+    job      elapsed   cpu-h   alloc-h   eff%   cores' worth
+    bar00    67.8 min   48.5      72.3   67.0       42.9
+    bar01    65.7       46.4      70.1   66.2       42.4
+    bar11    76.4       51.5      81.5   63.2       40.4
+    bar15    75.9       47.6      81.0   58.8       37.6
+    ----------------------------------------------------------
+    total             194 core-h  305    63.6 mean
+
+**58.8-67.0%, mean 63.6% - NOT the 36.9-38.1% the table predicts and NOT the
+"about 32" the warning asserts.** Most likely because our region is **129 atoms
+at wb97x-v** against the table's **119 at wB97X-D3(BJ)**: a larger SCF
+parallelises better. So the honest ask for THIS calculation is **~48 cores**,
+which is neither the table's 24-32 nor our 64, and the table's row should gain a
+second line rather than be overwritten - it is right for what it measured.
+
+**Memory is the one thing ¶345 got right for the right reason.** Peak RSS
+**74.9 GiB**, above the table's 68 GB, because of the larger region - and the
+table's recommended 96 GB caps PySCF at **76.8 GiB**, which would have been
+tight. **128G was correct here.**
+
+**Time: 1:05-1:16 against the ~26 min predicted**, so ¶346's "111 core-hours"
+for all four was low by **2.7×** - the true figures are 305 allocated and 194
+used, 111 wasted on the over-request.
+
+**The rule this earns, and it is about me rather than about Slurm:** the
+retractions rule says *grep this file for every entry id the draft cites* - and
+¶346 did exactly that, then **introduced ¶60 and ¶62 in the FIX and never
+re-grepped**. A citation added while correcting an entry is a new citation and
+needs the same check. Second: when a tool prints a warning naming a file, open
+the file. Third: `running-on-bunya.md` is the authority on resources, this log
+says so in its own anchor, and two entries in a row reasoned around it.
+
+## WHAT IS OPEN, AND NOTHING IS SUBMITTED
+
+1. **Step 4**: def2-TZVPD single points on these same four geometries. The
+   measurement that fails to answer it is these four def2-SVP points (¶342's
+   rule). Cost scales badly with basis - def2-TZVPD is roughly 2.5× the
+   functions - so on 48 cores expect well over the 1.2 h seen here and size the
+   memory above 128G.
+2. **The QM region question** the -13.586 raises: are the 2.79/2.89 Å waters
+   inside `*qmreg_michrks`? Answerable from the region definition with no
+   compute.
+3. **Leg 2**, unchanged by this except that its starting point is now 15.3
+   kcal/mol up.
+
+Bunya was still at **915c8ed** when these were read; the pull ¶346 deferred can
+happen now that nothing is running.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

@@ -682,7 +682,8 @@ Every one of these was a *reading* failure, not a computing failure.
 ### 4z. THE MECHANISM CHAIN, as of 2026-11-26 — read this before touching leg 1
 
 The one place the live chain is stated. Rewritten after ¶335-¶337 **abandoned
-the NEB**, corrected at ¶341, ¶344, ¶345 and ¶346; if it disagrees with an
+the NEB**, corrected at ¶341, ¶344, ¶345, ¶346 and ¶347; if it disagrees
+with an
 entry below, this is newer.
 
 **¶332 IS SETTLED (¶344): THE BARRIER IS SCORED ALONG THE SCAN, AND THE `ts`
@@ -729,8 +730,33 @@ max_memory 104857 MB` (102.4 GiB, 80% of 128G), the formula carries **one zinc**
 `Charge: 2 Mult: 1`, and `Embedding: elstat` with QM charges zeroed, so ¶317's
 decomposition holds. **DO NOT `git pull` in `$CSROUT/mcube` until these finish** -
 Bunya is at 915c8ed and `src/mcube/*.py` is imported live by four running jobs.
-The barrier is `bar11 - bar01`. **No further job follows from these finishing**;
-the next thing is a decision about leg 2, which still has no interior maximum.
+**¶347: ALL FOUR COMPLETED AND LEG 1 HAS A DFT BARRIER OF 22.71 kcal/mol**
+(95.0 kJ/mol) at wb97x-v/def2-SVP/MM on 129 QM atoms, against GFN2's 14.53, so
+DFT is 1.563× steeper. ¶317's identity is exact in all four (QM+MM-total =
+0.000e+00 Eh). **The reference choice is immaterial - 0.033 kcal/mol** between
+`scan_00` and `scan_01`, and the GFN2 ordering flipped, so the reactant region is
+FLAT at DFT. **¶344 IS VINDICATED AND BEYOND ITS SCOPE**: the barrier's MM term
+is -3.887 (17.1% of the barrier, against `saddle1`'s 18.41 which exceeded its
+own), and `shell_shift.py` on scan_01 → scan_15 - the pair ¶344 never measured -
+gives **96.2% of the displacement inside 8 Å, 3.1% in 8-12 Å, exactly 0.000 Å
+beyond 16 Å**, the same radial shape as to the top. **BUT `scan_15`'s MM term is
+-13.586, 88.8% of that point's total, and it is FIRST-SHELL** (nucleophile
+2.003 Å, a water 1.652 Å at 2.79 Å from Zn1, Ser186 1.078, Asp92 0.962), which
+is Sun & Ryde's other branch: **chemistry described by MM, i.e. the QM region may
+be too small**. The barrier does not depend on that - `scan_11`'s MM term is 3.9,
+not 13.6. The intermediate moves from 0.854 (GFN2) to **15.306** kcal/mol, its
+well below the top shrinking 13.676 → 7.400, which is where leg 2 now starts.
+**22.71 IS NOT THE PUBLISHABLE NUMBER:** `qm-levels.md` step 4 asks for a larger
+basis (its example, def2-tzvpd) and `*sp_only` carries only `sp_cores: 64`, so
+functional and basis fell to the library default. **Resources, corrected a third
+time and now measured on these jobs: 58.8-67.0% efficiency (mean 63.6%) at 64
+cores**, so ~48 is the right ask - not the 64 used, and not the 24-32 that
+`running-on-bunya.md` recommends for a 119-atom job at a different functional.
+Peak RSS **74.9 GiB**, so 128G was right and the table's 96G would have been
+tight. 1:05-1:16 each, 305 core-h allocated and 194 used. **¶346's prop for 64
+cores was ¶60, retracted at ¶70; see `retractions.md`.** The barrier is
+`bar11 - bar01`. Open: step 4's larger basis, the QM-region question above, and
+leg 2.
 
 **THE PROBLEM THAT WAS OPEN UNTIL ¶344, AND ITS NAME IN THE LITERATURE
 (¶341).** `saddle1` **held O01-C4x at 2.02 Å (+-0.07) across all 101 frames** -

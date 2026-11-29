@@ -598,3 +598,42 @@ changed if nothing else changed - check that both sides ran the same calculation
 before explaining the ratio. And before measuring a resource, grep the log for
 the entry that chose it: ¶345 spent a `sacct` pass re-deriving ¶60 and ¶62's
 answer by a worse route, and the detour is where the bad mechanism entered.
+
+## ¶346 - 64 cores for an `sp`, justified by ¶60's 96.2% CPU efficiency
+
+**Withdrawn at ¶347, 2026-11-30. ¶346 was itself the correction of ¶345's
+starvation claim, and it reached for a number this same file had already
+retracted.**
+
+¶346 wrote that the 64-core choice *"stands on older and better evidence: ¶60
+measured DFT at 96.2% CPU efficiency on 16 CPUs and 56 GB of 96, and ¶62 chose
+64 cores on that basis"*. **Line 82 of this file, in the table ¶346 did not
+re-read, says ¶60's 96.2% was retracted at ¶70** - job 30053828 was a *mixed*
+xTB-optimisation-plus-DFT job, so its efficiency was mostly geomeTRIC's linear
+algebra and not the SCF - and adds *"no speedup factor should be quoted"*.
+
+`docs/running-on-bunya.md`, which the decision log's own Resources anchor points
+at, had been corrected on 2026-10-20 to the same effect: **"DFT scales, but not
+to 64 cores"**, 36.9/37.2/38.1% measured on jobs 30207244/5/6, *"ask for 24-32
+cores for a single point of this size, not 64"*. mcube printed it at run time
+too, into every one of the four `.err` files: **"64 CPUs allocated but sp uses
+about 32; the rest is wasted."**
+
+**What ¶347 measured on the four jobs themselves**, which is the first clean
+measurement at 129 QM atoms and wb97x-v rather than 119 and wB97X-D3(BJ):
+**58.8-67.0% efficiency, mean 63.6%**, i.e. 38-43 cores' worth of work; 305
+core-hours allocated against 194 used. So **~48 cores** is the right ask for this
+calculation - the table's 24-32 is right for what the table measured and should
+gain a line rather than be overwritten, and 64 was an over-request by about a
+third rather than by half.
+
+**Not withdrawn:** the 128G. Peak RSS was **74.9 GiB**, above the 68 GB the table
+records for the smaller region, and the table's recommended 96 GB would have
+capped PySCF at 76.8 GiB. ¶345's reason for the headroom - a 129-atom region
+against those runs' smaller one - was right.
+
+**The rule this earns:** the retractions rule is *before writing an entry, grep
+THIS FILE for every entry id the draft cites*. ¶346 obeyed it for the ids in its
+draft and then **introduced ¶60 and ¶62 while fixing the entry, without
+re-grepping**. A citation added during a correction is a new citation. And when a
+tool prints a warning that names a file, open the file.
