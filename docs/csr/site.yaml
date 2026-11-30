@@ -3949,6 +3949,90 @@ sections:
       charge: 2
       rigid_water: false
 
+  # ======================================================================
+  # ¶350: STEP 4. The two points that make the barrier, at a LARGER BASIS.
+  #
+  # `qm-levels.md` step 4 is "single points at a larger basis on those
+  # geometries for the final energies", and ¶347 found that the four `bar*`
+  # points above ran at **def2-SVP** - the library default, because `*sp_only`
+  # carries only `sp_cores` - so they are step 2's basis at the `sp` stage and
+  # **22.71 kcal/mol is not the publishable number**. These two are.
+  #
+  # **Only `scan_01` and `scan_11`, on the user's instruction ("Pair first"),
+  # because the cost was a guess and is now only half-measured.** They are the
+  # minimum that gives a barrier. `bar00` showed the reactant reference is worth
+  # 0.033 kcal/mol (¶347), so nothing is lost by leaving `scan_00` out; and
+  # `scan_15` is the intermediate, which is a leg-2 question and carries an
+  # unexplained -13.586 kcal/mol MM term.
+  #
+  # **THE FUNCTIONAL IS HELD AT wb97x-v DELIBERATELY, AND IS STATED.**
+  # `qm-levels.md`'s worked example pairs def2-tzvpd with `sp_functional: wb97x`
+  # and `sp_dispersion: d3bj`. Taking that verbatim would move the functional AND
+  # the basis at once, and 22.71 would stop being comparable as a basis-only
+  # increment - ¶323's rule, that a comparison with a second variable changed
+  # decides nothing. So: same functional as the `bar*` runs, one variable changed.
+  # No `sp_dispersion` key, because wb97x-v carries VV10 nonlocal correlation in
+  # the functional itself (the runs print "Use Long-range Dispersion correction:
+  # True" with no dispersion key set); adding D3BJ on top would double-count.
+  # Stated rather than inherited because site.yaml already does this for `aspdft`
+  # - the default "is stated anyway" so the published level reads off the section.
+  #
+  # **RESOURCES, from a counted basis rather than a guessed factor.** The QM
+  # region is 129 atoms, composition H67 C38 N12 O10 Zn1 S1, and PySCF counts:
+  #     def2-svp     1224 + 7 link H  = 1259   <- matches the run's own log
+  #     def2-tzvp    2347 + 7 link H  ~ 2389   = 1.90x
+  #     def2-tzvpd   2950 + 7 link H  ~ 3020   = 2.40x
+  # The 1259 reconciles exactly with what `bar11` printed, which is what makes
+  # the other two trustworthy. Measured anchor: 1:05-1:16 wall and **74.9 GiB
+  # peak RSS** at 64 cpus / 128G (¶347).
+  #
+  # `time: 48:00:00` - a DF hybrid SCF scales between N^2 and N^3 here, so
+  # 2.40x the functions is 5.8-13.8x the work: 1.2 h becomes ~7-17 h, and 48 h
+  # is ~3x the top of that band. `general` allows 14 days, so this costs nothing
+  # if it finishes early. `mem: 512G` - the same N^2-N^3 band on 74.9 GiB gives
+  # 0.43-1.0 TB of integrals; 512G hands PySCF **410 GB** (80%), which covers the
+  # N^2 end in core and lets it go outcore gracefully at the N^3 end rather than
+  # dying. The `general` nodes carry 192+ cpus and ~1.5 TB, so 512G is a fraction
+  # of a node and two of these still share one comfortably.
+  #
+  # `cores: 64` unchanged, and the reason is now understood: on these SMT-2 EPYC
+  # nodes `--cpus-per-task=64` is **32 PHYSICAL cores**, which is exactly what
+  # mcube's own run-time warning means by "sp uses about 32". ¶347 measured
+  # 58.8-67.0% against 64 hardware threads at def2-SVP, and a 2.40x larger SCF
+  # gives each thread more work, so efficiency should rise rather than fall.
+  # `sp_memory` stays unset so `pyscf_memory` resolves from the job and prints
+  # what it resolved (¶345).
+  #
+  # Submit separately, never as one section (¶53, ¶62).
+  # ======================================================================
+  tz01:                         # the reactant reference, at step 4's basis
+    stage: sp
+    submit: &tz_submit {partition: general, cores: 64, mem: 512G, time: "48:00:00"}
+    require:
+      equals: {charge: 2, rigid_water: false}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_attack/scan_01.pdb   # O01-C4x 3.4809 Å
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+      sp_functional: wb97x-v
+      sp_basis: def2-tzvpd
+
+  tz11:                         # the maximum; the barrier is tz11 - tz01
+    stage: sp
+    submit: *tz_submit
+    require:
+      same_as: {section: tz01, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_attack/scan_11.pdb   # O01-C4x 2.0302 Å
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+      sp_functional: wb97x-v
+      sp_basis: def2-tzvpd
+
   # ---- The GFN2-vs-DFT cluster benchmark (P1, open since ¶9; built ¶188) ----
   #
   # The question: does GFN2-xTB hold meropenem's 6-(1-hydroxyethyl) oxygen O1x
