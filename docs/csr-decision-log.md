@@ -21243,6 +21243,118 @@ meeting, and ¶256 saw "three waters resident at 100%" on the product arm.
 origin** - the pull ¶346 deferred while four jobs held `src/mcube/*.py` open.
 `.cc/` is untracked there and is not ours to touch.
 
+**¶349 - THE REGION QUESTION IS SETTLED AND THE REGION NEEDS NO CHANGE. Neither
+water is ever a zinc ligand: 6NC5's crystal water sits at 2.14 Å and 5AXO's at
+1.82 Å, ours never come inside 2.51, and this project already ruled that
+something at 2.80 Å from the zinc is second shell. ¶348 called this a standing
+rule being broken; that framing is WITHDRAWN. What the measurement did find is a
+different thing: one water makes a DISCRETE 0.574 Å HOP out of the second shell
+between scan_09 and scan_10, invisible in the energy.** (2026-11-30, user:
+"Region first")
+
+## WHAT A COORDINATING WATER ACTUALLY MEASURES IN THIS ENZYME
+
+The evidence order is crystal first, and the crystals are unambiguous:
+
+    6NC5  HOH493 on the zinc        2.14 Å   (¶159)
+    5AXO  water on Zn1              1.82 Å
+    7UHI  M1, the one real Michaelis complex of this class: NO WATER AT ALL
+          (¶280: CN 3 at 2.6 Å, H,H + ligand O1 2.53)
+
+And this project has already drawn the line at this exact distance, for Asp92:
+*"at 2.80 Å it falls outside 2.5 and is left as the second-shell contact the
+crystal says it is"* - no restraint, not a ligand. **Our two waters are in the
+same position Asp92 was, and were treated inconsistently with it by ¶348.**
+
+## EVERY FRAME, NOT JUST THE REACTANT
+
+`wat.py` over all 16 scan geometries - Zn-O and nucleophile-O for both waters,
+and a count of waters inside the 2.6 Å cutoff ¶280 used:
+
+    frame   D:3095 Zn   to nu    D:3171 Zn   to nu   waters<2.6 Å
+    00        2.741      4.483     2.784      4.076       0
+    01        2.705      4.430     2.791      4.082       0
+    05        2.615      4.280     2.912      4.265       0
+    09        2.670      4.318     3.118      4.599       0
+    10        2.711      4.383   **3.692**    5.314       0
+    11        2.709      4.425     3.709      5.387       0
+    14        2.579      4.555     3.633      5.588       1
+    15      **2.507**    4.565     3.751      5.824       1
+
+**`D:3095` lives in a 2.507-2.741 Å band for the whole reaction** and never
+reaches a bond: at its closest it is **+0.37 Å longer than 6NC5's 2.14** and
++0.69 longer than 5AXO's 1.82. **`D:3171` LEAVES** - 2.78 → 3.75 Å, and its
+distance to the nucleophile goes 4.08 → 5.82 Å. The count inside 2.6 Å is
+**zero for thirteen of sixteen frames** and one for the last two, that one being
+D:3095 at 2.579 and 2.507.
+
+**So at the barrier top and at the intermediate only ONE of the two waters is
+even inside 3 Å.** ¶348's "two waters within 3 Å" is true of `scan_01` and of
+no frame past scan_06.
+
+## WHAT ¶348 GOT WRONG, AND WHY
+
+¶348 is withdrawn in `retractions.md` on its central framing. The error was
+reaching for the user's rule - *"coordinating atoms in the metal's direct
+environment... cannot be modelled by MM and require QM"* - and treating "within
+3 Å" as the operative clause when the operative word is **coordinating**. Nothing
+at 2.7 Å from a zinc is coordinating it, this project had said so about Asp92,
+and the 2.50 Å gate radius ¶348 criticised is **drawing the line in the right
+place**. The conclusion that "the gate misses this" was wrong: there is nothing
+there to miss.
+
+**The rule this earns:** before reporting a standing rule as broken, measure the
+quantity the rule is actually about, and check how this project last applied the
+same rule at the same distance. ¶348 cited a crystal survey (¶280) in its own
+text while contradicting the treatment that survey licensed.
+
+## WHAT THE MEASUREMENT DID FIND, AND IT IS WORTH KEEPING
+
+`D:3171`'s step sizes along the scan:
+
+    +0.007 +0.039 -0.007 +0.042 +0.047 +0.050 +0.050 +0.069 +0.037
+    **+0.574**  +0.017 -0.007 -0.052 -0.017 +0.118
+
+**One step of 0.574 Å against a next-largest of 0.118 - a factor of 4.9 - and
+it is where the water leaves the second shell.** That is a discrete environment
+rearrangement *inside* the scan, between points 9 and 10, two points before the
+maximum. It is Ryde's local-minima problem at **close range**, and ¶344's
+settlement does not cover it: ¶344's argument is that the FAR field does not
+move with the reaction, which these measurements confirm, but a water at 3 Å is
+not far field.
+
+**It leaves no signature in the energy.** The second difference of the GFN2
+profile sits in a tight band of **+0.338 to +0.519 kcal/mol** on the whole rising
+branch, then turns negative approaching the maximum: -0.082, **-1.332 at the
+hop**, -0.502, -1.507, -2.010, -1.455, -1.784. The -1.332 is the first strongly
+negative value, but values of that size are normal either side of the turning
+point - the largest is -2.010 at 11→12 - so **the hop is not resolvable in the
+profile**, and every monitored coordinate runs smooth through it (Zn-O01 1.838 →
+1.874, Ser186 OG-O01 2.639 → 2.671, Zn-O2x 2.072 → 2.017).
+
+So it cannot be shown to contaminate the barrier, and equally **it cannot be
+shown not to**. The honest treatment is to state it as a limitation of an
+adiabatic-mapping barrier, beside ¶308's refusal 1, rather than to claim the
+scan is free of environment rearrangement.
+
+## THE DECISION
+
+**The QM region stands as it is.** Nothing coordinating the zinc is outside it,
+by the crystals' measure and by this project's own precedent, so there is no
+defect to repair and no re-run of leg 1 - which would have been a fresh 16-point
+scan plus four single points to change a region that is correct.
+
+Step 4's larger-basis single points can therefore run on these same four
+geometries whenever the user wants them. Nothing is proposed here and nothing is
+submitted.
+
+**Still open and NOT settled by this:** whether `scan_15`'s -13.586 kcal/mol MM
+term is the hop, the second-shell waters' ordinary motion, or something else. It
+is now less likely to be a QM-region defect, since the species involved are not
+ligands - but no per-residue MM decomposition exists and ¶333's rule stands
+that displacement is not attribution. The barrier at -3.887 remains unaffected
+either way.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

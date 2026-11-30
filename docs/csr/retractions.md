@@ -637,3 +637,43 @@ THIS FILE for every entry id the draft cites*. ¶346 obeyed it for the ids in it
 draft and then **introduced ¶60 and ¶62 while fixing the entry, without
 re-grepping**. A citation added during a correction is a new citation. And when a
 tool prints a warning that names a file, open the file.
+
+## ¶348 - "two waters coordinate the zinc and both are MM: a standing rule broken"
+
+**The FRAMING is withdrawn at ¶349, 2026-11-30. The atom positions it reported
+are correct and are not withdrawn.**
+
+¶348 reported that `HOH D:3095` (O 2.705 Å) and `HOH D:3171` (O 2.791 Å) lie
+within 3.0 Å of Zn1 while `*qmreg_michrks` has no chain D entry, and concluded
+that the user's rule - *"coordinating atoms in the metal's direct environment...
+cannot be modelled by MM and require QM"* - was being broken, and that the
+coordination gate's 2.50 Å radius "misses it".
+
+**Neither water coordinates the zinc, so the rule does not reach them.** A
+coordinating water in this enzyme's own crystals sits at **2.14 Å (6NC5 HOH493)
+or 1.82 Å (5AXO)**; 7UHI's M1, the one real Michaelis complex of the class, has
+**no water on the metal at all** (¶280). Over all 16 scan frames ours never come
+closer than **2.507 Å**, which is +0.37 Å longer than 6NC5's, and `D:3171`
+*leaves*, running 2.78 → 3.75 Å. The count inside ¶280's own 2.6 Å cutoff is
+**zero in 13 of the 16 frames**.
+
+**And this project had already decided the same question at the same distance.**
+Asp92: *"at 2.80 Å it falls outside 2.5 and is left as the second-shell contact
+the crystal says it is"* - not restrained, not a ligand. ¶348 classed two waters
+at 2.705 and 2.791 Å the other way, in an entry that cited ¶280 in its own
+text.
+
+**So the gate is right.** The 2.50 Å radius draws the ligand boundary where the
+crystals put it, and "the gate misses this" is wrong: there is nothing there to
+miss. `*qmreg_michrks` needs no water and leg 1 needs no re-run.
+
+**What survives:** the 14 distances, the absence of chain D from the region, and
+the open question of what carries `scan_15`'s -13.586 kcal/mol MM term - now
+*less* likely to be a QM-region defect, since the movers are not ligands.
+¶349 adds the finding that actually matters: `D:3171` makes a discrete **0.574 Å
+hop** between scan_09 and scan_10, 4.9× its next largest step, which is Ryde's
+local-minima problem at close range and is invisible in the energy profile.
+
+**The rule this earns:** before reporting a standing rule as broken, measure the
+quantity the rule is about - here *coordination*, not proximity - and check how
+this project last applied the same rule at the same distance.
