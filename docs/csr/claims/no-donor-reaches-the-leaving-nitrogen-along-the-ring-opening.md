@@ -1,0 +1,67 @@
+---
+type: observation
+status: supported
+evidence: ours
+entries: [¶352]
+checked: [¶352]
+---
+
+# No proton donor reaches transfer geometry at the leaving nitrogen, on either leg
+
+Enumerated rather than monitored, with `docs/csr/donors_near.py` on all sixteen
+`scan_attack` and all twelve `scan_ringopen` frames: every O-H and N-H whose
+hydrogen comes within 6 Å of `C:1:N1x`, with the **D-H···T angle**, which is what
+separates a short contact from a hydrogen bond. The tool was verified first
+against ¶281's recorded Ser186 OG-HG···O01 of 1.696 Å, which it returns at 170.7°.
+
+    donor              along the ring opening            verdict
+    HOH D:2550 H1      2.654 → 2.460 Å, 120.6 → 120.5°   nearest, never orients
+    HOH D:1902 H1      3.243 → 2.502 Å, 111.6 → 127.7°   only one improving
+    OH  O01   H03      2.460 → 3.090 Å,  79.5 →  93.9°   geminal, recedes
+    mer O1x   H5x      3.449 → 4.024 Å, 107.5 → 104.1°   recedes
+    SER A:186 HG       4.016 Å at 150.8°, then leaves      right angle, too far
+    LYS A:226 NZ       never within 6 Å                    excluded
+
+**Nothing ever adopts a transfer geometry.** The closest contact is held at
+120° across twelve frames; the best-improving one gains 0.74 Å and 16° and still
+arrives at 127.7°.
+
+## Three failures at the same step
+
+Measured with `attack_geom.py` on the same frames:
+
+- **The metal abandons the leaving nitrogen**, Zn···N1x **3.899 → 5.064 Å**. In
+  NDM-1 that charge is stabilised by Zn2, which we do not have.
+- **Both substrate oxygens leave the zinc between `scan_07` and `scan_08`**,
+  Zn-O2x 1.930 → 2.162 and Zn-O01 2.324 → 2.560, so the oxyanion is not held as
+  it forms.
+- **A water does arrive at the metal and on the wrong side**: `HOH D:3095` closes
+  to Zn-O **2.403 Å**, in from the 2.507-2.741 Å resting band
+  ([[the-waters-near-zn1-are-second-shell-not-ligands]]), while sitting **5.052 Å
+  from N1x**.
+
+## Why this is the expected result and not a defect
+
+For meropenem specifically, Das & Nair 2017 (PCCP, 10.1039/C6CP08769H) find the
+donor is a **bulk water that diffuses into the site after ring opening and
+coordinates Zn1**, and the barriers say where the cost is: ring opening 20,
+**water diffusion plus Zn1 coordination 25**, the proton transfer itself 9. A
+relaxed scan along C4x-N1x cannot produce a diffusing water, so this confirms and
+extends ¶107's reading that nothing is positioned to protonate N1x in the
+Michaelis complex.
+
+**So `ringopen`'s monotonic climb to 53.03 kcal/mol is the cost of an
+un-neutralised amide anion, not a barrier**, and its lack of an interior maximum
+is not evidence that ring opening has none.
+
+## What it does not say
+
+It names no donor and computes no route. It is a candidate set with an exclusion
+set, on one pose whose body is 6.11 Å from the experimental mode
+([[aspxtb8-is-substrate-bound-but-not-a-near-attack-complex]]) and with no
+sampling ([[no-crystal-derived-pose-has-ever-been-equilibrated]]), so the waters
+named here are this frame's waters. ¶333's rule applies: a distance is not an
+energy.
+
+## Supports
+- [[question-what-protonates-the-leaving-nitrogen]]

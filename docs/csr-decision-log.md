@@ -21598,6 +21598,156 @@ And leg 2 is untouched by any of this: `ringopen` climbs monotonically to 53.03
 kcal/mol because its coordinate has no proton source, which is a chemistry gap
 and not a geometry one.
 
+**¶352 - PROTON DONORS, SEARCHED RATHER THAN GUESSED, AND LEG 2's 53 kcal/mol IS
+DIAGNOSED: no donor ever reaches transfer geometry, the metal ABANDONS the
+leaving nitrogen (Zn···N1x 3.899 → 5.064 Å) instead of closing on it, both substrate
+oxygens come off the zinc at the same step, and the one water that does arrive at
+the metal lands 5.05 Å from the nitrogen - on the wrong side. The field's answer
+for OUR substrate is a bulk water that diffuses in and coordinates Zn1 AFTER ring
+opening, which is a step a C-N scan cannot produce. So 53 is not a barrier; it is
+the cost of an un-neutralised amide anion.** (2026-11-30, user: "ok research and
+look for potential proton donors"; no compute - existing frames and literature)
+
+## THE TOOL, BECAUSE `monitor` IS AGAIN THE WRONG INSTRUMENT
+
+`scan`'s `monitor` takes atom **pairs chosen before the run**, so it can only
+watch donors somebody already suspected - and the field's answer for meropenem is
+a water that **is not in the active site when the scan starts**. New tool,
+`docs/csr/donors_near.py`, committed: it enumerates every O-H and N-H whose
+hydrogen comes within a radius of a target, with the H···target distance, the
+heavy-atom distance and **the D-H···T angle**, so a short contact at a non-bonding
+angle can be told from a hydrogen bond. Hydrogens are assigned to the nearest N
+or O within 1.25 Å, so waters, hydroxide, substrate hydroxyls and side chains need
+no templates. **Verified before use** against ¶281's recorded number: with the
+nucleophile as target on `aspxtb8_nowat.pdb` it returns Ser186 OG-HG at
+**1.696 Å**, at 170.7°.
+
+## THE CANDIDATE SET, MEASURED ON BOTH LEGS
+
+Nearest donor to N1x, every frame. **Along the attack** (`scan_attack`), and the
+switch at `scan_12` is the tetrahedral intermediate forming:
+
+    frames 00-11   HOH D:2550 H1   2.803 → 2.810 Å at 108.3 → 110.6°  (static)
+    frames 12-15   OH  O01 H03     2.722 → 2.460 Å at  82.2 →  79.6°
+
+**Along the ring opening** (`scan_ringopen`, C4x-N1x 1.486 → 2.800 Å):
+
+    HOH D:2550 H1    2.654 → 2.460 Å    120.6 → 120.5°   closest throughout
+    HOH D:1902 H1    3.243 → 2.502 Å    111.6 → 127.7°   the only one IMPROVING
+    OH  O01   H03    2.460 → 3.090 Å     79.5 →  93.9°   recedes
+    mer O1x   H5x    3.449 → 4.024 Å    107.5 → 104.1°   recedes
+    SER A:186 HG     4.016 Å, **150.8°**, then leaves the 6 Å list entirely
+    LYS A:226 NZ     never inside 6 Å in either scan
+
+**Six candidates, each with a named defect.**
+
+1. **HOH D:2550** is the closest donor on both legs and it is **locked at
+   108-121°**, improving by 0.1° over twelve frames. Close but mis-oriented, and
+   held that way by something else.
+2. **HOH D:1902** is the only candidate whose geometry gets better as the ring
+   opens: in by **0.74 Å** and up by **16°**. Best trajectory of anything measured,
+   and still short of a hydrogen bond at 127.7°.
+3. **The nucleophile's own H03** reaches 2.460 Å at the intermediate but at
+   **79.6°**, because O01 and N1x are geminal on C4x at 2.477 Å - the proton is
+   near by construction and points away. That is a **1,3-shift through a
+   four-membered ring**, and the geometry is intrinsic, so it will not improve. It
+   then recedes to 3.090 Å as the ring opens.
+4. **Meropenem's own 6α-1-hydroxyethyl O1x-H5x** recedes 3.449 → 4.024 Å at
+   104-108°. **Excluded as an intramolecular donor**, and Das & Nair never mention
+   the group either.
+5. **Ser186 OG-HG** has by far the best **angle** of anything near the nitrogen,
+   150.8°, and is 4.016 Å away - then leaves. Our novel residue is aimed correctly
+   and standing too far back.
+6. **Lys226 is confirmed excluded by a second route**, never inside 6 Å, which
+   reproduces ¶107's 4.71-6.92 Å over the `nacqm` trajectory on different
+   structures with a different instrument.
+
+## THREE THINGS THAT GO WRONG AT THE SAME STEP, AND THEY ARE THE DIAGNOSIS
+
+Measured with `attack_geom.py` across `scan_ringopen`:
+
+    frame      Zn···N1x   Zn-O2x   Zn-O01   sum(ang) at C4x   C4x-N1x
+    scan_00     3.899    1.860    2.365      323.4           1.486
+    scan_07     4.558    1.930    2.324      300.1           2.322
+    scan_08     4.789    2.162    2.560      298.6           2.442
+    scan_11     5.064    2.309    2.583      297.5           2.800
+
+1. **The metal abandons the leaving nitrogen.** Zn···N1x **opens 1.17 Å**, 3.899 →
+   5.064. In NDM-1 the anionic nitrogen is stabilised by **Zn2** and N3 coordinates
+   it during ring opening; here the single zinc does the opposite. **¶283's
+   composite predicted this metal would "close as the ring opens" - on this pose
+   it does not.** That is not a clean test of ¶283, which measured 3.254 Å on the
+   crystal-derived pose and not this one, but it is a measurement on the pose both
+   legs actually use.
+2. **Both substrate oxygens leave the zinc together, between scan_07 and
+   scan_08** - Zn-O2x 1.930 → 2.162 and Zn-O01 2.324 → 2.560. So the oxyanion is
+   not held as it forms; the metal lets the substrate go.
+3. **A water DOES arrive at the metal, and on the wrong side.** At `scan_11`,
+   `HOH D:3095` sits at **Zn-O 2.403 Å** - effectively coordinated, in from
+   ¶349's measured 2.507-2.741 Å resting band - with `HOH D:3171` behind it at
+   3.106. **But D:3095 is 5.052 Å from N1x.** The two requirements, *be on the
+   metal* and *reach the nitrogen*, are met by different waters.
+
+## THE LITERATURE, AND IT IS SPECIFIC TO OUR DRUG
+
+**Das & Nair 2017** (PCCP, 10.1039/C6CP08769H; preprint arXiv:1702.01239),
+*"Hydrolysis of Cephalexin and Meropenem by NDM-1: Substrate Protonation
+Mechanism is Drug Dependent"* - read this entry for the meropenem half, which is
+the paper ¶107 already cited for the blocked lysine route:
+
+- **The donor for meropenem is W2, a bulk water that diffuses in after ring
+  opening and coordinates Zn1**, with HW2 going to the lactam nitrogen. Preferred
+  over HW1 from Asp124 Oδ1.
+- **Barriers (kcal/mol): ring opening 20; water diffusion + Zn1 coordination 25;
+  the proton transfer itself only 9**; product release 10. **So the expensive step
+  is getting the water onto the metal, not the transfer.**
+- The Lys211 route is **blocked for meropenem by its bulky R2 group**: two waters
+  within 4 Å of C5 for cephalexin, "nearly zero" for meropenem. (Lys211 is the B1
+  carboxylate lysine, **not** our Lys226, which ¶107 places at the Zn2 metal
+  position - so that route was never ours to lose.)
+- Method: CPMD PBE plane-wave QM/MM metadynamics, both zincs in the QM region.
+  4EYL, the meropenem-derived crystal, has **no water bound to either zinc**.
+- The meropenem-specific protonation barrier is in SI section 17, **not read**.
+
+**Feng 2017** (Nat Commun, 10.1038/s41467-017-02339-w), already cited at ¶107 for
+the carboxylate, goes further for carbapenems: owing to the lack of the bridging
+water that would be the ideal donor, protonation at the lactam nitrogen "seems to
+be impossible", and it argues protonation happens in situ.
+
+**And the 2026 water-dynamics study** (Kandhan et al., Protein Science, PMC13182265)
+reports NDM-1 water diffusing preferentially toward **Zn2**, positioning solvent
+near the anionic nitrogen. **We have no Zn2** - which is the whole difficulty in
+one sentence.
+
+**What survives of ¶107's reading.** Its conclusion that *"nothing being
+positioned to protonate N1x in the Michaelis complex is the expected result, not
+a defect"* is **confirmed and extended**: nothing is positioned in the ring-opened
+intermediate either, and the field says the donor is not supposed to be there yet.
+
+## WHY `ringopen`'s 53.03 kcal/mol IS NOT A BARRIER
+
+The scan drives C4x-N1x apart while **no donor is in position, the metal is
+walking away from the nitrogen, and the species the literature nominates has to
+arrive by diffusion** - which is orthogonal to the driven coordinate and therefore
+unreachable by a relaxed scan along it. **The monotonic climb is the cost of
+building an un-neutralised amide anion**, and the absence of an interior maximum
+is the expected result of leaving the proton out, not evidence that ring opening
+has no barrier.
+
+## WHAT IS NOT CLAIMED, AND WHAT WOULD DECIDE IT
+
+No route is computed and none is proposed here. The honest state is a **candidate
+set with an exclusion set**: D:1902 and D:2550 on geometry, the vacated Zn1
+position on the literature, Ser186 on angle; H03, the hydroxyethyl and Lys226
+excluded. Nothing here measures a barrier, and ¶333's rule stands that a
+displacement is not an energy.
+
+Two things are known about **any** calculation that would settle it: the proton
+source has to be **inside the reaction coordinate** rather than monitored beside
+it, and ¶351's finding that the attack **vacates a Zn1 coordination position**
+(Zn-O01 1.782 → 2.361) means our own geometry already opens the site where
+NDM-1's W2 binds. Which of those becomes a job is the user's call.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

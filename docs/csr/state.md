@@ -832,6 +832,29 @@ mode, so a better-anchored reactant should give a lower barrier, not a different
 mechanism. Untouched: the composite route (¶283) gets 2.63 Å at 83.6° for free and
 has never been run, and leg 2 still has no proton source.
 
+**¶352: THE PROTON DONORS ARE SEARCHED AND LEG 2's 53 kcal/mol IS DIAGNOSED.**
+`donors_near.py` (new, verified against ¶281's Ser186 HG 1.696 Å at 170.7°)
+enumerates every O-H and N-H near N1x with its **angle**, which `monitor` cannot
+do. Across `scan_ringopen`: **HOH D:2550** is nearest throughout (2.654 → 2.460 Å)
+and **locked at 120°**; **HOH D:1902** is the only improving candidate (3.243 →
+2.502 Å, 112 → 128°); the nucleophile's own **H03** reaches 2.460 Å but at
+**79.6°**, geminal across C4x, a 1,3-shift through a four-membered ring;
+meropenem's **6α-hydroxyethyl recedes** (3.449 → 4.024 Å) and is excluded; **Ser186
+HG has the best angle anywhere, 150.8°, at 4.016 Å**; and **Lys226 is never inside
+6 Å**, reproducing ¶107 by a second route. **Three things go wrong at once**: the
+metal **abandons** the nitrogen (Zn···N1x **3.899 → 5.064 Å**, where ¶283's composite
+predicted it would close - on the crystal-derived pose, not this one), both
+substrate oxygens leave the zinc between scan_07 and scan_08 (Zn-O2x 1.930 →
+2.162), and the water that **does** arrive at the metal (D:3095, Zn-O **2.403 Å**)
+is **5.052 Å from N1x**, on the wrong side. **Das & Nair 2017** (PCCP
+10.1039/C6CP08769H) name the meropenem donor as **W2, a bulk water diffusing in
+after ring opening and coordinating Zn1**: barriers 20 ring opening, **25 water
+diffusion + Zn1 binding**, **9 the transfer itself** - the cost is getting the
+water on the metal. So **53.03 is not a barrier**: the scan builds an
+un-neutralised amide anion along a coordinate that cannot produce a diffusing
+water. ¶107's "nothing is positioned to protonate N1x and that is expected" is
+confirmed and extended to the intermediate. No route computed, none proposed.
+
 **THE PROBLEM THAT WAS OPEN UNTIL ¶344, AND ITS NAME IN THE LITERATURE
 (¶341).** `saddle1` **held O01-C4x at 2.02 Å (+-0.07) across all 101 frames** -
 0.015 Å start to finish - while its MM term fell 18.41 kcal/mol **smoothly, with
@@ -1264,7 +1287,7 @@ built; offered.
 | Is the nucleophile hydroxide or water, and how does it form with no Zn2? | equilibrate each state, keep the one that holds the crystal's sphere (¶113/¶114), plus DFT at a larger basis on unconstrained geometries | items 1–3 |
 | Can GFN2-xTB be trusted for coordination number here? | **partly answered (¶198)**: on the O1x contact, dd = GFN2 - DFT = **-5.92 kcal/mol**, i.e. GFN2 *under*-binds the hydroxyethyl - the opposite sign to the worry. Same magnitude as Imhof's 7.55 for AM1/d, so still a real error, and still one contact on one geometry pair rather than a statement about coordination number in general. Single points on MM geometries, not binding energies | the cluster benchmark — Imhof's own predicts ~7.5 kcal/mol error on 4→5 coordination, which is our contested observation | nothing |
 | Does the re-formed carbonyl land where L1 puts it (2.53–2.63 Å)? | `recombine`, then `refstruct.py transfer` 7UHI as a check | items 1–2 |
-| What protonates the leaving nitrogen? | step 3 as its own scan/NEB, proton source as a hypothesis set | item 6 |
+| **What protonates the leaving nitrogen?** Still open, but ¶352 replaced guessing with a measured candidate set. **In:** HOH D:1902 (the only improving contact, 3.243 -> 2.502 A, 112 -> 128 deg), HOH D:2550 (nearest throughout but locked at 120 deg), the Zn1 position the attack vacates (where NDM-1's W2 binds, Das & Nair 2017), Ser186 HG (best angle anywhere, 150.8 deg, but 4.016 A out). **Out:** the nucleophile's own H03 (2.460 A at 79.6 deg - geminal on C4x, a 1,3-shift through a four-membered ring), meropenem's 6-alpha-hydroxyethyl (recedes to 4.024 A), Lys226 (never inside 6 A, reproducing ¶107). And three things fail together as the ring opens: the metal abandons the nitrogen (3.899 -> 5.064 A), both substrate oxygens leave the zinc, and the water that reaches the metal is 5.052 A from N1x | the proton source **inside** the reaction coordinate rather than monitored beside it - a scan along C-N alone cannot make a water diffuse in, which is why `ringopen` climbs monotonically to 53.03 | nothing measured; the choice of route is the user's |
 | **ANSWERED (¶200): no.** 50 ps of GFN2 puts O1x inside 2.5 A in 10% of frames against MM's 97.9%, and it visits the sphere and leaves rather than being held. With ¶198's dd = -5.92 and DFT's +8.75 the contact is an MM artefact. The paper's Michaelis complex does **not** have the hydroxyethyl on the metal | - | nothing |
 | ~~Does meropenem's 1-hydroxyethyl OH really coordinate the zinc, or is the 2.06 A an MM collapse?~~ | QM/MM from this frame and let GFN2 choose, OR restrain O1x out and re-run `eq5` to see whether OH-Zn-O2x opens past 107 degrees. The two answers differ in what the paper's Michaelis complex IS, so this is not a tuning question (¶197) | nothing |
 | **ANSWERED YES (¶351): a Burgi-Dunitz attack angle DOES coexist with the carbonyl on the same zinc, because the zinc swaps ligands.** Measured along all 16 `scan_attack` frames with `attack_geom.py`: Nu-C=O **40.4 -> 91.0 at the maximum -> 107.3 deg** at the intermediate, inside the 95-120 window; the carbon pyramidalises to **323.6 deg**, past ideal sp3's 328.4; C4x-N1x 1.368 -> 1.485 A; and **Zn-O01 1.782 -> 2.361 while Zn-O2x 2.242 -> 1.862** - the metal releases the nucleophile and takes the oxyanion. **No trans arrangement occurs anywhere on the path**, so ¶200's "105 deg requires them trans" - withdrawn on the literature by ¶201 §2 and previously still stated in this row - is dead by measurement too. ¶201 §2's angle-versus-distance extrapolation is retired with it: ours reaches 95 deg at **1.885 A**, not the extrapolated 2.47-2.69 | - | nothing. What remains is that the reactant is 6.11 A from 7UHI's mode, so 22.71 is an upper bound (¶351) |
