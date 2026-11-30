@@ -897,9 +897,9 @@ attack rather than by construction.
 transfer coupled to bond formation is mapped instead of assumed"* - Ackerman &
 Gatti's protocol, written here before the question was asked, and already run in
 this project as `michaelis2d` (site.yaml:1146). A section would need
-`atoms: [C:1:C4x, C:1:N1x]` (ringopen's own), `atoms2: [D:<w>:H1, C:1:N1x]`,
-`extra_qm_residues: {D: [<w>]}` (waters have been QM here before, site.yaml:383;
-129 → 132 atoms), `rigid_water: false` (already set, now load-bearing), and
+`atoms: [C:1:C4x, C:1:N1x]` (ringopen's own), `atoms2: [D:<w>:H1, C:1:N1x]`, a
+**new QM-region anchor** carrying the water (129 → 132 atoms),
+`rigid_water: false` (already set, now load-bearing), and
 **`charge: 2` unchanged - a real check, not bookkeeping**: the added water is
 neutral, and at the far corner it is hydroxide (-1) while the anionic nitrogen is a
 neutral amine, so the net holds at every grid point and one charge key is valid
@@ -918,6 +918,24 @@ is **D:2550** (2.654 Å H··N1x at the intermediate, so start2 ≈ 2.60 → end
 is short and well-conditioned); D:1902 second, as the one whose contact improves.
 Cost would be points × points2 = 12 × 6 = **72** optimisations against ringopen's
 12, still xTB. **Nothing submitted, nothing proposed, no compute consumed.**
+
+**¶354 CORRECTS ¶353 ON OUR OWN CODE, IN THE SILENT DIRECTION.** ¶353 said the
+donor water goes in with `extra_qm_residues: {D: [2550]}` alongside
+`qm_residues`. **It does not.** `resolve_qm_region` (`src/mcube/qmmm.py:90`)
+returns on `qm_residues` **before it ever reads `extra_qm_residues`**, so a
+section setting both leaves the water in MM - and a QM/MM scan with the donor in
+MM cannot move a proton at all, yet converges and writes a full profile that
+looks entirely normal. When `extra_qm_residues` *is* read (`qmmm.py:95`) it adds
+to the **preprocess** region, which is not `*qmreg_michrks` either. Neither route
+can do it; only a new region can, so `*qmreg_michrks_w` was added -
+`*qmreg_michrks` plus `D: {2550: HOH}`. Two things make this safe rather than
+merely fixed: `build_qm_region` (`preprocess.py:1411`) matches on **chain and
+resid only**, so the residue name is documentation and cannot be wrong, and a
+water is not an amino acid so it enters whole and boundary-excluded - no link
+atom. The guard against the water being absent from the structure is
+`atoms2: [D:2550:H1, ...]`, which `resolve_stage_atoms` must resolve before
+anything expensive starts, plus `check_in_active` (`scan.py:226`) which also
+requires it to be inside the active region. Both fail loudly in the first minute.
 
 **THE PROBLEM THAT WAS OPEN UNTIL ¶344, AND ITS NAME IN THE LITERATURE
 (¶341).** `saddle1` **held O01-C4x at 2.02 Å (+-0.07) across all 101 frames** -

@@ -473,6 +473,41 @@ qm_regions:
     C: {2: OH, 1: mer}
     A: {88: HIS, 164: HIS, 92: ASP, 225: ASN, 90: ARG, 226: LYS, 186: SER}
 
+  # ¶354. `*qmreg_michrks` PLUS ONE WATER - the candidate proton donor for the
+  # leaving nitrogen, for the proton-coupled ring-opening grid only.
+  #
+  # **Why a new anchor and not `extra_qm_residues`.** `resolve_qm_region`
+  # (`qmmm.py:90`) returns on `qm_residues` **before it ever reads
+  # `extra_qm_residues`**, so setting both in one section leaves the water in MM
+  # and the run finishes looking perfectly normal. And when `extra_qm_residues`
+  # IS read, it adds to the **preprocess** region, which is not this one. Neither
+  # route can put a water into `*qmreg_michrks`; only a new region can. (¶353
+  # said `extra_qm_residues: {D: [2550]}` would do it. That was wrong, and it was
+  # wrong in the silent direction.)
+  #
+  # **Charge is UNCHANGED at 2** (¶152 wants it stated either way): the added
+  # water is neutral. It stays 2 across the whole grid - at the far corner the
+  # water has become hydroxide (-1) and the anionic nitrogen a neutral amine, so
+  # the two changes cancel and one `charge` key is valid at every grid point. Had
+  # it not cancelled, a single 2D scan would have been the wrong instrument.
+  #
+  # **D:2550 is the candidate by measurement, not preference** (¶352): the nearest
+  # donor to N1x in every frame of `scan_ringopen`, H··N1x 2.654 → 2.460 Å. Its
+  # ~120° angle there is NOT a reason to exclude it - every one of those frames
+  # was taken along a coordinate that forbids the proton to move, and ¶351 is the
+  # precedent: the attack's approach angle read 40.4° in the reactant and
+  # corrected itself to 107.3° once driven. The grid tests the donor.
+  #
+  # The residue name below is documentation only: `build_qm_region`
+  # (`preprocess.py:1411`) matches on chain and resid and never checks the name.
+  # A water is not an amino acid, so it enters whole and is boundary-excluded -
+  # no link atom, no capping hydrogen.
+  michaelis_rks_w: &qmreg_michrks_w
+    B: {1: ZN}
+    C: {2: OH, 1: mer}
+    A: {88: HIS, 164: HIS, 92: ASP, 225: ASN, 90: ARG, 226: LYS, 186: SER}
+    D: {2550: HOH}
+
 sections:
 
   # ¶42. Each of these is an optimisation only; score the result with a
@@ -1537,6 +1572,172 @@ sections:
   #
   # Cheap on the measurement that exists: `aspxtb8` converged in 103 steps with
   # nothing constrained, and this starts 1.45 Å from it along one coordinate.
+  # ==================================================================
+  # ¶354. THE PROTON STEP: RING OPENING AND THE PROTON TRANSFER ON ONE GRID
+  # ==================================================================
+  #
+  # `ringopen` climbs **monotonically to 53.03 kcal/mol** with no interior
+  # maximum, and ¶352 diagnosed why: it drives C4x-N1x while **monitoring** four
+  # donor-to-N1x distances and driving none of them, so it builds an
+  # un-neutralised amide anion and holds it. **53.03 is not a barrier**, it is the
+  # cost of leaving the proton out. Nothing in this project has ever put a proton
+  # coordinate in a scan.
+  #
+  # **The literature's method for exactly this, in the closest system anyone has
+  # published** (¶353): Ackerman & Gatti 2013, PLoS One 8:e55136 (PMC3556986) -
+  # **CphA, which is mono-zinc, with biapenem, a carbapenem** - by *"a series of
+  # 2-dimensional QM/MM scans to generate the potential energy surfaces"*, whose
+  # coordinates are, verbatim, **"The C_BIA-O_BIA/WAT1, HN_BIA-N_BIA distances
+  # were used as the scanning coordinates."** One axis is the nucleophilic
+  # addition; the other is **the proton arriving at the leaving nitrogen**. 92 QM
+  # atoms, B3LYP/lacvp*, OPLS-AA, 12 kcal/mol, donor Wat2, and fourteen
+  # ionisation-state combinations tested rather than assumed.
+  #
+  # `scan.py`'s own docstring describes this before anyone asked for it: 2D
+  # *"makes a grid, e.g. nucleophile-carbon distance x proton-acceptor distance,
+  # so that a proton transfer coupled to bond formation is mapped instead of
+  # assumed"*. `michaelis2d` has already run a grid here. **No new code.**
+  #
+  # **THE ONE THING THAT IS NOT COMPARABLE, SAID BEFORE THE RESULT.** The QM
+  # region here is `*qmreg_michrks` **plus one water**, because MM cannot break an
+  # O-H bond. So this grid is **a different surface from `attack` and
+  # `ringopen`**, and its energies **cannot be subtracted from leg 1's 22.71 or
+  # from `ringopen`'s 53.03** - that is ¶207's two-surfaces bug, and the only
+  # defence against committing it again is to say so here. `require.same_as`
+  # excepts `qm_residues` for this reason and no other: the exception IS the
+  # declaration.
+  #
+  # What this grid can therefore answer on its own: **does the proton come over,
+  # and is the step concerted or stepwise** - both read off the shape of the
+  # surface, which needs no external reference. What it cannot answer: the total
+  # barrier from the Michaelis complex. That needs leg 1 re-run on this region,
+  # and it is **not** proposed here.
+  #
+  # **Pre-registered readings (¶178), written before submission:**
+  #   - **A diagonal valley**, the proton moving as C-N breaks -> protonation-
+  #     assisted ring opening in ONE step, and `ringopen`'s 53.03 was an artefact
+  #     of forbidding the proton. This is what Xu/Xie/Guo 2006 found in the only
+  #     other mono-zinc MBL: *"a single transition state featuring nearly
+  #     concomitant nucleophilic addition and elimination"*, no tetrahedral
+  #     intermediate, PMF ~14 kcal/mol.
+  #   - **An L-shaped path**, a ring-opening barrier then a separate cheap
+  #     transfer -> stepwise, the Das & Nair picture, and the anionic intermediate
+  #     is real.
+  #   - **No row that brings the proton over at tolerable cost** -> D:2550 is the
+  #     wrong donor. Then D:1902 is next (the only contact that *improves* as the
+  #     ring opens, 3.243 -> 2.502 Å), and it is tested, not argued. A 1D scan
+  #     cannot produce this outcome at all, which is the point of the grid.
+  #
+  # **Cost.** points x points2 = 12 x 6 = **72** constrained optimisations against
+  # `ringopen`'s 12. Still xTB, still 8 cores. Each grid point starts from an
+  # ADJACENT converged point (rows snake), so these should converge faster than
+  # `ringopen`'s did; `resume: true` means a walltime overrun costs nothing but a
+  # resubmission.
+  #
+  # **Per ¶342, the measurement that fails:** none exists. No scan in this project
+  # carries a proton coordinate, so there is no existing measurement that puts the
+  # proton anywhere. That is the gap, and a grid is the smallest instrument that
+  # closes it.
+
+  # ---- the free minimum on the NEW surface, first ----
+  #
+  # A barrier measured from a constrained point belongs to no stationary state -
+  # ¶300's reasoning, which rejected `scan_00` as a NEB reactant and which
+  # `ringopen`'s own header applies to `scan_15`. `attackmin`'s structure is a free
+  # minimum on the **old** region; adding a water to the QM region moves the
+  # surface, so it is no longer a minimum here. This re-minimises it, free, on the
+  # region the grid uses, and the grid starts from the result.
+  #
+  # Cheap on the only measurement that exists: `qmmm_attackmin` converged in
+  # **352.1 s** with nothing constrained, and this starts from its own output with
+  # three more QM atoms.
+  attackmin_w:                 # attackmin's minimum, re-found with the donor in QM
+    stage: qmmm
+    submit: {partition: general, cores: 8, mem: 32G, time: "08:00:00"}
+    require:
+      unset: [restraints, constraints, opt_constraints]
+      equals: {charge: 2, rigid_water: false}
+    inputs:
+      pdb_file: protdft/qmmm_attackmin/QM_MM_optimized.pdb
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false
+      skip_equilibrate: true   # a minimisation only, as every `*min` here is
+      opt_maxiter: 600
+      resume: true
+
+  # ---- the grid ----
+  # **Resources from the only 2D precedent in this project, not from a guess.**
+  # `michaelis2d` was a 9 x 5 = 45-point grid on 8 cores that finished **45 of 45
+  # points converged** in about 6.5 h, at the 8.5 min/point measured in ¶140. At
+  # that rate this 72-point grid is **~10 h**, so `time` is set to 48 h - a 4.7x
+  # margin - rather than the 168 h an earlier draft of this section asked for,
+  # which would only have queued longer for nothing. `resume: true` makes an
+  # overrun cost a resubmission and no compute.
+  #
+  # **64G, following `michaelis2d` rather than `ringopen`'s 32G.** Memory per point
+  # is set by the system, not by the number of points, and `ringopen` ran this same
+  # region 1D at 32G - so 32G would probably do. The 2D precedent asked 64G, a
+  # 10-hour grid is worth more than the difference, and the one OOM in this project
+  # at 32G (33410233) was a `ts` partial-Hessian job whose own entry says the cause
+  # was "the machinery, not the system size" - so it does not license 32G here
+  # either way. 64G is insurance, and cheap.
+  ringopen_h:                  # ring opening with the proton transfer coupled in
+    stage: scan
+    submit: {partition: general, cores: 8, mem: 64G, time: "48:00:00"}
+    require:
+      unset: [restraints, constraints, opt_constraints]
+      equals: {charge: 2, rigid_water: false}
+      same_as:
+        section: ringopen
+        # `qm_residues` is the declared difference and the reason for this
+        # section; the four `*2` keys do not exist in a 1D scan; `pdb_file`
+        # follows from the new surface needing its own free minimum; `monitor`
+        # gains the donor water. NOTHING ELSE may differ, which is what this
+        # block is for.
+        except: [qm_residues, pdb_file, atoms2, end2, points2, monitor]
+    inputs:
+      pdb_file: protdft/qmmm_attackmin_w/QM_MM_optimized.pdb
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false       # inherited from `ringopen` and now load-bearing:
+                               # the donor has to be free to reorient, which is
+                               # the whole question about its 120 deg angle
+      atoms: [C:1:C4x, C:1:N1x]    # columns: ring opening, `ringopen`'s own
+      end: 2.80                    # coordinate, end and points, so the two are
+      points: 12                   # comparable row-for-row in SHAPE (not energy)
+      atoms2: [D:2550:H1, C:1:N1x] # rows: the proton to the leaving nitrogen
+      end2: 1.05                   # a formed N-H bond
+      points2: 6                   # MUST be set: `points{suffix}` defaults to 10
+                                   # (`scan.py:101`), which would silently make
+                                   # this a 120-point job
+      # `start2` is DELIBERATELY OMITTED. `targets_for` defaults it to the
+      # distance in the structure it is given (`scan.py:104,229`), so row 0
+      # records what the minimum actually holds rather than a number written here
+      # that would compress the contact the next time this runs from a different
+      # structure. Expected ~2.65 Å from ¶352; whatever it is, scan prints it.
+      # This is `ringopen`'s own reasoning for omitting `start`, applied to the
+      # second axis.
+      monitor:
+        - [D:2550:O, C:1:N1x]  # the donor's heavy atom: does the whole water
+                               # follow the proton in, or stretch and snap back
+        - [D:2550:O, B:1:ZN]   # **Das & Nair's claim, tested on our own run:**
+                               # their meropenem donor coordinates Zn1, the site
+                               # we have, and ¶351 measured the attack vacating
+                               # it. If this closes as the proton leaves, our
+                               # geometry reproduces their mechanism unforced
+        - [C:2:O01, C:1:C4x]   # leg 1's bond. If it breaks, this is the attack
+                               # running backwards, not ring opening (`ringopen`)
+        - [B:1:ZN, C:1:O2x]    # does the oxyanion stay on the metal
+        - [B:1:ZN, C:1:N1x]    # ¶352 measured this ABANDONING the nitrogen,
+                               # 3.899 -> 5.064 Å. Does protonation change that,
+                               # or was the retreat the anion's doing
+        - [A:186:OG, C:1:N1x]  # Ser186, the best ANGLE near the nitrogen
+                               # anywhere (150.8 deg at 4.016 Å, ¶352) - if the
+                               # chosen donor fails, this is the geometry to beat
+      opt_maxiter: 300
+      resume: true
+
   attackmin:                   # free minimum from the attack scan's last point
     stage: qmmm
     submit: {partition: general, cores: 8, mem: 32G, time: "24:00:00"}

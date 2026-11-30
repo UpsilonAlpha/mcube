@@ -53,11 +53,28 @@ And a 2D grid has already run in this project: `michaelis2d` (site.yaml:1146),
 with `atoms2: [B:1:ZN, A:92:OD1]` over five rows.
 
 Everything a section needs is an existing key: `atoms: [C:1:C4x, C:1:N1x]` (the
-`ringopen` coordinate, unchanged, so the surfaces are comparable),
-`atoms2: [D:<w>:H1, C:1:N1x]`, `extra_qm_residues: {D: [<w>]}` to put the donor in
-the QM region (waters have been QM here before - `D: {1: HOH}`, site.yaml:383 -
-taking the region 129 to 132 atoms), and `rigid_water: false`, already set on
-`ringopen` and now load-bearing because the donor must reorient.
+`ringopen` coordinate, unchanged, so the two are comparable in shape),
+`atoms2: [D:<w>:H1, C:1:N1x]`, a **new QM-region anchor** carrying the donor water
+(129 to 132 atoms), and `rigid_water: false`, already set on `ringopen` and now
+load-bearing because the donor must reorient.
+
+**Not `extra_qm_residues`, and 353 had this wrong.** `resolve_qm_region`
+(`src/mcube/qmmm.py:90`) returns on `qm_residues` **before it reads
+`extra_qm_residues`**, so setting both leaves the water in MM; and where
+`extra_qm_residues` is read it adds to the **preprocess** region, not to
+`*qmreg_michrks`. A QM/MM scan with the donor in MM cannot move a proton, but it
+converges and writes a normal-looking profile - a silent wrong answer. The fix is
+a new region anchor. `build_qm_region` (`preprocess.py:1411`) matches chain and
+resid only, so the residue name is documentation; a water is not an amino acid, so
+it enters whole and boundary-excluded, with no link atom.
+
+**The surface is therefore NOT `ringopen`'s.** One water in the QM region makes
+this a different surface, so energies from the grid **cannot be subtracted from**
+leg 1's 22.71 or `ringopen`'s 53.03 - that is the two-surfaces bug (207), and the
+only defence is to declare it. The grid still answers its own question, because
+*"does the proton come over, and is the step concerted or stepwise"* is read off
+the SHAPE of the surface and needs no external reference. The total barrier from
+the Michaelis complex does need leg 1 re-run on this region.
 
 **`charge: 2` is unchanged, and that is a check rather than bookkeeping.** A
 neutral water added to a charge-2 region leaves it at 2; at the far corner of the

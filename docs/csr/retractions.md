@@ -706,3 +706,31 @@ the reading list.
 differently - here the title is *"Substrate Protonation Mechanism is Drug
 Dependent"* - no number from it may be quoted without the sentence that names the
 substrate. A set of barriers handed over as a set is not a citation.
+
+## ¶353 - "the donor water goes into the QM region with `extra_qm_residues: {D: [2550]}`"
+
+**Corrected in ¶354, 2026-11-30, by reading the code rather than the key's name.**
+`resolve_qm_region` (`src/mcube/qmmm.py:90`) returns on `qm_residues` **before it
+ever reads `extra_qm_residues`**, and every scan section on this arm sets
+`qm_residues: *qmreg_michrks` explicitly. So a section setting both would have run
+with **the donor water in MM** - and MM cannot break an O-H bond, so the proton
+coordinate would have been meaningless while the job converged and wrote a
+complete, normal-looking 72-point profile. Where `extra_qm_residues` *is* read
+(`qmmm.py:95`) it adds to the **preprocess** QM region, which is not
+`*qmreg_michrks` either, so that route is wrong too.
+
+**The fix:** a new anchor `*qmreg_michrks_w` = `*qmreg_michrks` + `D: {2550: HOH}`,
+set as `qm_residues`. Safe in two further respects worth recording:
+`build_qm_region` (`preprocess.py:1411`) matches on **chain and resid only**, so
+the residue name is documentation and cannot silently mismatch; and a water is not
+an amino acid, so it is added whole and boundary-excluded, with no link atom or
+capping hydrogen.
+
+**What would have caught it anyway, and what would not.** `atoms2: [D:2550:H1, ...]`
+forces `resolve_stage_atoms` to resolve the atom, and `check_in_active`
+(`scan.py:226`) requires it to be in the active region - both fail in the first
+minute. Neither checks whether it is **QM**. Nothing in the pipeline does.
+
+**The rule this earns:** a key whose name says it adds to the QM region is not
+evidence that it does. Before relying on any config key for the first time, read
+the function that consumes it and find the early return.
