@@ -21355,6 +21355,95 @@ ligands - but no per-residue MM decomposition exists and ¶333's rule stands
 that displacement is not attribution. The barrier at -3.887 remains unaffected
 either way.
 
+**¶350 - STEP 4 IS RUNNING ON THE BARRIER PAIR, and for once the resource
+request was COUNTED rather than guessed and the job agreed with it to 0.2%.
+Also: ¶347's "~48 cores is the right ask" is unresolved, because every core
+count in this project's records is in units nobody ever stated.** (2026-11-30,
+user: "Region first", then "Pair first")
+
+    section  job        geometry   O01-C4x    submitted at 64 cpus / 512G / 48 h
+    sp_tz01  33973770   scan_01    3.4809 Å   RUNNING on bun066
+    sp_tz11  33973771   scan_11    2.0302 Å   RUNNING on bun067
+
+Both started immediately on separate nodes. **The barrier is `tz11 - tz01`.**
+
+## ONE VARIABLE CHANGED, DELIBERATELY
+
+`wb97x-v`/**def2-tzvpd**, against the `bar*` runs' `wb97x-v`/def2-SVP. The
+functional is **held and stated**. `qm-levels.md`'s step-4 example pairs
+def2-tzvpd with `sp_functional: wb97x` and `sp_dispersion: d3bj`; taking it
+verbatim would move functional and basis together and 22.71 would stop being
+comparable as a basis-only increment, which is ¶323's rule. No `sp_dispersion`
+key, because `wb97x-v` carries VV10 in the functional - the runs print *"Use
+Long-range Dispersion correction: True"* with no key set, and adding D3BJ would
+double-count. Stated rather than left to default because `aspdft` already does
+this: the default *"is stated anyway"* so the published level reads off the
+section.
+
+**Only two points, on the user's instruction.** They are the minimum that gives
+a barrier. ¶347 measured the reactant reference as worth **0.033 kcal/mol**, so
+leaving `scan_00` out costs nothing; `scan_15` is a leg-2 question and carries
+the unexplained -13.586 MM term.
+
+## THE REQUEST WAS COUNTED, AND THE COUNT WAS RIGHT
+
+¶338's rule is that an unmeasured request is a guess that grows, and ¶347's
+own estimate ("roughly 2.5× the functions... well over 1.2 h, memory above
+128G") was exactly such a guess. So PySCF was asked to count, on the real
+129-atom region extracted from `bar11`'s own log - composition **H67 C38 N12 O10
+Zn1 S1**:
+
+    basis         129 atoms   + 7 link H   ratio
+    def2-svp         1224        1259      1.00   <- matches the run's own log
+    def2-tzvp        2347      ~ 2389      1.90
+    def2-tzvpd       2950      ~ 3013      2.39
+
+**The def2-SVP row reconciling to 1259 exactly - the number `bar11` printed - is
+what makes the other two trustworthy**, and the 35-function gap is 7 link
+hydrogens at 5 functions each. `tz01`/`tz11` then reported **3013**, against the
+3020 predicted: **off by 7 functions, 0.2%**, the residual being def2-TZVPD
+hydrogen at 9 functions rather than the 10 assumed.
+
+From that, against the measured anchor of 1:05-1:16 wall and **74.9 GiB peak
+RSS** at def2-SVP: a DF hybrid SCF scales between N^2 and N^3, so 2.39× the
+functions is **5.7-13.7× the work** → ~7-17 h, and 48 h is ~3× the top of that
+band on a partition that allows 14 days. Memory on the same band is 0.43-1.0 TB
+of integrals; **512G hands PySCF 419430 MB = 409.6 GiB** (confirmed in the log),
+covering the N^2 end in core and letting it go outcore rather than die at the
+N^3 end. The `general` nodes carry **192+ cpus and ~1.5 TB**, so 512G is a
+fraction of a node.
+
+## ¶347's CORE RECOMMENDATION IS WITHDRAWN AS UNRESOLVED, AND THE REASON IS UNITS
+
+`running-on-bunya.md` line 111, long predating all of this: *"on the `general`
+partition's EPYC nodes (2 hardware threads per core), `--cpus-per-task=8` gives
+**4 physical cores** plus their SMT siblings"*. So **`--cpus-per-task=64` is 32
+PHYSICAL CORES**, and mcube's run-time warning - *"64 CPUs allocated but sp uses
+about 32"* - reads naturally as *about 32 physical cores*, i.e. the whole
+allocation and not an over-request at all.
+
+The resources table's `sp` row recommends **24-32** in the same column that
+¶347 compared against, and in Slurm's units that is 24-32 *threads* = 12-16
+physical cores. **So the table and the tool disagree by a factor of two once the
+units are written down, and neither states them.** ¶347 measured 58.8-67.0%
+efficiency as TotalCPU/(Elapsed × 64) - per hardware thread - and concluded
+"~48 cores", which silently mixed the two. **That conclusion is withdrawn as
+unresolved rather than wrong**; the 64/128G configuration it endorsed is
+unaffected, since that is the one actually measured.
+
+What resolves it is the pair now running: the same 64 threads on 2.39× the work.
+If efficiency rises toward 100%, the SCF was thread-starved at def2-SVP and 64 is
+right; if it stays near 64%, the ceiling is the 32 physical cores and the table's
+24-32 is the better ask. **Either way the next resources entry must say whether
+its number is threads or cores**, and the table should gain that word.
+
+## WHAT IS NOT CLAIMED
+
+Nothing about the barrier. These are running and no energy exists yet; 22.71
+remains the def2-SVP value and is still not the publishable number. Nothing is
+proposed for `scan_00` or `scan_15` - whether they get step 4 is a decision for
+after these two land and their cost is known.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

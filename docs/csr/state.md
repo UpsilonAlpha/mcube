@@ -791,6 +791,25 @@ smooth through it. State it as a limitation, do not claim the scan is free of
 environment rearrangement. Open: step 4's larger basis (runnable on these
 geometries now), what actually carries `scan_15`'s -13.586, and leg 2.
 
+**¶350: STEP 4 IS RUNNING ON THE PAIR.** `sp_tz01` (33973770) and `sp_tz11`
+(33973771) on `scan_01` and `scan_11`, **wb97x-v/def2-tzvpd**, 64 cpus / 512G /
+48 h, both RUNNING from 2026-11-30 on bun066 and bun067. **The functional is
+HELD and stated**: `qm-levels.md`'s step-4 example would also switch to `wb97x` +
+`sp_dispersion: d3bj`, and ¶323 forbids moving two variables, so only the basis
+changes; no dispersion key, since wb97x-v carries VV10. **The request was
+COUNTED**: PySCF on the real 129-atom region (H67 C38 N12 O10 Zn1 S1) gives
+def2-svp **1224 + 7 link H = 1259, which matches `bar11`'s own log exactly**,
+def2-tzvp ~2389 and def2-tzvpd ~3013 - and the jobs reported **3013**, a 0.2%
+miss. At 2.39× the functions an N^2-N^3 DF hybrid is 5.7-13.7× the work, so
+~7-17 h against 48 h requested, and 0.43-1.0 TB of integrals against the 409.6
+GiB PySCF was handed (confirmed in the log). **¶347's "~48 cores" is WITHDRAWN
+AS UNRESOLVED**: `running-on-bunya.md` line 111 says these EPYC nodes run 2
+hardware threads per core, so `--cpus-per-task=64` is **32 PHYSICAL cores** -
+exactly what mcube's "sp uses about 32" warning means - while the table's 24-32
+is in thread units, so table and tool differ by 2× and **neither states its
+units**. The pair now running, same 64 threads on 2.39× the work, is what
+resolves it. No energy exists yet; 22.71 is still the def2-SVP value.
+
 **THE PROBLEM THAT WAS OPEN UNTIL ¶344, AND ITS NAME IN THE LITERATURE
 (¶341).** `saddle1` **held O01-C4x at 2.02 Å (+-0.07) across all 101 frames** -
 0.015 Å start to finish - while its MM term fell 18.41 kcal/mol **smoothly, with
