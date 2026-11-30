@@ -486,10 +486,21 @@ qm_regions:
   # wrong in the silent direction.)
   #
   # **Charge is UNCHANGED at 2** (¶152 wants it stated either way): the added
-  # water is neutral. It stays 2 across the whole grid - at the far corner the
-  # water has become hydroxide (-1) and the anionic nitrogen a neutral amine, so
-  # the two changes cancel and one `charge` key is valid at every grid point. Had
-  # it not cancelled, a single 2D scan would have been the wrong instrument.
+  # water is neutral. Zn(2+) +2, Asp92 -1, hydroxide -1, zwitterionic ligand 0,
+  # Asn225 0, two neutral His 0, Arg90 +1, Lys226 +1, Ser186 0, water 0.
+  #
+  # **And it is +2 at every grid point for a stronger reason than cancellation.**
+  # An earlier draft of this comment said the water becoming hydroxide (-1) and
+  # the nitrogen becoming a neutral amine "cancel", and claimed that if they had
+  # not, a 2D scan would have been the wrong instrument. That is the conservation
+  # law written as two halves and dressed up as a check that could have failed.
+  # **Both the donor O and the acceptor N1x are inside the QM region, so the
+  # proton never crosses the boundary and the region's total charge is
+  # identically +2 throughout.** It could only have been otherwise if a
+  # coordinate pushed a proton out of the region, which neither coordinate here
+  # does. Stated because the old wording called this "a real check" and it is the
+  # opposite: it is automatic, and the thing actually worth checking is that the
+  # donor is QM at all - see the note above on `extra_qm_residues`.
   #
   # **D:2550 is the candidate by measurement, not preference** (¶352): the nearest
   # donor to N1x in every frame of `scan_ringopen`, H··N1x 2.654 → 2.460 Å. Its
@@ -1651,40 +1662,89 @@ sections:
   # Cheap on the only measurement that exists: `qmmm_attackmin` converged in
   # **352.1 s** with nothing constrained, and this starts from its own output with
   # three more QM atoms.
+  # **Two hours, not eight.** `qmmm_attackmin` started 09:55:02 and printed
+  # `[DONE]` at 10:00:54 - **352.1 s**, converged in 103 steps with 481 active
+  # atoms. At `opt_maxiter: 300` and the 14-17 s/step this arm measures, the
+  # ceiling is ~1.4 h. A long walltime is not free: `state.md` records that asking
+  # 8 h for a 4.1 h run means it only starts when an 8 h window opens, and a
+  # pending job's TimeLimit can be lowered but generally not raised.
   attackmin_w:                 # attackmin's minimum, re-found with the donor in QM
     stage: qmmm
-    submit: {partition: general, cores: 8, mem: 32G, time: "08:00:00"}
+    submit: {partition: general, cores: 8, mem: 32G, time: "02:00:00"}
     require:
       unset: [restraints, constraints, opt_constraints]
       equals: {charge: 2, rigid_water: false}
+      # **The declaration this section was missing.** Every other link in this
+      # chain states itself against its producer - `attackmin` -> `aspxtb8`,
+      # `attackmin9` -> `reactmin9`, `ringopen` -> `attack` - and this was the
+      # only one with no `same_as` at all, while being the link that DEFINES the
+      # new surface. D317 and D320 were both exactly this: a section inheriting
+      # `actradius` from the base block and nobody noticing the arm had two
+      # radii in it. `actradius` and `skip_optimize` are now written out below
+      # rather than inherited, so ¶336's "one radius end to end" has no
+      # undeclared link.
+      same_as: {section: attackmin, except: [pdb_file, qm_residues, monitor]}
     inputs:
       pdb_file: protdft/qmmm_attackmin/QM_MM_optimized.pdb
       qm_residues: *qmreg_michrks_w
       charge: 2
+      actradius: 8             # STATED, not inherited (D317/D320)
       rigid_water: false
       skip_equilibrate: true   # a minimisation only, as every `*min` here is
-      opt_maxiter: 600
-      resume: true
+      skip_optimize: false     # STATED: with both skipped the stage refuses
+      opt_maxiter: 300         # `attackmin`'s own value, so `same_as` holds
+      # **`monitor` is here as a GUARD, and it is the only guard this section
+      # can have.** `build_qm_region` (`preprocess.py:1407-1425`) iterates the
+      # topology and includes the residues it FINDS - a `qm_residues` entry
+      # naming a residue that is absent or renumbered is **silently dropped**,
+      # with no "missing" check anywhere. This section drives no coordinate, so
+      # without a selector it has nothing that names `D:2550`: `sections.py`
+      # would print "0 selectors checked" and write it (its own ¶128 comment
+      # describes exactly this), and the job would then minimise on the OLD
+      # 129-atom region, converge, and write a perfectly normal-looking
+      # `QM_MM_optimized.pdb` on the wrong surface. `monitor` is in
+      # `SELECTOR_KEYS` (`sections.py:61`) so a bad name is refused before
+      # anything is written, and in `ATOM_KEYS` (`qmmm.py:139`) so
+      # `resolve_stage_atoms` raises before the QM region is built - while the
+      # `qmmm` stage never READS `monitor` (its only mention is that one line),
+      # so this changes nothing at runtime. A selector that exists only to be
+      # checked.
+      monitor:
+        - [D:2550:O, C:1:N1x]
+      # **No `resume`.** An earlier draft had `resume: true`, which is dead here:
+      # `resolve_resume` is only called inside `if not inputs.get(
+      # "skip_equilibrate")` (`qmmm.py:1146`), and this skips it. The optimiser
+      # has no resume path at all - a walltime kill writes no
+      # `QM_MM_optimized.pdb` - so the key promised a restart the stage cannot
+      # give.
 
   # ---- the grid ----
-  # **Resources from the only 2D precedent in this project, not from a guess.**
-  # `michaelis2d` was a 9 x 5 = 45-point grid on 8 cores that finished **45 of 45
-  # points converged** in about 6.5 h, at the 8.5 min/point measured in ¶140. At
-  # that rate this 72-point grid is **~10 h**, so `time` is set to 48 h - a 4.7x
-  # margin - rather than the 168 h an earlier draft of this section asked for,
-  # which would only have queued longer for nothing. `resume: true` makes an
-  # overrun cost a resubmission and no compute.
+  # **Resources: `ringopen`'s own, because `ringopen` IS the measurement.** Same QM
+  # region bar one water, same first coordinate, same `end` and `points`, same
+  # machine: it **COMPLETED in 01:35:38 with MaxRSS 1.4 GiB**, all 12 points
+  # converged. That is **7.97 min/point**, so 72 points is **~9.6 h**, and 32G is
+  # already 23x the measured peak. There is no reason to deviate in either
+  # direction, so this block is byte-identical to `ringopen`'s.
   #
-  # **64G, following `michaelis2d` rather than `ringopen`'s 32G.** Memory per point
-  # is set by the system, not by the number of points, and `ringopen` ran this same
-  # region 1D at 32G - so 32G would probably do. The 2D precedent asked 64G, a
-  # 10-hour grid is worth more than the difference, and the one OOM in this project
-  # at 32G (33410233) was a `ts` partial-Hessian job whose own entry says the cause
-  # was "the machinery, not the system size" - so it does not license 32G here
-  # either way. 64G is insurance, and cheap.
+  # **Two earlier drafts of this comment were wrong, and the second worse than the
+  # first.** The first asked 168 h, reasoning from `ringopen`'s 24 h ALLOWANCE as
+  # though it were a cost. The second asked 48 h and 64G and justified it by saying
+  # `michaelis2d` "finished 45 of 45 points in about 6.5 h at the 8.5 min/point
+  # measured in ¶140" - but **that 6.5 h was michaelis2d's PRE-RUN ESTIMATE**,
+  # written in its own header above (site.yaml:1154) before it ran. Its measured
+  # cost is **206 min of ASH walltime, ~4.6 min a point** (¶149). ¶140's 8.5 min
+  # was measured, but on `aspout`/`aspin`, not on this. Quoting a forecast as an
+  # outcome is the one thing this project's discipline exists to stop, and it got
+  # into a resource justification that then over-asked by 45x on memory.
+  #
+  # A long walltime is not free either: `state.md` records that asking 8 h for a
+  # 4.1 h run means it only starts when an 8 h window opens, and a pending job's
+  # TimeLimit can be **lowered** but generally not raised. `resume: true` makes an
+  # overrun cost a resubmission rather than compute - but see the warning on
+  # `points2` below before resubmitting.
   ringopen_h:                  # ring opening with the proton transfer coupled in
     stage: scan
-    submit: {partition: general, cores: 8, mem: 64G, time: "48:00:00"}
+    submit: {partition: general, cores: 8, mem: 32G, time: "24:00:00"}
     require:
       unset: [restraints, constraints, opt_constraints]
       equals: {charge: 2, rigid_water: false}
@@ -1703,21 +1763,54 @@ sections:
       rigid_water: false       # inherited from `ringopen` and now load-bearing:
                                # the donor has to be free to reorient, which is
                                # the whole question about its 120 deg angle
-      atoms: [C:1:C4x, C:1:N1x]    # columns: ring opening, `ringopen`'s own
-      end: 2.80                    # coordinate, end and points, so the two are
-      points: 12                   # comparable row-for-row in SHAPE (not energy)
+      atoms: [C:1:C4x, C:1:N1x]    # columns: ring opening - `ringopen`'s own
+      end: 2.80                    # coordinate, `end` and `points`
+      points: 12
+      # Not "comparable row-for-row", which an earlier draft claimed: `start` is
+      # omitted in both scans, but they start from DIFFERENT structures
+      # (`qmmm_attackmin` vs `qmmm_attackmin_w`), so these 12 columns do not sit
+      # at `ringopen`'s distances unless promoting the water left C4x-N1x
+      # untouched - and `ringopen`'s point 0 is 1.4855 Å. Qualitative shape
+      # survives the difference; a point-by-point comparison does not.
       atoms2: [D:2550:H1, C:1:N1x] # rows: the proton to the leaving nitrogen
       end2: 1.05                   # a formed N-H bond
       points2: 6                   # MUST be set: `points{suffix}` defaults to 10
                                    # (`scan.py:101`), which would silently make
-                                   # this a 120-point job
+                                   # this a 120-point job (~16 h) with no warning
+      # **DO NOT CHANGE `points` OR `points2` ON A RESUME.** Resume is purely
+      # positional - `done = read_done(csvfile)`, then skip that many entries of
+      # `order` (`scan.py:265,277-279`). Change either count and `order` changes,
+      # so the skipped positions no longer correspond to the finished rows: the
+      # CSV mixes two grids, `e_first` comes from the old first point, and the
+      # geometry is restored from the wrong PDB. **Nothing refuses it.** This is a
+      # live hazard here precisely because `start2` is automatic (below): the
+      # natural reaction to coarse rows is "raise `points2` and resubmit", which
+      # is the corrupting move. Re-gridding means a NEW SECTION NAME, or deleting
+      # `scan_energies.csv` first. A plain resubmission with the counts unchanged
+      # is safe - targets are computed from the start structure (`scan.py:228-229`)
+      # before the resume block runs.
       # `start2` is DELIBERATELY OMITTED. `targets_for` defaults it to the
       # distance in the structure it is given (`scan.py:104,229`), so row 0
       # records what the minimum actually holds rather than a number written here
       # that would compress the contact the next time this runs from a different
-      # structure. Expected ~2.65 Å from ¶352; whatever it is, scan prints it.
-      # This is `ringopen`'s own reasoning for omitting `start`, applied to the
-      # second axis.
+      # structure. This is `ringopen`'s reasoning for omitting `start`, applied to
+      # the second axis - but it is NOT as safe here, and the difference matters.
+      #
+      # **Coordinate 1 is a real bond sitting at its own equilibrium value.
+      # Coordinate 2 is a non-bonded contact, and with `end2` and `points2` fixed
+      # `start2` sets the ROW SPACING.** From ¶352's 2.654 Å the step is 0.32 Å;
+      # from 3.2 Å it is 0.43; from 4.0 Å it is 0.59, which is too coarse to
+      # resolve a proton transfer. And 2.654 was measured with this water **in
+      # MM**. `attackmin_w` promotes it to QM and frees it to reorient, which is
+      # the point - so it may equally rotate H1 away, toward Asp92 or the
+      # substrate carboxylate, and hand row 0 a 3.5-4 Å start.
+      #
+      # **PRE-REGISTERED, because the resume hazard above means this cannot be
+      # fixed by resubmitting:** read the `start2` that `scan.py:231-233` prints
+      # in the first minute. **If it is above 3.0 Å, kill the job and re-grid
+      # under a new section name** rather than raising `points2` on this one. Also
+      # confirm the printed QM atom count is **132**, not 129 - that is the
+      # one-line proof the donor is actually in the QM region.
       monitor:
         - [D:2550:O, C:1:N1x]  # the donor's heavy atom: does the whole water
                                # follow the proton in, or stretch and snap back
@@ -1735,6 +1828,17 @@ sections:
         - [A:186:OG, C:1:N1x]  # Ser186, the best ANGLE near the nitrogen
                                # anywhere (150.8 deg at 4.016 Å, ¶352) - if the
                                # chosen donor fails, this is the geometry to beat
+        # **The alternatives, watched rather than assumed.** This section's third
+        # pre-registered reading is "if D:2550 fails, D:1902 is next" - so D:1902
+        # has to be in the CSV, or that reading cannot be acted on without
+        # another run. Restored with it: the two donor watches `ringopen` had and
+        # an earlier draft of this section dropped. A monitor pair is one
+        # distance per grid point and becomes a CSV column; it costs nothing, and
+        # this is the one run that could show a SECOND donor stepping in.
+        - [D:1902:O, C:1:N1x]  # the only contact that IMPROVED as the ring
+        - [D:1902:H1, C:1:N1x] # opened, 3.243 -> 2.502 Å, 111.6 -> 127.7 deg
+        - [A:226:NZ, C:1:N1x]  # `ringopen`'s, restored: never inside 6 Å (¶352)
+        - [A:92:OD2, C:1:N1x]  # `ringopen`'s, restored
       opt_maxiter: 300
       resume: true
 

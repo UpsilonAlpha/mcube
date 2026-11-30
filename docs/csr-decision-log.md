@@ -21986,6 +21986,249 @@ instrument that closes it.
 every number here is a re-read of frames already on disk or a quotation from a
 paper.
 
+**¶354 - THE PROTON STEP IS DRAFTED AS A 2D GRID, AND ¶353's OWN ADVICE ABOUT
+OUR CODE WAS WRONG IN THE SILENT DIRECTION.** (2026-11-30, user: "draft and run,
+work autonomously")
+
+## What was written
+
+Two sections, both UNSUBMITTED, plus one new QM-region anchor:
+
+- **`*qmreg_michrks_w`** - `*qmreg_michrks` plus `D: {2550: HOH}`, 129 → 132 atoms.
+- **`attackmin_w`** (`stage: qmmm`) - `attackmin`'s structure re-minimised FREE on
+  the new region. A barrier measured from a constrained point belongs to no
+  stationary state (¶300, which this project already applied to `scan_00` and
+  `scan_15`), and adding a water to the QM region moves the surface, so
+  `attackmin`'s minimum is not one here.
+- **`ringopen_h`** (`stage: scan`) - the grid. Columns are `ringopen`'s own
+  C4x-N1x out to 2.80 Å in 12 points; rows bring **`D:2550:H1` onto `C:1:N1x`**,
+  ending at 1.05 Å in 6 rows. 72 grid points.
+
+This is Ackerman & Gatti's protocol (¶353) and `scan.py` already implements it:
+*"a grid, e.g. nucleophile-carbon distance x proton-acceptor distance, so that a
+proton transfer coupled to bond formation is mapped instead of assumed"*.
+`michaelis2d` has already run a grid in this project. **No new code was written.**
+
+## The correction, and it would not have announced itself
+
+¶353 said the donor goes in with `extra_qm_residues: {D: [2550]}` beside
+`qm_residues`. **It does not.** `resolve_qm_region` (`src/mcube/qmmm.py:90`)
+returns on `qm_residues` **before it ever reads `extra_qm_residues`**, and every
+scan section on this arm sets `qm_residues` explicitly. That section would have
+run with **the donor water in MM** - and MM cannot break an O-H bond, so the
+proton coordinate would have been meaningless while the job converged and wrote a
+complete, normal-looking 72-point profile. Where `extra_qm_residues` *is* read
+(`qmmm.py:95`) it adds to the **preprocess** region, which is not `*qmreg_michrks`
+either. Neither route can do it; only a new region can.
+
+Two things make the new anchor safe rather than merely fixed: `build_qm_region`
+(`preprocess.py:1411`) matches on **chain and resid only**, so the residue name is
+documentation and cannot silently mismatch, and a water is not an amino acid, so
+it enters whole and boundary-excluded - no link atom, no capping hydrogen.
+
+**The rule:** a key whose name says it adds to the QM region is not evidence that
+it does. Before relying on any config key for the first time, read the function
+that consumes it and find the early return.
+
+## Declared before the result, because it cannot be undeclared afterwards
+
+One water in the QM region makes this **a different surface** from `attack` and
+`ringopen`. Grid energies **cannot be subtracted from** leg 1's 22.71 or
+`ringopen`'s 53.03 - that is ¶207's two-surfaces bug. `require.same_as` excepts
+`qm_residues` for that reason and no other: the exception is the declaration. The
+grid still answers its own question, because *does the proton come over, and is
+this concerted or stepwise* is read off the SHAPE of the surface. The total
+barrier from the Michaelis complex would need leg 1 re-run on this region, and
+that is **not proposed**.
+
+**Pre-registered (¶178):** a **diagonal valley** means protonation-assisted ring
+opening in one step and `ringopen`'s 53.03 was an artefact of forbidding the
+proton - what Xu/Xie/Guo found in the only other mono-zinc MBL. An **L-shape**
+means stepwise, the Das & Nair picture. **No row bringing the proton over** means
+D:2550 is the wrong donor and D:1902 is next, tested rather than argued.
+
+**Per ¶342, the measurement that fails:** none exists. No scan in this project has
+ever carried a proton coordinate.
+
+
+**¶355 - THE REVIEW THE USER ASKED FOR FOUND A SILENT FAILURE, A FORECAST QUOTED AS
+A MEASUREMENT, AND AN UNDECLARED LINK IN ¶336's CHAIN. ALL FIXED; NOTHING
+SUBMITTED.** (2026-11-30, user: "get a subagent to double check before you run")
+
+A subagent reviewed the two sections against `scan.py`, `qmmm.py`, `preprocess.py`
+and `sections.py` before anything was submitted. It was briefed to be adversarial
+and to check my own file:line claims rather than read my comments. Every finding
+below was then verified here against the record before being acted on. **This is
+the second time in one day that reading the code found a defect that would have
+produced a complete, normal-looking, wrong answer** - the first was ¶354's.
+
+## 1. `attackmin_w` had NO guard, and it is the job that runs first
+
+`build_qm_region` (`preprocess.py:1407-1425`) iterates the topology and includes
+the residues it **finds**. A `qm_residues` entry naming a residue that is absent
+or renumbered is **silently dropped** - there is no "missing" check. (By contrast
+`extra_qm_residues` does raise, `qmmm.py:103-105`.) ¶354 said the guard was
+`atoms2: [D:2550:H1, ...]` plus `check_in_active`, and for `ringopen_h` that is
+true. **But `attackmin_w` drives no coordinate and so carried no atom selector at
+all** - 0 selectors against `ringopen_h`'s 16. `qm_residues` is not in
+`SELECTOR_KEYS` (`sections.py:61`), so `sections.py` would have printed
+"0 selectors checked" and written the section - the exact ¶128 failure mode its
+own comment describes. The job would then have minimised on the **old 129-atom
+region**, converged, and written a normal `QM_MM_optimized.pdb` on the wrong
+surface, with `ringopen_h` failing afterwards on a structure already spoiled.
+
+**Fixed** with `monitor: [[D:2550:O, C:1:N1x]]` - in `SELECTOR_KEYS` so a bad name
+is refused before anything is written, in `ATOM_KEYS` (`qmmm.py:139`) so
+`resolve_stage_atoms` raises before the region is built, and **never read by the
+`qmmm` stage** (its only mention in `qmmm.py` is that one line), so it changes
+nothing at runtime. A selector that exists only to be checked.
+
+**The rule this earns: a section that drives no coordinate has no guard.** Give it
+an inert `monitor` naming whatever its `qm_residues` added, or the region is
+unverified.
+
+## 2. I quoted a forecast as a measurement, in a resource justification
+
+¶354's `ringopen_h` asked **48 h and 64G**, justified by saying `michaelis2d`
+"finished 45 of 45 points converged in about 6.5 h, at the 8.5 min/point measured
+in ¶140". **The 6.5 h is `michaelis2d`'s PRE-RUN ESTIMATE**, written in its own
+header (`site.yaml:1154`) before it ran. Its measured cost is **206 min of ASH
+walltime, ~4.6 min a point** (¶149). ¶140's 8.5 min was genuinely measured, but on
+`aspout`/`aspin`.
+
+**And the right reference was sitting there all along: `ringopen` itself.** Same
+QM region bar one water, same first coordinate, same `end` and `points`, same
+machine: **COMPLETED 01:35:38, MaxRSS 1.4 GiB**, all 12 points converged -
+**7.97 min/point**, so 72 points is **~9.6 h**. So 64G was **45x the measured
+peak**, and 48 h double what both precedents asked, for a run both bound to under
+10 h. A long walltime is not free: asking 8 h for a 4.1 h run only starts when an
+8 h window opens, and a pending job's TimeLimit can be lowered but generally not
+raised.
+
+**Fixed:** `{partition: general, cores: 8, mem: 32G, time: "24:00:00"}`,
+byte-identical to `ringopen`'s. `attackmin_w` went 8 h → **2 h** against
+`qmmm_attackmin`'s measured **352.1 s**.
+
+An earlier draft of the same section asked **168 h**, reasoning from `ringopen`'s
+24 h *allowance* as though it were a cost. Three drafts, three wrong resource
+numbers, all from treating an allowance or a forecast as an outcome.
+
+## 3. `attackmin_w` was the only link in the chain with no `same_as`
+
+Every other link declares itself - `attackmin` → `aspxtb8`, `attackmin9` →
+`reactmin9`, `ringopen` → `attack`, `ringopen_h` → `ringopen` - and the one with
+none was **the link that defines the new surface**. It also omitted `actradius`
+and `skip_optimize`, inheriting both from the base block. They resolve correctly
+today, so the run would have been right - **right by unchecked inheritance, in the
+one chain where D317 and D320 were both exactly this defect**, and ¶336's "one
+radius end to end" would have had an undeclared link in it.
+
+**Fixed:** `actradius: 8` and `skip_optimize: false` written out,
+`opt_maxiter` set to `attackmin`'s 300, and
+`same_as: {section: attackmin, except: [pdb_file, qm_residues, monitor]}`. Both
+sections' `except` lists now match their differing keys **exactly** - nothing
+uncovered, nothing needless, verified by diffing the parsed dicts.
+
+Also dropped: `resume: true`, which was **dead**. `resolve_resume` is only called
+inside `if not inputs.get("skip_equilibrate")` (`qmmm.py:1146`), and this skips
+it; the optimiser has no resume path at all, so a walltime kill writes no
+`QM_MM_optimized.pdb`. The key promised a restart the stage cannot give.
+
+## 4. `resume` is positional, so re-gridding corrupts it
+
+`done = read_done(csvfile)` then skip that many entries of `order`
+(`scan.py:265,277-279`). **Change `points` or `points2` and `order` changes**, so
+the skipped positions no longer correspond to the finished rows: the CSV mixes two
+grids, `e_first` comes from the old first point, and the geometry is restored from
+the wrong PDB. **Nothing refuses it.** This is a live hazard here precisely
+because `start2` is automatic - the natural reaction to coarse rows is "raise
+`points2` and resubmit", which is the corrupting move. Written into the section:
+re-gridding needs a new section name or a deleted CSV. A plain resubmission with
+the counts unchanged is safe, since targets are computed before the resume block.
+
+## 5. The charge reasoning was right in its answer and wrong in its reason
+
+¶354 called `charge: 2` "a real check, not bookkeeping" and said the water
+becoming hydroxide and the nitrogen becoming an amine "cancel". **Both the donor
+oxygen and the acceptor N1x are inside the QM region, so the proton never crosses
+the boundary and the total is identically +2 at every grid point.** That is
+conservation, not a cancellation that could have failed, and "had it not
+cancelled, a 2D scan would have been the wrong instrument" describes an outcome
+these coordinates cannot produce. Corrected in `site.yaml` and `state.md`. The
+thing actually worth checking is that the donor is in the QM region at all, which
+is ¶354's point.
+
+## 6. Two monitors had been dropped, and the fallback donor was not watched
+
+¶354's `monitor` kept four of `ringopen`'s six and added two water pairs, losing
+`[A:226:NZ, C:1:N1x]` and `[A:92:OD2, C:1:N1x]`. And **`D:1902` was not monitored
+at all** - while this section's own third pre-registered reading is "if D:2550
+fails, D:1902 is next", which could not then have been acted on without another
+run. A monitor pair is one distance per grid point and becomes a CSV column: free.
+**Now 10 monitors**, including `D:1902:O` and `D:1902:H1`.
+
+## 7. The row spacing is set by a number we do not control, and cannot fix later
+
+Omitting `start` on coordinate 1 is safe because C4x-N1x is a real bond at its own
+equilibrium value. **Coordinate 2 is a non-bonded contact, and with `end2` and
+`points2` fixed, `start2` sets the row spacing**: 0.32 Å from ¶352's 2.654, but
+0.43 from 3.2 Å and 0.59 from 4.0 Å - too coarse for a proton transfer. And 2.654
+was measured with this water **in MM**; `attackmin_w` promotes it to QM and frees
+it to reorient, which is the point, so it may equally rotate H1 away.
+
+**Pre-registered, because ¶4 above means it cannot be fixed by resubmitting:**
+read the `start2` that `scan.py:231-233` prints in the first minute. **Above
+3.0 Å, kill and re-grid under a new section name.** And confirm the printed QM
+atom count is **132, not 129** - the one-line proof the donor is actually QM.
+
+## 8. One limit of the coordinate, which is the literature's limit too
+
+Only `H1···N1x` is constrained and `O-H1` is free, so the water can walk in
+bodily instead of releasing the proton. The usual remedy is an antisymmetric
+coordinate d(O-H) - d(H-N), which `scan.py` cannot express. **Ackerman & Gatti
+used a single distance too**, so this is not a departure - but the
+`[D:2550:O, C:1:N1x]` monitor has to be read as a **validity check on every row**,
+not as decoration: if the whole water translates, that row is not a proton
+transfer.
+
+## Also verified clean
+
+93 unique section names, **no duplicate mapping key anywhere in the file** (parsed
+with `allow_duplicate_keys=False`, which matters because PyYAML would silently
+take the last); the anchor is defined once and aliased exactly twice; no
+result-key collision (`qmmm_attackmin_w`, `scan_ringopen_h`); neither name trips
+¶152's stage-prefix rule; `section = "<stage>_<name>"` (`sections.py:267`) with
+`OUT=protdft/$SECTION` (`run.slurm:77`) confirms
+`protdft/qmmm_attackmin_w/QM_MM_optimized.pdb` is the right handoff path. And the
+2D summary crash that killed `michaelis2d` after its last point (D149) is fixed
+upstream - `scan.py:139-147` now accepts the `target1` spelling - so this grid
+will get its `surface_results.txt`.
+
+## Sequencing, which is forced rather than chosen
+
+`sections.py` refuses to write a section whose `pdb_file` does not exist, and
+nothing is written if ANY named section has a problem. So
+`sections.py site.yaml attackmin_w ringopen_h` in one invocation **refuses both**.
+Order: add and submit `attackmin_w`; then `donors_near.py` on its output to read
+the H··N1x start; then add and submit `ringopen_h`.
+
+## NOTHING WAS SUBMITTED, AND WHY
+
+The code-server job's walltime expired **while I was probing the shell** - the
+probe itself returned cleanly at 17:25:33 AEST, then three consecutive
+`vscode-remote-resource` fetches failed with `TypeError: Failed to fetch`, so
+nothing typed after the probe can be assumed to have run. That is
+`BUNYA_BROWSER_SHELL.md`'s stale-log trap read forwards. The OnDemand
+authentication session then expired too, landing on
+`/auth/realms/bunya/protocol/openid-connect/auth` - the **start** of the flow, so
+ordinary expiry rather than the AAF broker failure that the same document
+distinguishes by path. **Signing in is the user's, never ours.**
+
+So: `attackmin_w` and `ringopen_h` are reviewed, fixed, committed and unsubmitted.
+The two `tz` single points (33973770/33973771) remain **unchecked** for the same
+reason - the probe died before their output could be trusted. No compute was
+consumed by ¶354 or ¶355.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

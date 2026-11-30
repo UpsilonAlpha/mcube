@@ -900,10 +900,13 @@ this project as `michaelis2d` (site.yaml:1146). A section would need
 `atoms: [C:1:C4x, C:1:N1x]` (ringopen's own), `atoms2: [D:<w>:H1, C:1:N1x]`, a
 **new QM-region anchor** carrying the water (129 → 132 atoms),
 `rigid_water: false` (already set, now load-bearing), and
-**`charge: 2` unchanged - a real check, not bookkeeping**: the added water is
-neutral, and at the far corner it is hydroxide (-1) while the anionic nitrogen is a
-neutral amine, so the net holds at every grid point and one charge key is valid
-across the whole surface. Nothing outside mcube defaults.
+**`charge: 2`, unchanged**: the added water is neutral. ¶355 corrects the reason
+given for it here - this was called "a real check, not bookkeeping", and it is the
+other way round. **Both the donor oxygen and the acceptor N1x are inside the QM
+region, so the proton never crosses the boundary and the total is identically +2
+at every grid point**; that is conservation, not a cancellation that could have
+failed. The thing actually worth checking is that the donor is in the QM region
+at all. Nothing outside mcube defaults.
 
 **The difficulty, and why the grid is what tests it.** ¶352 found **two waters each
 doing half the job**: D:3095 reaches the metal (2.403 Å) but is 5.052 Å from N1x;
@@ -936,6 +939,35 @@ atom. The guard against the water being absent from the structure is
 `atoms2: [D:2550:H1, ...]`, which `resolve_stage_atoms` must resolve before
 anything expensive starts, plus `check_in_active` (`scan.py:226`) which also
 requires it to be inside the active region. Both fail loudly in the first minute.
+
+**¶355: THE REVIEW CAUGHT A SECOND SILENT FAILURE, AND MY RESOURCE NUMBERS WERE
+WRONG THREE TIMES.** A subagent reviewed both sections before submission (the
+user asked for it) and found five things worth the pass. **(1)** `attackmin_w`
+drives no coordinate and so had **no atom selector at all**, while
+`build_qm_region` (`preprocess.py:1407-1425`) **silently drops** a `qm_residues`
+entry whose residue is missing - so a wrong `D:2550` would have minimised on the
+old 129-atom region, converged, and written a normal-looking structure on the
+wrong surface. Fixed with an inert `monitor` pair, which `sections.py` checks
+(`SELECTOR_KEYS`) and the `qmmm` stage never reads. **The rule: a section that
+drives no coordinate has no guard.** **(2)** ¶354 justified 48 h / 64G by quoting
+`michaelis2d` as having "finished in about 6.5 h at 8.5 min/point" - **that 6.5 h
+was its pre-run estimate**; its measured cost is 206 min, ~4.6 min/point. The
+right reference was `ringopen` itself: **COMPLETED 01:35:38, MaxRSS 1.4 GiB**,
+7.97 min/point, so 72 points is ~9.6 h and 64G was 45x the measured peak. Both
+sections now carry `ringopen`'s own `32G / 24:00:00`, and `attackmin_w` 2 h
+against a measured 352.1 s. **(3)** `attackmin_w` was the **only link in this
+chain with no `same_as`**, and inherited `actradius`/`skip_optimize` unchecked -
+the D317/D320 defect, in ¶336's own "one radius end to end". Now stated and
+gated; both `except` lists match their differing keys exactly. **(4)** `resume` is
+**positional** (`scan.py:265,277-279`), so changing `points2` on a resubmission
+silently mixes two grids - written into the section, since automatic `start2`
+makes "raise points2 and resubmit" the tempting move. **(5)** `charge: 2` was
+right but its reason was not: both the donor O and N1x are **inside** the QM
+region, so the total is identically +2 by conservation, not by a cancellation
+that could have failed. Also restored two dropped monitors and added `D:1902`, the
+pre-registered fallback donor, which was unwatched. **Nothing submitted:** the
+code-server walltime expired mid-probe and then the OnDemand session expired at
+the start-of-flow path - ordinary expiry, and signing in is the user's.
 
 **THE PROBLEM THAT WAS OPEN UNTIL ¶344, AND ITS NAME IN THE LITERATURE
 (¶341).** `saddle1` **held O01-C4x at 2.02 Å (+-0.07) across all 101 frames** -
