@@ -21748,6 +21748,244 @@ it, and ¶351's finding that the attack **vacates a Zn1 coordination position**
 (Zn-O01 1.782 → 2.361) means our own geometry already opens the site where
 NDM-1's W2 binds. Which of those becomes a job is the user's call.
 
+**¶353 - THE DAS & NAIR BARRIERS I ATTRIBUTED TO MEROPENEM ARE CEPHALEXIN'S,
+AND THE METHOD THAT REPLICATES THE PROTON STEP HERE IS A 2D SCAN mcube ALREADY
+HAS.** (2026-11-30, user: "ok look at how it's done in the literature and explain
+how we're replicating it on our system. Water at vacated zn seems the most
+promising.")
+
+## 1. The correction, and it is mine
+
+¶352 wrote, as meropenem's: *"barriers 20 ring opening, 25 water diffusion + Zn1
+binding, 9 the transfer itself - the cost is getting the water on the metal."*
+**The 25 and the 9 are cephalexin's.** Verified twice against
+`arxiv.org/html/1702.01239v1`, independently, with the surrounding paragraph read
+to fix which drug is under discussion:
+
+- The 25 sits in the paragraph opening *"In the EI1 structure, a bulk water
+  molecule (W2) is located near the hydrophilic pocket"*, inside the Results block
+  that begins *"In order to study the hydrolysis of cephalexin"*. Verbatim: *"The
+  free energy barriers for EI1 →EI2 and for the reverse step were computed as 25
+  kcal mol-1 (SI Figure S11)"*. Meropenem is not named in it.
+- The 9 sits in the paragraph *"EI2 →EI3 is the N3 protonation step"*, same
+  cephalexin block. Verbatim: *"The free energy barrier for this reaction was
+  computed as 9 kcal mol-1 (SI Figure S13)."*
+- The **only** number the paper states for meropenem is the first step: *"The free
+  energy barrier for ES→EI1 along Path 1 was also computed to be identical (20
+  kcal mol-1) for both cephalexin and meropenem."* After that it says only *"Along
+  Path 1 the free energy profile has qualitatively the same feature as that for
+  cephalexin."*
+- Figure 3's caption is *"Free energy profile for the various pathways for
+  meropenem and cephalexin hydrolysis"* and adds *"Solid lines are computed from
+  our calculations while dotted lines are tentative and not determined from our
+  computations."* Meropenem's EI1→EI2, EI2→EI3 and EI3→EP values exist only
+  inside that image. There is no text for them.
+
+**And the SI is not merely unread - it is not available from the free source.**
+¶352 said "the meropenem-specific protonation barrier is in SI section 17, **not
+read**". The arXiv abstract page lists **no ancillary files**, so sections 8 (the
+collective variables) and 17 are reachable only through the PCCP version. That
+moves them from the reading list to the institutional-access list.
+
+**One more claim of ¶352's goes with the numbers.** "The cost is getting the water
+onto the metal, not the transfer" is a statement about cephalexin. The paper makes
+no rate-determining statement about meropenem at all: its rate-determining
+sentences are about nitrocefin (*"determined mostly by the water coordination
+reaction that occurs prior to the N3 protonation in the case of nitrocefin"*),
+about cephalexin, and about NDM-1 experiments with chromacef and nitrocefin.
+
+**What survives untouched**, because it is main-text and drug-specific: the donor
+for meropenem is **W2, a bulk water that coordinates Zn1**, with HW2 going to the
+lactam nitrogen; the Lys211 route is blocked for meropenem by its R2 group
+(cephalexin has two waters within 4 Å of C5, meropenem "nearly zero"); and the
+ring-opening mechanism and its 20 kcal/mol are shared by both drugs while, in the
+abstract's own words, *"the subsequent protonation step differs"*. The qualitative
+mechanism that the chosen route rests on is intact. Only the arithmetic I hung on
+it was not ours to quote.
+
+**How it happened:** a subagent's report gave the four barriers as a set, and I
+copied the set rather than asking which drug each belonged to - in a paper whose
+entire title is *"Substrate Protonation Mechanism is Drug Dependent"*. The title
+was the warning. **The rule: when a paper's finding is that two substrates differ,
+no number from it may be quoted without the sentence that names the substrate.**
+
+## 2. How the literature actually does this step - two families, and only one transfers
+
+**(a) Das & Nair 2017** (PCCP 19, 13111; 10.1039/C6CP08769H), NDM-1, *our drug*:
+Car-Parrinello QM/MM metadynamics - the extended-Lagrangian variant, and
+"well-sliced metadynamics" for broad surfaces. PBE, ultrasoft pseudopotentials,
+**25 Ry** plane-wave cutoff, 27.5 Å QM box, timestep **0.125 fs**, fictitious
+orbital mass **700 a.u.**, Nosé-Hoover chains at **300 K**, ~**10 ps** of QM/MM NVT
+before the bias. MM: AMBER parm99 / GAFF / TIP3P, PME, CPMD with the GROMOS
+interface. QM region verbatim: *"the whole drug molecule, two Zn ions, the embedded
+hydroxide and the coordinated side chains of His120, His122, Asp124, His189,
+Cys208, His250, were treated quantum mechanically"* - plus, for the step in
+question, **W2 itself**: *"EI1 → EI2 composes of diffusion of W2 (which was treated
+quantum mechanically in this simulation)"*. Capping hydrogens at Cβ-Cγ for the
+histidines, Cα-Cβ for Asp124 and Cys208. The CVs are in SI §8 and are therefore
+unknown to us.
+
+**The donor water is not placed by hand.** *"All the crystal structure water
+molecules were retained while building the initial structure"*, the box holds
+**7990 waters** for the meropenem system, and W2 is identified in the equilibrated
+EI1 structure before the bias is applied. **This matters for us**: it is the route
+that needs no builder.
+
+**(b) Ackerman & Gatti 2013** (PLoS One 8, e55136; 10.1371/journal.pone.0055136;
+PMC3556986), **CphA - a subclass B2 enzyme, which is MONO-ZINC - with biapenem, a
+carbapenem.** Method, verbatim: *"a series of 2-dimensional QM/MM scans to generate
+the potential energy surfaces (PESs)"*, and the coordinates, verbatim: **"The
+C_BIA-O_BIA/WAT1, HN_BIA-N_BIA distances were used as the scanning coordinates."**
+One axis is nucleophilic addition; **the other axis is the proton arriving at the
+leaving nitrogen.** QM region **up to 92 atoms** (biapenem, Asp120, His118, His196,
+His263, Cys221, the zinc, one water), **B3LYP/lacvp\***, OPLS-AA (2005), atoms
+beyond **24 Å** frozen and **22-24 Å** restrained at 25 kcal/mol. Barrier **12
+kcal/mol** from the 2D scans; the proton donor is **Wat2**; **fourteen** ionisation-
+state combinations were tested rather than assumed. They state their own
+limitation: *"there was no extensive sampling of the degrees of freedom
+perpendicular to the reaction coordinates."*
+
+**This is the one that transfers**, on all three axes at once: a **mono-zinc** MBL,
+a **carbapenem**, and a method mcube already implements. It is also a published
+precedent for the thing ¶344 has to argue as a departure - **a mechanism paper
+whose barrier is a relaxed-scan maximum with no frequencies** - and for how to
+declare it, which is in their own sentence above.
+
+**(c) Xu, Xie & Guo 2006** (JBC; 10.1074/jbc.M512517200), CphA, abstract only (JBC
+and PubMed both refuse automated fetches; no PMC copy): *"a non-metal-binding water
+nucleophile in the active site of the monozinc CphA"*, **a single concerted
+transition state** with no tetrahedral intermediate, PMF ΔG‡ ≈ **14 kcal/mol**, and
+the anionic nitrogen *"replaces Asp-120 as the fourth ligand of the sole zinc
+ion"*.
+
+**(d) Kandhan et al. 2026** (Protein Science 35, e70633; 10.1002/pro.70633;
+PMC13182265), NDM-1 + cefiderocol - read in full, and it is a **negative control,
+not a template.** Its donor water is at **Zn2**; it uses **no reaction coordinate at
+all**, only endpoint restraints (EI: *"OW1-C18, C18-N2-, HW1-COO-(Asp124), and
+N2--Zn2"*); **no transition state, no frequencies and no barriers** - ABNR
+minimisation energies only, SCC-DFTB/3OB, 264 QM atoms. It cannot license a method
+and its site is one we do not have.
+
+## 3. Two site facts that decide which of these is ours
+
+**Our metal is at the two-histidine Zn1-type site** (His88, His164, with Arg90 as
+the R of RQK); Zn2 is vacant, and Asp92 - a Zn2 ligand in every B3 structure - is
+held off the metal by Lys226.
+
+- **B2's occupied site is the other one.** Ackerman & Gatti, verbatim: *"In B2
+  enzymes Site 1 is incomplete (having only His118 and His196) and without metal,
+  and only Site 2 is occupied."* So Xu/Guo's "the anion replaces Asp-120 on the
+  sole zinc" is a **Zn2-site** result and does **not** transfer to us, and B2's
+  nucleophile is not metal-bound while ours is. **B2 lends us its method and its
+  mono-zinc anion problem, not its coordination chemistry.** Correction to a
+  premise I had carried: B2's empty site has **two** histidines, not three.
+- **Das & Nair's meropenem donor binds Zn1 - the site we DO have.** And it binds it
+  as the nucleophile-derived oxygen leaves: *"followed by coordination to Zn1 and
+  the associated decoordination of O1 and OW1 from Zn1"*.
+
+**¶351 measured that same decoordination in our system, unforced.** Along
+`scan_attack`, **Zn-O01 1.782 → 2.361 Å** while the oxyanion comes on
+(Zn-O2x 2.242 → 1.862), and by `scan_ringopen` scan_07/08 **both** substrate
+oxygens have left the metal. Nothing was restrained to make that happen. **So our
+own geometry opens the very coordination position the literature's donor water
+occupies, and it does so as a consequence of the attack rather than by
+construction.** That is the whole argument for the route the user chose, and it is
+ours, not borrowed.
+
+## 4. The replication, and it needs no new code
+
+`src/mcube/scan.py`'s own docstring, first lines: *"Relaxed QM/MM distance scan, 1D
+or 2D"*, and for 2D: *"a second distance (`atoms2`, `start2`, `end2`, `points2`)
+makes a grid, e.g. **nucleophile-carbon distance x proton-acceptor distance, so
+that a proton transfer coupled to bond formation is mapped instead of assumed**"*.
+That sentence is Ackerman & Gatti's protocol, written into this repository before
+the question was asked. Rows run over the second coordinate and each row snakes,
+so every grid point starts from an adjacent one.
+
+**And this project has already run a 2D grid**: `michaelis2d` (site.yaml:1146),
+`atoms2: [B:1:ZN, A:92:OD1]` over 5 rows. The instrument is used, not theoretical.
+
+What the section needs, all of it inside existing keys:
+
+- **Coordinate 1** = `atoms: [C:1:C4x, C:1:N1x]`, `end: 2.80`, `points: 12` -
+  `ringopen`'s own coordinate, unchanged, so the two are comparable row-for-row.
+- **Coordinate 2** = `atoms2: [D:<w>:H1, C:1:N1x]`, the proton to the nitrogen.
+- **The donor water must be in the QM region**: `extra_qm_residues: {D: [<w>]}`.
+  Waters have been QM here before (`D: {1: HOH}`, site.yaml:383) and
+  `extra_qm_residues` is set in a dozen sections, so this is a documented key, not
+  an injection. Region size goes 129 → 132 atoms.
+- **`charge: 2`, unchanged, and this is a real check rather than bookkeeping**
+  (¶152 requires stating it either way). A neutral water added to a charge-2
+  region leaves it at 2. At the far corner of the grid the water has become
+  hydroxide (-1) and the anionic nitrogen a neutral amine (+1 relative), so the net
+  is **unchanged at every grid point** and one `charge` key is valid across the
+  whole surface. Had it not been, a 2D grid would have been the wrong instrument
+  outright.
+- **`rigid_water: false`** - already on `ringopen`, and now load-bearing: the donor
+  has to be free to reorient.
+- `monitor` keeps ¶352's pairs, which are the diagnostics for whether the chosen
+  water is the right one.
+
+**Nothing here departs from mcube defaults.** The one judgement call is which water,
+and §5 makes it a hypothesis the grid tests rather than a fact asserted first.
+
+## 5. The honest difficulty, and why the grid is the instrument for it
+
+¶352 measured **two waters each doing half the job**: **D:3095** reaches the metal
+(Zn-O **2.403 Å** at ringopen scan_11) but stands **5.052 Å** from N1x; **D:1902**
+approaches the nitrogen (3.243 → **2.502 Å**, 111.6 → 127.7°) but never touches the
+metal; **D:2550** is nearest throughout (2.654 → 2.460 Å) but **locked near 120°**.
+No single water does both halves.
+
+**But every one of those positions was measured along `scan_ringopen`, a coordinate
+that forbids the proton to move.** They are the solvent's response to an
+un-neutralised amide anion being built and held - which is the artefact ¶352
+diagnosed, not an independent finding about donors. **This is exactly ¶351's
+lesson**: the attack's approach angle read 40.4° in the reactant, was called
+impossible five times on that basis, and corrected itself to **107.3°** once the
+coordinate was driven. A 120° donor angle at a frame where the proton is forbidden
+is not a verdict either.
+
+So, by measurement rather than preference, the first candidate is **D:2550**:
+nearest throughout, and already **2.654 Å** H··N1x at the tetrahedral intermediate,
+which makes `start2` ≈ 2.60 → `end2` ≈ 1.05 a short, well-conditioned sweep.
+**D:1902** is second and is the one whose contact *improves*. A water at the vacated
+Zn1 position is third and is the literature's own, but it is the one no existing
+frame puts within reach of the nitrogen.
+
+## 6. Pre-registered readings, before the result (¶178)
+
+- **A diagonal valley** - the proton moves as C-N breaks - means protonation-assisted
+  ring opening in one step, `ringopen`'s **53.03 kcal/mol was an artefact of
+  forbidding the proton**, and we match what Xu/Guo found in the only other
+  mono-zinc MBL studied: one concerted transition state, no tetrahedral
+  intermediate on *that* step.
+- **An L-shaped path** - a ring-opening barrier, then a separate low transfer -
+  means stepwise, the Das & Nair picture, and the anionic intermediate is real.
+- **No row that brings the proton over at tolerable cost** means this water is the
+  wrong donor, and the next candidate is tested rather than argued. That is the
+  outcome a 1D scan cannot produce at all, which is the point.
+
+## 7. What this does not fix, stated so it is not claimed later
+
+The pose is untouched: the reactant's meropenem centroid is still **6.11 Å** from
+7UHI's experimental mode, so **22.71 kcal/mol remains an upper bound** (¶351) and
+anything measured off this grid inherits that. One snapshot, **no QM/MM MD anywhere
+on leg 1**. No frequencies - mitigated, not cured, by Ackerman & Gatti's published
+12 kcal/mol being a 2D-scan maximum under the same limitation, declared in their own
+words. And a grid is **points x points2**: 12 x 6 = **72** constrained optimisations
+against `ringopen`'s 12, six times a 1D leg, still at xTB.
+
+**Per ¶342, the measurement that fails:** no existing measurement puts the proton
+anywhere, because **no scan in this project has ever carried a proton coordinate**.
+`ringopen` monitors four donor-to-N1x distances and drives none of them, which is
+why it climbs monotonically. That is the gap, and a 2D grid is the smallest
+instrument that closes it.
+
+**Nothing submitted and nothing proposed in this entry.** No compute was consumed:
+every number here is a re-read of frames already on disk or a quotation from a
+paper.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

@@ -1,0 +1,97 @@
+---
+type: observation
+status: supported
+evidence: literature
+entries: [¶353]
+checked: [¶353]
+---
+
+# A 2D relaxed scan with a proton coordinate is the published method for the protonation step, and mcube already has it
+
+The question of what protonates the leaving nitrogen has a method answer in the
+literature, in a system closer to ours than any other paper we hold.
+
+## The precedent
+
+**Ackerman & Gatti 2013**, PLoS One 8, e55136 (10.1371/journal.pone.0055136,
+PMC3556986): **CphA, a subclass B2 enzyme, which is mono-zinc, with biapenem, a
+carbapenem.** The method, verbatim, is *"a series of 2-dimensional QM/MM scans to
+generate the potential energy surfaces (PESs)"*, and the coordinates, verbatim:
+
+> "The C_BIA-O_BIA/WAT1, HN_BIA-N_BIA distances were used as the scanning
+> coordinates."
+
+One axis is the nucleophile approaching the carbonyl carbon. **The other is the
+proton arriving at the leaving nitrogen.** QM region up to **92 atoms**,
+B3LYP/lacvp*, OPLS-AA (2005), atoms beyond 24 A frozen and 22-24 A restrained at
+25 kcal/mol. Barrier **12 kcal/mol**; donor **Wat2**; **fourteen** ionisation-state
+combinations tested rather than assumed.
+
+Three things match at once - **mono-zinc**, **carbapenem**, and a method this
+repository implements. No other paper in our record matches more than one.
+
+## It is also the precedent 344's departure needs
+
+Ackerman & Gatti report a mechanism barrier that is a **relaxed-scan maximum with
+no frequencies**, and they declare the limitation themselves:
+
+> "there was no extensive sampling of the degrees of freedom perpendicular to the
+> reaction coordinates."
+
+That is the form our own departure should take: stated, not hidden
+([[the-barrier-is-scored-along-the-scan]]).
+
+## mcube needs no new code
+
+`src/mcube/scan.py`'s docstring, unprompted by this question and predating it:
+
+> "a second distance (`atoms2`, `start2`, `end2`, `points2`) makes a grid, e.g.
+> nucleophile-carbon distance x proton-acceptor distance, so that a proton transfer
+> coupled to bond formation is mapped instead of assumed."
+
+And a 2D grid has already run in this project: `michaelis2d` (site.yaml:1146),
+with `atoms2: [B:1:ZN, A:92:OD1]` over five rows.
+
+Everything a section needs is an existing key: `atoms: [C:1:C4x, C:1:N1x]` (the
+`ringopen` coordinate, unchanged, so the surfaces are comparable),
+`atoms2: [D:<w>:H1, C:1:N1x]`, `extra_qm_residues: {D: [<w>]}` to put the donor in
+the QM region (waters have been QM here before - `D: {1: HOH}`, site.yaml:383 -
+taking the region 129 to 132 atoms), and `rigid_water: false`, already set on
+`ringopen` and now load-bearing because the donor must reorient.
+
+**`charge: 2` is unchanged, and that is a check rather than bookkeeping.** A
+neutral water added to a charge-2 region leaves it at 2; at the far corner of the
+grid the water is hydroxide (-1) and the anionic nitrogen a neutral amine, so the
+net holds at **every** grid point and one charge key is valid across the whole
+surface. Had the charge changed along either axis, a single 2D scan would have been
+the wrong instrument outright.
+
+## What it does not settle
+
+Which water. Three candidates were measured
+([[no-donor-reaches-the-leaving-nitrogen-along-the-ring-opening]]) and each does
+half the job, but all three were located along a coordinate that forbids the proton
+to move, so the grid tests the donor rather than inheriting it. By measurement the
+first is **D:2550**, 2.654 A H..N1x at the tetrahedral intermediate.
+
+It does not touch the pose (6.11 A from 7UHI's mode), the single snapshot, or the
+absence of QM/MM MD on leg 1
+([[no-crystal-derived-pose-has-ever-been-equilibrated]]).
+
+## The alternative, and why it is not the template
+
+**Das & Nair 2017** (10.1039/C6CP08769H) do the same step for **our drug** by CPMD
+plane-wave metadynamics - PBE, 25 Ry, 0.125 fs, 700 a.u. fictitious mass, W2 itself
+promoted to QM. It is the better physics and the stronger claim, and its collective
+variables are in **SI section 8, which the arXiv posting does not carry**. Its
+value to us is the mechanism and the site, not a protocol we could follow:
+its donor binds **Zn1, the site we have**, as the nucleophile-derived oxygen leaves
+it - the decoordination 351 measured here unforced.
+
+**Kandhan 2026** (10.1002/pro.70633, PMC13182265) is a negative control: donor at
+**Zn2**, which we lack, no reaction coordinate at all, endpoint restraints only, and
+**no transition state, frequencies or barriers**.
+
+## Supports
+- [[question-what-protonates-the-leaving-nitrogen]]
+- [[the-barrier-is-scored-along-the-scan]]

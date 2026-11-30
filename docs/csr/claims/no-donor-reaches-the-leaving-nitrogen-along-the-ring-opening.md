@@ -44,11 +44,27 @@ Measured with `attack_geom.py` on the same frames:
 
 For meropenem specifically, Das & Nair 2017 (PCCP, 10.1039/C6CP08769H) find the
 donor is a **bulk water that diffuses into the site after ring opening and
-coordinates Zn1**, and the barriers say where the cost is: ring opening 20,
-**water diffusion plus Zn1 coordination 25**, the proton transfer itself 9. A
-relaxed scan along C4x-N1x cannot produce a diffusing water, so this confirms and
-extends ¶107's reading that nothing is positioned to protonate N1x in the
-Michaelis complex.
+coordinates Zn1**. A relaxed scan along C4x-N1x cannot produce a diffusing water,
+so this confirms and extends ¶107's reading that nothing is positioned to
+protonate N1x in the Michaelis complex.
+
+**¶353 corrects the barriers this paragraph quoted.** It read "ring opening 20,
+water diffusion plus Zn1 coordination 25, the proton transfer itself 9" as
+meropenem's. **The 25 and the 9 are cephalexin's**; the only meropenem barrier in
+the paper's text is ES→EI1 = 20 kcal/mol, stated as identical for both drugs. So
+"the barriers say where the cost is" cannot be said for our drug from this paper -
+its meropenem profile exists only inside Figure 3's image, and SI §17 is not on
+arXiv at all. The donor identity, which is what this node rests on, is main-text
+and unaffected.
+
+**What ¶353 adds about this node's own measurements.** The candidate positions here
+were all read along `scan_ringopen`, whose coordinate **forbids the proton to
+move**. They are therefore the solvent's response to a held, un-neutralised anion,
+and the angles in particular are not verdicts on any donor - ¶351's reactant angle
+read 40.4° and corrected itself to 107.3° once driven. This node's finding stands
+as what it says: **no donor reaches transfer geometry along a coordinate that does
+not let it.** It does not establish that none can
+([[a-2d-relaxed-scan-with-a-proton-coordinate-is-the-published-method]]).
 
 **So `ringopen`'s monotonic climb to 53.03 kcal/mol is the cost of an
 un-neutralised amide anion, not a barrier**, and its lack of an interior maximum

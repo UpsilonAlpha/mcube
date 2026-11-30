@@ -677,3 +677,32 @@ local-minima problem at close range and is invisible in the energy profile.
 **The rule this earns:** before reporting a standing rule as broken, measure the
 quantity the rule is about - here *coordination*, not proximity - and check how
 this project last applied the same rule at the same distance.
+
+## ¶352 - "meropenem's barriers are 20 ring opening / 25 water diffusion + Zn1 binding / 9 the transfer / 10 release (Das & Nair 2017)"
+
+**Corrected in ¶353, 2026-11-30. The 25 and the 9 are CEPHALEXIN's**, from the
+Results block that opens *"In order to study the hydrolysis of cephalexin"*. The
+only barrier Das & Nair state for meropenem is **ES→EI1 = 20 kcal/mol**, and they
+state it as identical for both drugs; meropenem's later steps appear only inside
+Figure 3's image, with no number in the text. Verified twice on
+`arxiv.org/html/1702.01239v1` with the surrounding paragraph read each time.
+
+**Falling with the numbers:** "the cost is getting the water onto the metal, not
+the transfer", as a statement about meropenem. The paper's rate-determining
+sentences name nitrocefin and cephalexin; **it makes none about meropenem**.
+
+**Surviving, because it is main-text and drug-specific:** the meropenem donor is
+**W2, a bulk water that coordinates Zn1**; the Lys211 route is blocked for
+meropenem by its R2 group; the ring-opening mechanism and its 20 kcal/mol are
+shared, while *"the subsequent protonation step differs"*. The mechanism the
+chosen route rests on is intact.
+
+**Also corrected:** ¶352 called SI §17 "not read". The arXiv posting carries **no
+ancillary files at all**, so SI §8 (the collective variables) and §17 are
+unavailable from the free source and belong on the institutional-access list, not
+the reading list.
+
+**The rule this earns:** when a paper's own finding is that two substrates behave
+differently - here the title is *"Substrate Protonation Mechanism is Drug
+Dependent"* - no number from it may be quoted without the sentence that names the
+substrate. A set of barriers handed over as a set is not a citation.

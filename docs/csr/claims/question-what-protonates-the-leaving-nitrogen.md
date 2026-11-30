@@ -1,7 +1,8 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353]
+checked: [¶107, ¶204, ¶352, ¶353]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
@@ -25,10 +26,47 @@ instrument on different structures.
 
 **The literature, for our own drug.** Das & Nair 2017 (PCCP, 10.1039/C6CP08769H)
 find meropenem's donor is a **bulk water that diffuses in after ring opening and
-coordinates Zn1**, with barriers 20 for ring opening, **25 for the water's
-diffusion and Zn1 binding** and only 9 for the transfer - so the cost is getting
-the water onto the metal. Their Lys211 route is blocked by meropenem's bulky R2
-group, and Lys211 is the B1 carboxylate lysine, not our Lys226.
+coordinates Zn1**, and it is not placed by hand - *"All the crystal structure water
+molecules were retained"*, 7990 waters in the box, W2 identified in the equilibrated
+intermediate. Their Lys211 route is blocked by meropenem's bulky R2 group, and
+Lys211 is the B1 carboxylate lysine, not our Lys226.
+
+**A citation correction, ¶353.** This node previously gave meropenem's barriers as
+20 / 25 / 9 and concluded "the cost is getting the water onto the metal". **The 25
+and the 9 are cephalexin's**, from the Results block opening *"In order to study
+the hydrolysis of cephalexin"*. The only barrier the paper states for meropenem is
+**ES→EI1 = 20 kcal/mol**, identical for both drugs; its later steps exist only
+inside Figure 3's image, and the paper makes **no rate-determining statement about
+meropenem**. In a paper titled *"Substrate Protonation Mechanism is Drug
+Dependent"*, a barrier quoted without the sentence naming the substrate is not a
+citation. The donor identity and the blocked lysine route are main-text and stand.
+
+**The method is now settled, ¶353, and it is a 2D relaxed scan.** Ackerman & Gatti
+2013 (PLoS One 8:e55136, PMC3556986) do this step for **CphA - mono-zinc - with
+biapenem, a carbapenem**, by *"a series of 2-dimensional QM/MM scans"* whose axes
+are, verbatim, *"The C_BIA-O_BIA/WAT1, HN_BIA-N_BIA distances"*: nucleophilic
+addition against **the proton arriving at the leaving nitrogen**. 92 QM atoms,
+B3LYP/lacvp*, 12 kcal/mol, donor Wat2, fourteen ionisation states tested. They
+state their own limit - *"there was no extensive sampling of the degrees of freedom
+perpendicular to the reaction coordinates"* - which also makes them the precedent
+for a mono-zinc carbapenem barrier reported as a scan maximum without frequencies.
+`src/mcube/scan.py` already implements this, in the docstring's own words: a grid of
+*"nucleophile-carbon distance x proton-acceptor distance, so that a proton transfer
+coupled to bond formation is mapped instead of assumed"*.
+
+**And the site matches on the one axis that matters.** B2's occupied site is the
+*other* one (*"In B2 enzymes Site 1 is incomplete ... and only Site 2 is
+occupied"*) and its nucleophile is not metal-bound, so B2 lends method, not
+coordination chemistry. **Das & Nair's donor binds Zn1 - our site** - as the
+nucleophile-derived oxygen leaves it, and ¶351 measured that same decoordination
+here unforced (Zn-O01 1.782 → 2.361 Å)
+([[the-driven-attack-reaches-a-burgi-dunitz-angle-and-a-tetrahedral-carbon]]).
+
+**Read the measured candidate set with ¶353's caveat.** All three waters above were
+located along `scan_ringopen`, a coordinate that **forbids the proton to move**, so
+their angles are the solvent's response to a held anion rather than a verdict on
+any donor - the same error ¶351 corrected when a 40.4° reactant angle became
+107.3° under a driven coordinate. The donor is a hypothesis the grid tests.
 
 **What makes it hard here, in one line:** NDM-1 stabilises the anion with Zn2 and
 we have none, and along our own ring opening the single metal **moves away** from
