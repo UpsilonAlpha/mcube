@@ -21444,6 +21444,160 @@ remains the def2-SVP value and is still not the publishable number. Nothing is
 proposed for `scan_00` or `scan_15` - whether they get step 4 is a decision for
 after these two land and their cost is known.
 
+**¶351 - THE ATTACK-GEOMETRY QUESTION IS ANSWERED, BY THE SCAN THAT WAS ALREADY
+ON DISK, AND THE ANSWER IS YES. Driving the approach takes the Nu-C=O angle from
+40.4° to 107.3° and pyramidalises the scissile carbon to 323.6°, past
+tetrahedral. The carbonyl never has to go trans: THE ZINC SWAPS LIGANDS,
+releasing the hydroxide (1.78 → 2.36 Å) as it takes the developing oxyanion
+(2.24 → 1.86 Å). So the first step is a real nucleophilic addition, 22.71 is an
+UPPER BOUND rather than a wrong number, and the central geometric question of the
+mechanism closes on a measurement nobody had made.** (2026-11-30, user: "so is
+the hydroxide attack reasonable? does it mesh with the rest of mbl literature?
+if the first step is wrong, then the rest will be too")
+
+## WHY NO MEASUREMENT EXISTED, WHICH IS A TOOL GAP AND NOT AN OVERSIGHT
+
+`scan`'s `monitor` list takes atom **PAIRS**. It can record distances and nothing
+else. `attack` monitors five - Zn-O2x, C4x-N1x, Lys226 NZ-O01, Ser186 OG-O01,
+Zn-O01 - and every one is a distance. **Both angle criteria in `site.yaml`'s own
+attack-geometry hypothesis are therefore invisible along every scan this project
+has ever run**: the Nu-C=O approach angle, window **95-120°**, and the
+out-of-plane angle that distinguishes attack over the carbon from attack beside
+the carbonyl oxygen. The barrier was scored at DFT in ¶347 without either ever
+being read off the path.
+
+New tool, `docs/csr/attack_geom.py`, committed. **Verified before use** on the
+three committed structures against numbers already in the record for `aspxtb8`
+(¶272): Nu-C 3.626, Nu-C=O 38.5, oop 35.7, Nu..O 2.781, C-N 1.371, Zn-Nu 1.776,
+Zn-O 2.211 - **seven of seven exact**. It adds the sum of the three heavy-atom
+angles at the carbon, so a tetrahedral intermediate can be told from a merely
+close contact.
+
+## THE MEASUREMENT, ALL SIXTEEN FRAMES OF `scan_attack`
+
+    frame      Nu-C    Nu-C=O    oop    sum(ang)   Zn-Nu   Zn-O     C-N
+    scan_00   3.626     40.4    36.5     360.0     1.782   2.242   1.368
+    scan_01   3.481     44.0    39.4     360.0     1.779   2.226   1.369
+    scan_02   3.336     48.5    42.8     359.9     1.777   2.215   1.369
+    scan_03   3.191     51.7    45.1     359.7     1.777   2.198   1.371
+    scan_04   3.046     56.7    48.2     359.6     1.779   2.194   1.372
+    scan_05   2.900     61.3    50.6     359.3     1.781   2.183   1.373
+    scan_06   2.756     65.9    52.6     359.0     1.786   2.170   1.374
+    scan_07   2.611     70.7    54.5     358.4     1.794   2.149   1.374
+    scan_08   2.465     75.7    57.5     357.5     1.810   2.114   1.376
+    scan_09   2.321     80.8    59.6     355.7     1.839   2.072   1.378
+    scan_10   2.175     86.3    63.8     353.1     1.874   2.016   1.384
+    scan_11   2.030     91.0    60.5     348.8     1.935   1.975   1.397  <- max
+    scan_12   1.885     95.7    57.1     343.3     2.020   1.916   1.415
+    scan_13   1.740     99.9    53.5     337.3     2.141   1.879   1.433
+    scan_14   1.595    103.6    50.5     330.7     2.266   1.856   1.458
+    scan_15   1.450    107.3    47.6     323.6     2.361   1.862   1.485
+
+**Four independent things happen, and all four are what carbonyl addition looks
+like.**
+
+1. **The approach angle corrects itself monotonically**, 40.4° → 107.3°, passing
+   `site.yaml`'s 95-120° window between `scan_11` and `scan_12` and ending at
+   **107.3°** - Bürgi-Dunitz is ~105°. At the maximum it is **91.0°**, just below
+   the window.
+2. **The carbon pyramidalises**: 360.0° (planar sp2) → 348.8° at the maximum →
+   **323.6°**, where ideal sp3 is 328.4°. **The intermediate is past
+   tetrahedral**, which is the difference between a tetrahedral intermediate and
+   a close contact, and it is the single strongest number in this table.
+3. **The amide activates**: C4x-N1x 1.368 → **1.485 Å**, from an intact amide
+   (7UHI 1.37) to a bond ready to break - which is what leg 2 is supposed to
+   inherit.
+4. **The metal swaps ligands.** Zn-O01 lengthens **1.782 → 2.361** while Zn-O2x
+   shortens **2.242 → 1.862**. The zinc hands off: it releases the nucleophile as
+   the bond forms and takes the developing oxyanion. Independent check - ¶311
+   measured Zn-O2x **1.860** at the intermediate by a different route, against
+   1.862 here.
+
+**The oop column's own limitation, stated because it looks like a reversal.** It
+is the angle between Nu→C and the C4x/O2x/N1x plane, which stops being the
+carbon's plane once the carbon pyramidalises. So oop rises to **63.8° at
+`scan_10`** and then under-reports. Nu-C=O and the angle sum are the honest
+late-path diagnostics; oop is the honest early-path one, and early is where the
+objection was raised.
+
+## WHAT THIS CLOSES, AND WHAT IT RETIRES
+
+**`question-can-burgi-dunitz-coexist-with-carbonyl-on-one-zinc` is ANSWERED:
+yes.** That node stated its own exit condition - *"what has not been done is to
+drive the approach and read the angle off the result instead of gating a reactant
+on it"* - and this is that, on a scan that finished on 2026-11-21. **The argument
+had been re-derived five times from reactant geometry; the path was already on
+disk when the fifth re-derivation happened.**
+
+**¶200's "a Bürgi-Dunitz angle needs the ligands essentially trans" is now dead
+twice over.** It was withdrawn by ¶201 §2 on the literature (1TMN and 7CPA are
+57.2° and 60.1° **cis** at the metal, more cis than our 87.7°, and reach Nu-C=O
+119.5° and 117.2°). It is now also dead by measurement **on our own system**: no
+trans arrangement occurs anywhere on the path, and 107.3° is reached with the
+O-Zn-O pair still cis. **`state.md` §5 was still carrying the retracted form
+("105 deg requires them trans") and is corrected in this entry.**
+
+**It also retires ¶201 §2's extrapolation**, which `retractions.md` §4 flags as
+*"our own extrapolation to distances those crystals do not occupy"* - the
+angle-versus-distance curve that put 95° at Nu-C 1.64 Å in thermolysin, 2.06 in
+CPA and 2.47-2.69 in ours. **Ours is now measured and it is 1.885 Å**, 0.6-0.8 Å
+tighter than that extrapolation predicted. The extrapolation was the wrong
+instrument and is no longer needed for this question; 1TMN/7CPA's measured bites
+and angles stand.
+
+## WHAT IT DOES *NOT* RESCUE, AND THE NUMBER THIS PUTS A SIGN ON
+
+¶281 predicted, from the reactant alone: *"a barrier from this reactant is
+dominated by reorganisation: swinging the hydroxide around the carbonyl... it
+will inflate any number computed from here."* **Half of that is confirmed and
+half is corrected.** The hydroxide does make the trip - 2.8 Å of travel and 67°
+of angle change before the bond is made - so the reorganisation is real and is
+**inside the 22.71**. But it is reorganisation *along the reaction coordinate*,
+not a defect that makes the path the wrong path.
+
+**So 22.71 kcal/mol is an UPPER BOUND on this mechanism's barrier, and the sign
+of the error is now known.** That is consistent with where ¶334 placed it: top of
+Ryde's 24-study spread, above Lai 2025's NDM-1 18.62. The reactant is still
+**6.11 Å** from 7UHI's experimental mode (¶247, ¶281) and a better-anchored
+Michaelis complex should give a lower barrier, not a different mechanism.
+
+## DOES IT MESH WITH THE MBL LITERATURE? YES, WITH ONE NAMED DISAGREEMENT
+
+**Precedent exists at the right metal site.** Mono-zinc BcII (B1) carries its
+single metal at Zn1 and Bounaga 1998 proposed exactly this - Zn1 as Lewis acid,
+the bound water at hydroxide pKa, that hydroxide attacking the lactam carbonyl
+(¶265). It transfers the metal position and the nucleophile, **not** the ligand
+set: BcII's Zn1 is three histidines, ours is two plus Arg90.
+
+**The disagreement is with Lisa 2017** (Nat Commun), verbatim: *"nucleophile
+activation in mono-Zn(II) enzymes does not involve the metal site"*. Our
+nucleophile is metal-bound. **That is a result either way and better than novelty
+by absence** - a counterexample to a published generalisation if the barrier is
+accessible, and a confirmation of it if it is not. This entry moves that from
+geometry to energetics: the barrier **is** accessible, at an upper bound of 22.71.
+
+**One correction to what ¶334 put in the record, flagged at ¶341 and repeated by
+me to the user today.** ¶334's list described Khrenova & Nemukhin 2018 and Levina
+2020 as using "PES minima + saddle points, then TST" - **their protocol is NOT
+known to us.** Levina defers it verbatim to the 2018 paper, which is closed with
+no repository copy. What stands is that both are B3 enzymes reporting
+potential-energy barriers, which is all the PE-barrier argument needs. The
+remaining PE precedents are unaffected: Ackerman & Gatti 2013, Lai 2025, Melia
+2015, Park/Brothers/Merz 2005.
+
+## WHAT IS STILL OPEN, UNCHANGED BY THIS
+
+The composite route (¶283) is **untested and gets this geometry for free**: on the
+crystal-derived pose a vacant coordination position already puts a hydroxide
+**2.63 Å over C4x at 83.6° out of plane**, where `aspxtb8` starts at 3.626 Å and
+36.5° and has to pay for the rest. Same chemistry, cheaper entry, and the metal
+3.254 Å from the leaving nitrogen doing Zn2's job. Nothing has been run on it and
+no crystal-derived pose has been solvated.
+
+And leg 2 is untouched by any of this: `ringopen` climbs monotonically to 53.03
+kcal/mol because its coordinate has no proton source, which is a chemistry gap
+and not a geometry one.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

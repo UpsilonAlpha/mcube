@@ -137,7 +137,23 @@ measured by how much. It says the unrelaxed part is far-field and common to them
 so it cancels. It says nothing about leg 2, which has no barrier to score:
 `ringopen` climbs monotonically to 53.03 kcal/mol with no interior maximum.
 
+## What ¶351 adds: the number has a sign
+
+The geometry along the scan is a real carbonyl addition - approach angle
+40.4 → 107.3°, the scissile carbon pyramidalising past tetrahedral to 323.6°,
+the zinc releasing the nucleophile and taking the oxyanion
+([[the-driven-attack-reaches-a-burgi-dunitz-angle-and-a-tetrahedral-carbon]]).
+So the path is the right path. But the hydroxide pays 2.8 Å of travel and 67° of
+angle correction to get there, from a reactant whose body sits 6.11 Å from
+7UHI's experimental mode, and that reorganisation is inside the barrier.
+
+**22.71 kcal/mol is therefore an upper bound, not a central estimate**, which is
+consistent with ¶334 placing it at the top of Ryde's 24-study spread and above
+Lai 2025's NDM-1 18.62. A better-anchored Michaelis complex should give a lower
+barrier on the same mechanism.
+
 ## Supported by
+- [[the-driven-attack-reaches-a-burgi-dunitz-angle-and-a-tetrahedral-carbon]]
 - [[the-waters-near-zn1-are-second-shell-not-ligands]]
 - [[far-field-environment-energy-is-not-part-of-the-barrier]]
 - [[our-stage-energies-are-not-on-a-common-surface]]

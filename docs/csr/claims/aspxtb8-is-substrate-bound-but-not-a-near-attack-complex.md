@@ -50,10 +50,24 @@ carbonyl (7UHI 1.21) and C4x-N1x 1.371 Å an intact amide (7UHI 1.37).
 The 8 Å-active-region optimisation moved it **0.09 Å**, so ¶247's verdict -
 right coordinate, wrong body - applies here unchanged.
 
-**What follows.** A barrier from this reactant is dominated by reorganisation:
-swinging the hydroxide around the carbonyl, or the carbonyl off the metal. That
-is a genuine contribution but it is not the chemistry, and it will inflate any
+**What follows - and ¶351 measured it, with half confirmed and half corrected.**
+The prediction was that a barrier from this reactant is dominated by
+reorganisation, swinging the hydroxide around the carbonyl, and will inflate any
 number computed from here.
+
+**Confirmed:** the hydroxide does make that trip. Along `scan_attack` it travels
+2.8 Å and the approach angle changes 67° before the bond is made, and that cost
+is inside the 22.71 kcal/mol, which therefore reads as an **upper bound with a
+known sign**.
+
+**Corrected:** "it is not the chemistry" overstated it. The reorganisation
+happens *along the reaction coordinate*, and what it arrives at is a genuine
+nucleophilic addition - Nu-C=O **107.3°**, the carbon pyramidalised to
+**323.6°**, C-N out to 1.485 Å, and the zinc trading the hydroxide for the
+oxyanion
+([[the-driven-attack-reaches-a-burgi-dunitz-angle-and-a-tetrahedral-carbon]]).
+**This reactant's attack geometry does not work; the attack does.** The two are
+different statements and only the first is this node's.
 
 ## Supports
 - [[question-is-the-reactant-pose-experiment-anchored]]

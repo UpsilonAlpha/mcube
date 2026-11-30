@@ -1,10 +1,53 @@
 ---
 type: question
-status: open
-entries: [¶124, ¶200, ¶201, ¶204]
+status: supported
+entries: [¶124, ¶200, ¶201, ¶204, ¶351]
+checked: [¶124, ¶200, ¶201, ¶204, ¶351]
 ---
 
 # Can a nucleophilic attack trajectory coexist with the carbonyl on the same single zinc?
+
+**ANSWERED YES, ¶351, by measurement on the driven path** - which is the exit
+condition this node itself stated and which the sections below were written
+before. Along `scan_attack` the approach angle goes **40.4 → 91.0° at the barrier
+maximum → 107.3° at the intermediate**, inside the 95-120° window; the scissile
+carbon pyramidalises to **323.6°**, past ideal sp3; and the **metal swaps
+ligands**, Zn-O01 1.782 → 2.361 while Zn-O2x 2.242 → 1.862
+([[the-driven-attack-reaches-a-burgi-dunitz-angle-and-a-tetrahedral-carbon]]).
+
+**That is the resolution, and it is none of the three ways out listed below.**
+The nucleophile does not need a trans arrangement, a five-coordinate zinc or a
+second metal: it leaves the metal as it attacks. The cis pair is not an
+obstruction because it does not have to persist.
+
+**Read the rest of this node as the history of a wrong question.** Every
+measurement in it is of a **reactant**, and the argument was re-derived five
+times from reactant geometry while the path that answers it was already on disk -
+`scan_attack` finished 2026-11-21 and ¶351 read it on 2026-11-30.
+
+**All four of this node's original sources are overturned, and the answer rests
+on none of them** - it rests on the path, which is a measurement none of them
+had. Taken one at a time:
+
+- **¶124** is cited here for the thermolysin/carboxypeptidase-A precedent. Its
+  own pose-2 measurement is retracted for pairing a real literature result with
+  a false one; the literature result - both oxygens on a single zinc - stands and
+  is carried by
+  [[thermolysin-and-cpa-hold-both-oxygens-cis-on-one-zinc]].
+- **¶200** supplied the trans requirement restated below. It was withdrawn by
+  ¶201 §2 on the literature (1TMN and 7CPA are 57.2° and 60.1° cis, *more* cis
+  than our 87.7°, and still reach 119.5° and 117.2°), and ¶351 kills it a second
+  time by measurement: no trans arrangement occurs anywhere on our own path.
+- **¶201** is doubly compromised. Its §4 ("Asp92 on the metal is a real feature
+  of this model") is retracted by ¶206 rule 3, and its §2 angle-versus-distance
+  curve is flagged in `retractions.md` §4 as our own extrapolation to distances
+  those crystals do not occupy. That curve put 95° at Nu-C 2.47-2.69 Å for us;
+  **the measured value is 1.885 Å**, so the extrapolation was wrong by 0.6-0.8 Å
+  and is retired rather than relied on.
+- **¶204** contributed reactant numbers (16-33° in `michrk`) and its protonation
+  and coordination claims are retracted by ¶206 and ¶232. Nothing in the answer
+  uses them, because **the answer does not rest on reactant geometry at all** -
+  which is the whole point of it.
 
 **REOPENED ¶276**, the reference that closed it being a misread
 ([[burgi-dunitz-gate-at-reactant-was-wrong]]). What survives independently of

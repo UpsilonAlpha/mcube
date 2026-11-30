@@ -810,6 +810,28 @@ is in thread units, so table and tool differ by 2× and **neither states its
 units**. The pair now running, same 64 threads on 2.39× the work, is what
 resolves it. No energy exists yet; 22.71 is still the def2-SVP value.
 
+**¶351: THE ATTACK GEOMETRY IS MEASURED ALONG THE PATH AND THE FIRST STEP IS
+SOUND.** `scan`'s `monitor` takes atom PAIRS, so it records distances only, and
+**both angle criteria in `site.yaml`'s attack hypothesis were invisible along
+every scan** - including the one ¶347 scored. `docs/csr/attack_geom.py` (new,
+verified 7/7 against ¶272's recorded `aspxtb8` numbers) reads them off all 16
+frames: **Nu-C=O 40.4° → 91.0° at the maximum → 107.3° at the intermediate**
+(window 95-120, Bürgi-Dunitz ~105); **the carbon pyramidalises 360.0 → 323.6°**,
+past ideal sp3's 328.4, so this is a genuine tetrahedral intermediate; **C4x-N1x
+1.368 → 1.485 Å**; and **the zinc SWAPS LIGANDS**, Zn-O01 1.782 → 2.361 while
+Zn-O2x 2.242 → 1.862 (¶311 measured 1.860 independently). **So the carbonyl never
+has to go trans and ¶200's trans requirement is dead by measurement as well as by
+¶201 §2.** `question-can-burgi-dunitz-coexist-with-carbonyl-on-one-zinc` is
+ANSWERED yes, on its own stated exit condition, from a scan that finished
+2026-11-21 - **the argument had been re-derived five times from reactant geometry
+while the path sat on disk.** ¶281's reorganisation warning is **half confirmed**:
+the hydroxide travels 2.8 Å and 67° before the bond forms, so that cost is inside
+the 22.71 and **22.71 is an UPPER BOUND with a known sign**, consistent with ¶334
+placing it at the top of Ryde's spread. The pose is still 6.11 Å from 7UHI's
+mode, so a better-anchored reactant should give a lower barrier, not a different
+mechanism. Untouched: the composite route (¶283) gets 2.63 Å at 83.6° for free and
+has never been run, and leg 2 still has no proton source.
+
 **THE PROBLEM THAT WAS OPEN UNTIL ¶344, AND ITS NAME IN THE LITERATURE
 (¶341).** `saddle1` **held O01-C4x at 2.02 Å (+-0.07) across all 101 frames** -
 0.015 Å start to finish - while its MM term fell 18.41 kcal/mol **smoothly, with
@@ -1245,7 +1267,7 @@ built; offered.
 | What protonates the leaving nitrogen? | step 3 as its own scan/NEB, proton source as a hypothesis set | item 6 |
 | **ANSWERED (¶200): no.** 50 ps of GFN2 puts O1x inside 2.5 A in 10% of frames against MM's 97.9%, and it visits the sphere and leaves rather than being held. With ¶198's dd = -5.92 and DFT's +8.75 the contact is an MM artefact. The paper's Michaelis complex does **not** have the hydroxyethyl on the metal | - | nothing |
 | ~~Does meropenem's 1-hydroxyethyl OH really coordinate the zinc, or is the 2.06 A an MM collapse?~~ | QM/MM from this frame and let GFN2 choose, OR restrain O1x out and re-run `eq5` to see whether OH-Zn-O2x opens past 107 degrees. The two answers differ in what the paper's Michaelis complex IS, so this is not a tuning question (¶197) | nothing |
-| **Can a Burgi-Dunitz attack angle coexist with the carbonyl on the same zinc at all?** ¶200 measured the obstruction: the nucleophile and the carbonyl oxygen are cis on the metal, 82 deg apart and 2.86 A from each other, which fixes the attack angle near 29 deg. 105 deg requires them **trans** (O-Zn-O 180 deg). This is now the central question of the mechanism, not a structural detail | first, the Nu-C=O angle thermolysin and CPA actually have, since ¶124 established they hold both on one zinc. Then either a trans pose on a trigonal-bipyramidal zinc, or the di-zinc hypothesis (item 10) | nothing - it is a literature check |
+| **ANSWERED YES (¶351): a Burgi-Dunitz attack angle DOES coexist with the carbonyl on the same zinc, because the zinc swaps ligands.** Measured along all 16 `scan_attack` frames with `attack_geom.py`: Nu-C=O **40.4 -> 91.0 at the maximum -> 107.3 deg** at the intermediate, inside the 95-120 window; the carbon pyramidalises to **323.6 deg**, past ideal sp3's 328.4; C4x-N1x 1.368 -> 1.485 A; and **Zn-O01 1.782 -> 2.361 while Zn-O2x 2.242 -> 1.862** - the metal releases the nucleophile and takes the oxyanion. **No trans arrangement occurs anywhere on the path**, so ¶200's "105 deg requires them trans" - withdrawn on the literature by ¶201 §2 and previously still stated in this row - is dead by measurement too. ¶201 §2's angle-versus-distance extrapolation is retired with it: ours reaches 95 deg at **1.885 A**, not the extrapolated 2.47-2.69 | - | nothing. What remains is that the reactant is 6.11 A from 7UHI's mode, so 22.71 is an upper bound (¶351) |
 | ~~Is the 56 degree attack angle fixable by geometry alone?~~ **superseded by the row above (¶200): a genuinely four-coordinate sphere was reached and the angle still closed, to 28.9 deg** | an OD1-O01 restraint plus O1x held out; if the angle still will not open with the carbonyl at 2.6, `carbonyl_on_metal` itself is in doubt rather than the structure | the question above |
 | Is the N-terminal truncation question material? | residues 1–14 are modelled from no experimental coordinates, 9–13 Å from the zinc | unresolved, a referee will ask |
 
