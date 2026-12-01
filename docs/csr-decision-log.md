@@ -22535,6 +22535,67 @@ paper is being written about. D:3095 sits on the vacated Zn1 at 2.510 A and is
 hydrogen bonded to Asp92 and 2.652 A from N1x, reaches without metal help. And
 hypothesis ii needs no water at all.
 
+¶358 - both grids submitted, and the four pre-registered mechanical checks pass
+================================================================================
+
+The user authorised the submit after this session's permission mode refused it.
+`sections.py $S/site.yaml attackmin_w ringopen_i --submit` wrote both sections
+and submitted both, at 763bce8 + 86a94d2. **¶357's closing line - "neither is
+submitted" - is superseded, not retracted; it was true when written.**
+
+    qmmm_attackmin_w    job **34018503**   8 cores, 32G, 02:00:00, bun108
+    scan_ringopen_i     job **34018504**   8 cores, 32G, 24:00:00, bun090
+
+Both went **RUNNING at 0:12 with no queue wait**, so the `general` partition
+absorbed two 8-core jobs instantly and the 32G ask is not competing for
+backfill.
+
+## THE FOUR CHECKS, READ OFF THE JOBS' OWN FIRST OUTPUT
+
+These were pre-registered in ¶355 and ¶357 before anything ran. All four pass.
+
+1. **`ringopen_i` QM atoms: 129.** The region is `*qmreg_michrks` unchanged - no
+   water, atoms 11904-11906 absent - so the surface is `ringopen`'s exactly and
+   its energies are comparable with 22.71 / 28.01 / 53.03. This is the property
+   `region_check`'s **[OK]** predicted and the run confirms.
+
+2. **`ringopen_i` start2 = 2.460 Å**, from its own log:
+
+       Scan 4208-4210: 1.485 -> 2.800 Å in 12 points;
+          x 4256-4210: 2.460 -> 1.050 Å in 6 points (72 grid points);
+          active region 481 atoms
+
+   `targets_for` defaulted it to the measured H03···N1x distance, matching ¶356's
+   donor enumeration to three decimals, and it is **well inside the 3.0 Å abort
+   threshold**. 0.282 Å a row. Coordinate 1 starts at **1.485 Å**, which is
+   ¶351's measured C4x-N1x at the intermediate - the handoff is the structure it
+   is supposed to be.
+
+3. **`attackmin_w` QM atoms: 132, not 129**, with **11904, 11905, 11906** added.
+   This is the silent failure ¶355's review existed to stop: a wrong `D:2550`
+   would have been dropped without a word and minimised on the old region.
+   `sections.py` resolved `D:2550:O` to **atom 11904** at dry-run time and the
+   run added exactly 11904-11906. The inert `monitor` pair did its only job.
+
+4. **The water entered whole and boundary-excluded.** 11904-11906 appear in
+   `excludeboundaryatomlist`; `Linkatoms` is True for the protein side chains
+   only. No capping hydrogen on the water, as ¶353 predicted from
+   `build_qm_region`.
+
+Atom identities cross-check: 4210 is `C:1:N1x` and 4256 is `C:2:H03`, both as
+`sections.py` resolved them, so the coordinate being driven is the one the
+section names. Active region **481** atoms in both.
+
+## COST EXPECTED, FROM THE ONE MEASUREMENT THAT APPLIES
+
+`ringopen` measured **7.97 min a point** on this region, this machine, 8 cores
+(COMPLETED 01:35:38, MaxRSS 1.4 GiB). 72 points is **~9.6 h against the 24 h
+wall**, and 32G is 23x the measured peak. `attackmin_w` is a minimisation
+against `attackmin`'s measured **352.1 s**, so the 2 h wall is ~20x.
+
+**Not a forecast quoted as a cost (¶355's lesson):** both numbers above are
+`ringopen`'s and `attackmin`'s own `sacct` records, not estimates from headers.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
