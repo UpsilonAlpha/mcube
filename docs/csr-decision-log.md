@@ -22979,6 +22979,71 @@ repo. `pull-from-bunya.sh` states why: no SSH private key on this machine, so th
 transfer is the one step that cannot be driven from the assistant's side. Either
 the crystal or the built complex has to be copied up by the user.
 
+¶364 - the two superposition bases, measured, and the metal fit wins on more
+than the argument for it
+================================================================================
+
+The user's decision, 2026-12-01: **"Metal site"**. `build-mutant.py` now takes
+`--basis=metal|pocket` and both were built from the same inputs, so the choice is
+recorded as a measurement rather than a preference. ¶363's reasoning for it was
+that a barrier is more sensitive to the Zn-nucleophile distance than to where the
+R2 tail sits; that reasoning was right but it understated the case.
+
+    quantity                         METAL fit        POCKET fit
+    WT metal -> crystal Zn1          **0.289 Å**        1.692 Å
+    WT metal -> crystal Zn2            3.163            1.779
+    Zn1-O01   (nucleophile)          **2.237**          3.053
+    Zn2-O01                            2.653          **1.819**
+    Zn1-O2x   (carbonyl)               2.859            3.149
+    Zn2-N1x   (leaving N)              5.444            3.966
+    O01-C4x   (attack)                 3.481            3.481
+    contacts under 2.0 Å             **1**             **30**
+    fit RMSD over its own atoms        1.155 (15 at)    0.886 (259 CA)
+    whole-chain CA RMSD                3.609            0.886
+    active-site CA subset              1.849            0.974
+
+**The metal fit puts the catalytic zinc 0.289 Å from the crystal's Zn1** and
+gives **Zn1-O01 = 2.237 Å**, against the WT's own 1.78-2.14 - a chemically
+sensible hydroxide distance rather than a coincidence of superposition. And it
+leaves **one** contact under 2.0 Å, `C:1:mer:C1x` against Pro190 HD2 at 1.39 Å,
+where the pocket fit left **thirty** including a 0.64 Å overlap on Glu228.
+
+`O01-C4x` is 3.481 Å under both, as it must be: it is internal to the
+transferred group and invariant under any rigid-body fit. Quoting it as evidence
+for either basis would be quoting an identity.
+
+**The cost is real and is stated rather than buried.** Whole-chain CA RMSD rises
+to **3.609 Å**, so the substrate's pocket contacts now differ from the WT's -
+that is exactly the variable the pocket fit was holding constant and this one
+does not. With one clash instead of thirty, the pocket evidently accommodates
+the ligand anyway, so the trade cost much less than ¶363 feared.
+
+**And the metal fit's own 1.155 Å RMSD is the 1.7 Å metal offset reappearing.**
+The WT and mutant metal sites do not superpose tightly, because the zinc and its
+two histidines cannot all be made to coincide - their geometries genuinely
+differ. The fit splits that difference, landing the metal at 0.289 Å at the cost
+of the histidine positions. **A sharper variant exists and was not run:** fitting
+on the zinc plus the two NE2 atoms only - three points, an exactly determined
+superposition - would place the coordination sphere exactly rather than in a
+least-squares compromise. Worth trying if the minimisation struggles; not needed
+if it does not.
+
+## STATE OF THE MUTANT ARM
+
+    docs/csr/structures/dmcsr_mich_metal.pdb    <- the build to carry forward
+    docs/csr/structures/dmcsr_mich_pocket.pdb   <- kept only for this comparison
+
+Both gitignored, verified with `git check-ignore -v`; `dmcsr_mich.pdb` from
+¶363's single-basis run is deleted as superseded. Neither is on Bunya, and the
+transfer remains the one step that cannot be driven from this side.
+
+**Next, and unchanged by this:** a restrained minimisation before any `md`, then
+the equilibration gate of state.md §4 item 3 - which for a di-zinc site has
+never been passed here and is the arm's only real schedule risk. The 1.39 Å
+contact is a single hydrogen and should fall out in the first few steps; if it
+does not, the three-point fit above is the next thing to try, not a hand
+adjustment.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

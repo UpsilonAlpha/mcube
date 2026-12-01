@@ -63,6 +63,13 @@ AA3 = set("ALA ARG ASN ASP CYS GLN GLU GLY HIS ILE LEU LYS MET PHE PRO SER "
 TRANSFER_CHAIN = "C"
 BACKBONE = ("N", "CA", "C", "O")
 
+# The metal-site fit set: the catalytic zinc plus the only two ligands the two
+# arms share. Asp92 is off the metal in the WT and ON Zn2 in the mutant, and
+# Gln93/Lys226 are the substituted residues, so none of those three can enter a
+# correspondence set - the two histidines and the metal are all there is.
+FIT_METAL_RES = (88, 164)
+FIT_METAL_ATOMS = ("CA", "CB", "CG", "ND1", "CD2", "CE1", "NE2")
+
 
 def read_pdb(path):
     """Every ATOM/HETATM line, with its fields and its original text."""
@@ -151,7 +158,59 @@ def pick(atoms, chain, resid, name):
     return None
 
 
-def main(wt_path, mut_path, out_path):
+def assign_zincs(mut):
+    """[(1|2, zinc atom, ligand labels)] for the crystal's two zincs.
+
+    Decided by the aspartate contact, never by the file's own B:1/B:2, which are
+    inverted relative to our convention (366 in the log). Zn2 is the site
+    carrying the Asp/His/His triad; Zn1 is the two-histidine site the WT metal
+    occupies.
+    """
+    zns = [a for a in mut if a["res"] == "ZN"]
+    if len(zns) != 2:
+        raise SystemExit("expected 2 zincs, found %d" % len(zns))
+    tagged = []
+    for z in zns:
+        labels = [lab for d, lab in near(mut, z["xyz"], 2.8)
+                  if lab.split(":")[3] not in BACKBONE and lab.split(":")[2] in AA3]
+        tagged.append((2 if any(":ASP:" in l for l in labels) else 1, z, labels))
+    tagged.sort(key=lambda t: t[0])
+    if [t[0] for t in tagged] != [1, 2]:
+        raise SystemExit("could not tell the two zinc sites apart by their "
+                         "ligands; read them by hand before going further")
+    return tagged
+
+
+def fit_atoms(basis, wt, mut, ours, theirs, k, tagged):
+    """(wt_coords, mut_coords, description) for the chosen superposition basis."""
+    if basis == "pocket":
+        pairs = [(r, r + k) for r in sorted(ours) if (r + k) in theirs]
+        a = np.array([pick(wt, "A", r, "CA") for r, _ in pairs])
+        b = np.array([pick(mut, "A", t, "CA") for _, t in pairs])
+        return a, b, "%d aligned CA pairs (whole chain)" % len(pairs)
+
+    wt_pts, mut_pts = [], []
+    zn1 = [z for num, z, _ in tagged if num == 1][0]
+    wt_zn = pick(wt, "B", 1, "ZN")
+    if wt_zn is None:
+        raise SystemExit("no WT zinc at B:1 to anchor a metal-site fit")
+    wt_pts.append(wt_zn)
+    mut_pts.append(np.array(zn1["xyz"]))
+    for r in FIT_METAL_RES:
+        for name in FIT_METAL_ATOMS:
+            p = pick(wt, "A", r, name)
+            q = pick(mut, "A", r + k, name)
+            if p is not None and q is not None:
+                wt_pts.append(p)
+                mut_pts.append(q)
+    if len(wt_pts) < 4:
+        raise SystemExit("metal-site fit found only %d atoms" % len(wt_pts))
+    return (np.array(wt_pts), np.array(mut_pts),
+            "%d atoms: the zinc and the His%s side chains"
+            % (len(wt_pts), "/His".join(str(r) for r in FIT_METAL_RES)))
+
+
+def main(wt_path, mut_path, out_path, basis="metal"):
     wt, mut = read_pdb(wt_path), read_pdb(mut_path)
     ours, theirs = ca_sequence(wt), ca_sequence(mut)
     k, hits, compared = measure_offset(ours, theirs)
@@ -164,15 +223,28 @@ def main(wt_path, mut_path, out_path):
     for r, a_, b_ in diffs:
         print("    %s%d%s" % (a_, r, b_))
 
-    # Superpose on every aligned CA, including the two substituted sites: a CA
-    # position is conserved by a side-chain substitution and dropping them would
-    # bias the fit away from the site that matters.
+    tagged = assign_zincs(mut)
+    print("\nZinc assignment, from the ligands rather than the file's labels:")
+    for num, z, labels in tagged:
+        print("    out B:%d = crystal B:%d  <-  %s"
+              % (num, z["resid"], ", ".join(l.split(":", 2)[2] for l in labels)))
+    print("    Zn1-Zn2 %.2f A"
+          % float(np.linalg.norm(np.array(tagged[0][1]["xyz"])
+                                 - np.array(tagged[1][1]["xyz"]))))
+
+    # The basis is a scientific choice, not a detail: see the module docstring.
+    fa, fb, how = fit_atoms(basis, wt, mut, ours, theirs, k, tagged)
+    rot, trans = kabsch(fa, fb)
+    print("\nSuperposition basis: %s - %s" % (basis.upper(), how))
+    print("    fit RMSD over its own atoms:        %.3f A" % rmsd(fa @ rot + trans, fb))
+
+    # Whichever basis was used, report the other's agreement too, so the cost of
+    # the choice is visible rather than implied.
     pairs = [(r, r + k) for r in sorted(ours) if (r + k) in theirs]
     wt_ca = np.array([pick(wt, "A", r, "CA") for r, _ in pairs])
     mut_ca = np.array([pick(mut, "A", t, "CA") for _, t in pairs])
-    rot, trans = kabsch(wt_ca, mut_ca)
-    print("\nSuperposition on %d CA pairs: RMSD %.3f A"
-          % (len(pairs), rmsd(wt_ca @ rot + trans, mut_ca)))
+    print("    whole-chain CA RMSD under this fit: %.3f A (%d pairs)"
+          % (rmsd(wt_ca @ rot + trans, mut_ca), len(pairs)))
 
     # The site-only RMSD is reported separately, because a good global fit can
     # still misplace the pocket and the pocket is the whole point.
@@ -185,27 +257,6 @@ def main(wt_path, mut_path, out_path):
               % (", ".join(str(r) for r, _ in site), rmsd(a @ rot + trans, b)))
 
     # ---- assemble: mutant protein renumbered to ours, zincs to our convention
-    zns = [a for a in mut if a["res"] == "ZN"]
-    if len(zns) != 2:
-        raise SystemExit("expected 2 zincs in %s, found %d" % (mut_path, len(zns)))
-    # Zn1 is the two-histidine site (His88/His164 in ours); Zn2 carries the
-    # Asp/His/His triad. Decided by counting histidine contacts, not by the
-    # file's own B:1/B:2, which are inverted relative to our convention.
-    def triad(z):
-        return [lab for d, lab in near(mut, z["xyz"], 2.8)
-                if lab.split(":")[3] not in BACKBONE and lab.split(":")[2] in AA3]
-    tagged = []
-    for z in zns:
-        labels = triad(z)
-        has_asp = any(":ASP:" in l for l in labels)
-        tagged.append((2 if has_asp else 1, z, labels))
-    tagged.sort(key=lambda t: t[0])
-    print("\nZinc assignment, from the ligands rather than the file's labels:")
-    for num, z, labels in tagged:
-        print("    out B:%d = crystal B:%d  <-  %s"
-              % (num, z["resid"], ", ".join(l.split(":", 2)[2] for l in labels)))
-    zz = float(np.linalg.norm(np.array(tagged[0][1]["xyz"]) - np.array(tagged[1][1]["xyz"])))
-    print("    Zn1-Zn2 %.2f A" % zz)
 
     # The WT metal, transformed but NOT written: it says whether the two frames
     # really put the catalytic metal in the same place, which is the one thing a
@@ -281,6 +332,10 @@ def main(wt_path, mut_path, out_path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    argv = [a for a in sys.argv[1:] if not a.startswith("--")]
+    basis = "metal"
+    for f in (a for a in sys.argv[1:] if a.startswith("--basis=")):
+        basis = f.split("=", 1)[1]
+    if len(argv) != 3 or basis not in ("metal", "pocket"):
         raise SystemExit(__doc__)
-    main(*sys.argv[1:4])
+    main(argv[0], argv[1], argv[2], basis=basis)
