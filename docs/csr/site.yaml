@@ -4432,6 +4432,109 @@ sections:
       rigid_water: false
 
   # ======================================================================
+  # ¶361: FOUR MORE DFT POINTS, BECAUSE scan_11 MAY NOT BE THE DFT MAXIMUM
+  #
+  # ¶347 scored four points and called `scan_11` the barrier top. It is the
+  # **GFN2** top. Whether it is the **DFT** top was never tested, and the four
+  # points say it probably is not. Relative to `bar01`, in kcal/mol:
+  #
+  #     point    GFN2     DFT      DFT-GFN2     Zn-O01... O01-C4x
+  #     scan_00   +0.293   -0.033    -0.326                3.6259
+  #     scan_01    0.000    0.000     0.000                3.4809
+  #     scan_10  +13.761      -           -                2.1752
+  #     scan_11  +14.530  +22.706    +8.176     <- GFN2 max, 2.0302
+  #     scan_12  +13.792      -           -                1.8852
+  #     scan_13  +11.044      -           -                1.7401
+  #     scan_14   +6.841      -           -                1.5951
+  #     scan_15   +0.854  +15.306   +14.452                1.4500
+  #
+  # **Two facts collide.** The GFN2 maximum leads its neighbours by only
+  # **0.77 kcal/mol** (14.530 against 13.761 and 13.792 - a plateau, not a peak).
+  # And `DFT-GFN2` is not an offset: it runs -0.33, 0.00, +8.18, +14.45, growing
+  # **~1.6 kcal/mol per point** between scan_11 and scan_15. A correction moving
+  # 1.6 a point cannot leave a 0.77 margin where it found it.
+  #
+  # Interpolating that correction linearly - **an expectation, not a result** -
+  # puts scan_12 near 23.5 and scan_13 near 22.4, against scan_11's measured
+  # 22.706. So the DFT maximum plausibly sits at **scan_12**, and **22.71 and
+  # 28.01 are then LOWER BOUNDS on leg 1's barrier rather than the barrier.**
+  # That is a conclusion about our own headline number and it is cheap to test.
+  #
+  # ¶342's test is met: the existing measurement is DFT at ONE point near the
+  # top, and it cannot locate a maximum. Four points fix it and take the DFT
+  # profile from 4 of 16 to **8 of 16**, which is also what makes this a
+  # benchmark in the sense Kalita et al. use - *"a set of structures along the
+  # ... reaction coordinate"* - rather than two endpoints.
+  #
+  # **And the benchmark's verdict on GFN2 is already in, which is the other
+  # reason these four matter.** Kalita's DFTB3 reproduced a DFT difference to
+  # **0.5 kcal/mol** (8.8 against 8.3) and so could carry their sampling. Our
+  # GFN2 is off by **8.18** at the maximum and **14.45** at the intermediate, and
+  # the error GROWS along the coordinate. So GFN2 cannot carry a free-energy
+  # profile here the way DFTB3 did there, and these points measure the size of
+  # the gap we would otherwise be declaring blind.
+  #
+  # **def2-SVP, not def2-tzvpd, and that is deliberate.** The question is WHERE
+  # the maximum is on the `bar*` profile, so the basis must be the `bar*` basis;
+  # moving it would change two things at once (¶323). If the maximum moves, the
+  # `tz` pair is re-run at the new point - that is a two-job consequence, stated
+  # now so it is not a surprise later.
+  #
+  # Resources are `*bar_submit` unchanged: 64 cores, 128G, 8 h, against ¶347's
+  # measured **1:05-1:16 and 74.9 GiB peak** for exactly this region, basis and
+  # functional. Nothing here is a new size.
+  #
+  # Each is its own section (¶110: a shared section overwrites its own result).
+  # ======================================================================
+  bar10:                        # the point below the GFN2 max, for the lower side
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: bar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_attack/scan_10.pdb   # GFN2 +13.761, 2.1752 Å
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
+  bar12:                        # THE decisive one: DFT may peak here, not at 11
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: bar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_attack/scan_12.pdb   # GFN2 +13.792, 1.8852 Å
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
+  bar13:                        # the second candidate for the DFT maximum
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: bar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_attack/scan_13.pdb   # GFN2 +11.044, 1.7401 Å
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
+  bar14:                        # closes the bracket down to the intermediate
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: bar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_attack/scan_14.pdb   # GFN2 +6.841, 1.5951 Å
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
+  # ======================================================================
   # ¶350: STEP 4. The two points that make the barrier, at a LARGER BASIS.
   #
   # `qm-levels.md` step 4 is "single points at a larger basis on those
