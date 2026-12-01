@@ -22229,6 +22229,172 @@ The two `tz` single points (33973770/33973771) remain **unchecked** for the same
 reason - the probe died before their output could be trusted. No compute was
 consumed by ¶354 or ¶355.
 
+¶356 - the step-4 barrier, a config layer that documents itself, and the
+precedent read properly at last
+================================================================================
+
+Four things, and three of them are corrections.
+
+## 1. LEG 1 HAS ITS STEP-4 BARRIER: 28.01 kcal/mol
+
+`sp_tz01` (33973770) and `sp_tz11` (33973771) both **COMPLETED** - 7:40:46 and
+5:28:31 - at wb97x-v/def2-tzvpd/MM on the 129-atom region, from
+`scan_attack/scan_01.pdb` (O01-C4x 3.4809 A) and `scan_11.pdb` (2.0302 A).
+
+    tz01   total -5321.106264111854   QM -5079.940575310686   MM -241.16568880116805
+    tz11   total -5321.061628434300   QM -5079.889745331762   MM -241.17188310253730
+
+    barrier  tz11 - tz01   +0.044635677554 Eh  =  **28.01 kcal/mol**
+             QM term                              +31.90
+             MM term                              **-3.89**
+
+So def2-SVP's 22.71 (¶347) becomes **28.01** at step 4, and the QM term carries
+all 5.30 of it. **The MM term reproduces to three decimals**: ¶347 measured
+-3.887 at def2-SVP and this gives -3.887 at def2-TZVPD. That is not a
+coincidence worth ignoring - the MM term depends on the two geometries and not
+on the basis, so an exact reproduction across a 2.39x change in QM work is a
+check on ¶317's identity passing for the right reason.
+
+**Resources, and the units question does NOT resolve.** ¶349 nominated this pair
+to settle threads against cores. Efficiency came out at **29.1% and 30.8%** on 64
+AllocCPUS (TotalCPU 5-22:54:00 of CPUTime 20-11:29:04, and 4-12:03:47 of
+14-14:25:04), against the def2-SVP pair's 63.6% on the same 64. Efficiency
+**halved on 2.39x the work**, which is the wrong direction for any thread-width
+story, so core count is not what throttled these. `MaxRSS` was **335 GiB of the
+512G asked**, so memory was the binding constraint and was sized correctly.
+251 core-hours used of 841 allocated; effective parallel width ~19 of 64. The
+honest statement: 64 was wider than useful, the units stay open, and the next
+resources paragraph must still say which it means.
+
+## 2. `sections.py` NOW NAMES EVERY CHECK, AND NAMED TWO GAPS ON ITS FIRST RUN
+
+The user's point, and it is correct: *"it's pointless to say 'checks passed'
+without knowing what those checks are - what is important is transparency and
+documentation via the config system."* ¶355 claimed the dry run proves
+`D:2550:O` resolves in `attackmin`'s output. True, but only because I had read
+the source and found that the selector check sits above the `--dry-run` branch.
+The tool printed one word. `0 selectors checked` went unread until ¶128 for
+exactly this reason.
+
+Each check now names itself and its outcome, identically on dry run and on
+write, and every key the stage will read is printed as **STATED** in the section
+or **INHERITED** from the base `<stage>.inputs` block - which is D317/D320 made
+visible, since a key that resolves correctly by inheritance is indistinguishable
+from one the section stated right up to the day the base changes.
+
+Verified on three cases before anything else was touched: `attackmin_w` passes
+with the full report, `ringopen` (already run) passes unchanged, and
+`ringopen_h` is still refused on its missing `pdb_file`. The refusal path is
+untouched; `check_require` returns `(problems, notes)` and the problems it
+raises are the same ones.
+
+**And the report immediately showed two gaps nobody had stated:**
+
+1. **`same_as` compares STATED keys only - 9 of the 18 `attackmin_w` will
+   read.** It sees `inputs`, never the base block, so it cannot catch a
+   divergence in an inherited key. Harmless here, because both sections inherit
+   from the same base, but it is not the guarantee the name suggests.
+2. **An INHERITED selector is never checked.** `actregion_origin: 'B:1:ZN'` is
+   in `SELECTOR_KEYS` and comes from the base, so it is absent from
+   `selectors_in(inputs)` and the count read 2, not 3. `B:1:ZN` resolves
+   everywhere, so nothing is wrong today.
+
+Both are proposed and NOT done: each changes what the gate refuses, and a gate
+whose semantics move needs its own test pass against every existing section.
+
+**A third thing the report showed, which is about the runs and not the tool:**
+`submit.cores` is 8 while `inputs.cores` is **4, inherited**. So this job asks
+Slurm for 8 CPUs and tells mcube to use 4, and so did `attackmin` - its measured
+352.1 s was a 4-thread number on an 8-CPU allocation. Left alone deliberately:
+`cores` is inherited, so changing it here would differ from `attackmin` and
+`same_as` would correctly refuse the section. It belongs in the resources
+question, with ¶349's units.
+
+## 3. THE PRECEDENT, READ IN FULL, CONTRADICTS TWO THINGS I SAID ABOUT IT
+
+Ackerman & Gatti 2013 (PLoS ONE 8(1):e55136, PMID 23372827) has been this arm's
+template since ¶353. Its Methods and figure legends were read verbatim rather
+than from the abbreviation on file, and two claims fall. Both are in
+`retractions.md`.
+
+**They DID do the vibrational analysis.** *"transition states (TSs) were refined
+by the quadratic synchronous transit method (QST) ... and confirmed to correspond
+to a single negative frequency"*, with IRC forward and reverse. ¶353 and ¶355
+called them *"a published mechanism paper whose barrier is a relaxed-scan maximum
+with no frequencies ... the precedent ¶344's departure needs"*. **It is not.**
+¶344's skip of `qm-levels.md` step 3 keeps whatever merit it has on its own
+grounds and loses this citation. The limitation they do state is about
+perpendicular sampling and the absence of FEP.
+
+**Their 12 kcal/mol is the ring-opening step, not the attack.** By step:
+
+    RS -> INT N4          ΔG‡ 13.66 kcal/mol     their first step
+    RS -> ionised PS      ~12 kcal/mol, PE       **ring opening, N4 still bare**
+    PS N4 -> PS NH4       ΔG‡ 28.73 kcal/mol     *"the largest barrier to be the
+                                                 step of N4 protonation"*
+
+So "we are 2.3x the published number, measured the same way" - said earlier the
+same day - compared our **attack** barrier to their **ring-opening** barrier. A
+barrier near 28 is published for this enzyme. And ΔG‡ 28.73 implies k ~ 5e-9
+s⁻¹ at 298 K, about nine orders below CphA's real turnover, on end-point
+energies they say are *"not ... a free-energy perturbation (FEP)"*. Our 28.01 is
+therefore **typical of the method's bias rather than anomalous**, which is a
+weaker and more useful statement than either alternative.
+
+## 4. THE DONOR IS SETTLED ON A MEASUREMENT, AND D:1902 IS REFUSED
+
+¶355 recommended adding D:1902 to the QM region on ¶352's finding that it is the
+only candidate whose contact improves as the ring opens. **The precedent decides
+it the other way, and the measurement is unambiguous.**
+
+Their donor Wat2 is *"the water molecule hydrogen bonded to Asp120 and loosely
+coordinated to Zn2+"* - and it is the **only** water in their 92-atom QM region.
+Measured in `qmmm_attackmin/QM_MM_optimized.pdb`, this section's own input:
+
+    D:2550   H2 to Asp92 OD2  1.892 A at 157.2 deg   AND  H1 to N1x  2.652 A
+    D:3171   H2 to Asp92 OD2  1.735 A at 170.3 deg   but  N1x  > 5 A
+    D:3095   O  to Zn1        2.510 A                 but  N1x  5.052 A (¶352)
+    D:1902   no Asp92 oxygen within 4 A, no Zn1 within 6 A
+
+**D:2550 is the Wat2 analogue and the only water that is both** - one hydrogen to
+the carboxylate, one to the leaving nitrogen. D:1902 is a second-shell water on
+the nitrogen side with no connection to the relay or the metal, so adding it
+would have put a spectator in QM and moved this surface one water further from
+the precedent for no measured reason (¶338). The region stays at **132 atoms,
+one water**. ¶352's ranking is displaced because it ranked on distance to N1x
+alone, the relay not yet having been read.
+
+**And the relay is the mechanism, which this grid had no column for.**
+Simulation 3 moves a proton *"from Wat2 to biapenem N4, and from Asp120 to
+Wat2"*: the carboxylate re-protonates the water, so Wat2 relays and never
+becomes a hydroxide. **Our Asp92 carries no HD2 and is ionised**, so it can
+accept a proton and not donate one. This grid therefore drives the **terminal**
+route - H1 leaves D:2550 for N1x and leaves a hydroxide 2.8 A from a carboxylate
+anion - which is an electrostatic penalty the published mechanism avoids by
+construction. Declared before the result, with the diagnostic pre-registered:
+**if `A:92:OD2 ··· D:2550:H2` shortens as H1 goes over**, the carboxylate is
+stabilising the forming hydroxide and the barrier is about the proton; **if it
+does not**, the barrier is partly the anion-anion cost and the next question is
+Asp92's protonation state - a different system, not a different water.
+
+Six monitors added for this: the two relay legs, D:3171's tighter relay and its
+distance to N1x, and D:3095's hold on the vacated zinc and its distance to N1x.
+Fifteen columns now, each one distance per grid point.
+
+**What the result may claim, fixed now rather than after seeing it.** Both
+candidate waters are **solvation-box waters**: the build kept one crystal water
+(D:1 = 6NC5 HOH485), the hydroxide O01 is ex-HOH493, and the solvated system
+carries **14,556** waters, so a chain-D number in the thousands is a box index
+and nothing more. Das & Nair's meropenem donor W2 is likewise a bulk water that
+finds Zn1 rather than one placed by hand, so this is not a defect - but it fixes
+the wording: **"a bulk water can or cannot deliver this proton"**, never "water
+2550 does".
+
+## WHAT IS SUBMITTED
+
+Nothing. `attackmin_w` passes both gates; `ringopen_h` cannot be gated until
+`attackmin_w` writes its structure, which is the sequencing ¶355 recorded.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

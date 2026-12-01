@@ -734,3 +734,56 @@ minute. Neither checks whether it is **QM**. Nothing in the pipeline does.
 **The rule this earns:** a key whose name says it adds to the QM region is not
 evidence that it does. Before relying on any config key for the first time, read
 the function that consumes it and find the early return.
+
+## ¶353 / ¶355 - "Ackerman & Gatti report a relaxed-scan maximum with no frequencies, which is the precedent ¶344's departure needs"
+
+**Retracted ¶356, 2026-12-01, on the paper's own Methods.** They refined the
+transition states and confirmed them:
+
+> "transition states (TSs) were refined by the quadratic synchronous transit
+> method (QST) ... and confirmed to correspond to a single negative frequency"
+
+and verified each against its neighbours by **IRC in forward and reverse**. So
+the one paper in our record that matches on mono-zinc, carbapenem and method
+**did** do the vibrational analysis, for the surface it reports its mechanism
+from (Simulation 3). The limitation they state is a different one - *"there was
+no extensive sampling of the degrees of freedom perpendicular to the reaction
+coordinates"*, plus end-point rather than FEP free energies - and it is not a
+statement about scan maxima.
+
+**What this costs:** ¶344's skip of `qm-levels.md` step 3, and the retirement of
+the `ts` stage for leg 1, now have **no literature precedent from this paper**.
+The departure may still be the right call on its own grounds, but it must be
+argued as one, and `the-barrier-is-scored-along-the-scan` can no longer lean on
+Ackerman & Gatti for it. Our leg 1 barrier has no frequencies; theirs does.
+
+**The rule this earns:** a paper cited as precedent for *omitting* a step is the
+one case where the Methods section must be read in full before the citation is
+written. An abbreviation of a paper's coordinates is not an abbreviation of its
+protocol.
+
+## ¶355 - "28.01 kcal/mol is 2.3x Ackerman & Gatti's 12, measured the same way"
+
+**Retracted ¶356, the same day it was said, on reading what their 12 is a
+barrier FOR.** Their ~12 kcal/mol is the **ring-opening** step - reactant state
+to ionised product state, with N4 still unprotonated - which is our **leg 2**,
+not the nucleophilic attack our 28.01 scores. Set beside the right quantities:
+
+    their first step        RS -> INT N4        ΔG‡ 13.66 kcal/mol
+    their ring opening      RS -> ionised PS    ~12 kcal/mol, potential energy
+    their LARGEST barrier   PS N4 -> PS NH4     ΔG‡ 28.73 kcal/mol, the N4
+                                                protonation - "the largest
+                                                barrier to be the step of N4
+                                                protonation"
+
+So a barrier near 28 is **published for the analogous enzyme**, and our 28.01 is
+not an outlier against this paper at all. Note what that costs the paper too:
+ΔG‡ 28.73 implies k ~ 5e-9 s⁻¹ at 298 K, nine orders below CphA's measured
+turnover, and they flag the absence of FEP themselves. Our number is **typical of
+the method's bias**, not anomalous - which is a weaker and more useful statement
+than either "we agree with the literature" or "we are 2.3x high".
+
+**The rule this earns, and it is ¶352's rule again:** a barrier is a number
+attached to a *step*. No barrier may be quoted without naming the step it is a
+barrier for and whether it is a potential or a free energy. ¶352 earned this on
+substrates; this earns it on steps, which means the rule was not specific enough.

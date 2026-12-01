@@ -874,10 +874,51 @@ axis the nucleophilic addition, **the other the proton arriving at the leaving
 nitrogen**. 92 QM atoms, B3LYP/lacvp*, OPLS-AA, 12 kcal/mol, donor Wat2, fourteen
 ionisation states tested, and their own stated limit: *"there was no extensive
 sampling of the degrees of freedom perpendicular to the reaction coordinates."*
-**That is a published mechanism paper whose barrier is a relaxed-scan maximum with
-no frequencies, in a mono-zinc MBL with a carbapenem** - the precedent ¶344's
-departure needs. **Kandhan 2026 is a negative control**: donor at Zn2, no reaction
+[**RETRACTED by ¶356**: this said "a published mechanism paper whose barrier is a
+relaxed-scan maximum with no frequencies ... the precedent ¶344's departure
+needs". **They refined their TSs by quadratic synchronous transit, confirmed a
+single negative frequency, and verified each by IRC forward and reverse.** They
+did the vibrational analysis; our leg 1 has none, so ¶344's skip of step 3 keeps
+its own grounds and loses this citation. Their 12 kcal/mol is also the
+**ring-opening** step, not the attack: by step it is ΔG‡ 13.66 for RS->INT N4,
+~12 PE for ring opening, and **ΔG‡ 28.73 for the N4 protonation, which they call
+their largest barrier**. See `retractions.md`.] **Kandhan 2026 is a negative control**: donor at Zn2, no reaction
 coordinate at all, no TS, no frequencies, no barriers.
+
+**¶356: LEG 1'S STEP-4 BARRIER IS 28.01 kcal/mol, AND THE DONOR IS SETTLED ON A
+MEASUREMENT.** `sp_tz01`/`sp_tz11` both COMPLETED: at wb97x-v/def2-tzvpd/MM the
+barrier is **28.01 kcal/mol** (QM +31.90, MM **-3.89**), so def2-SVP's 22.71 rises
+5.30 and **the QM term carries all of it**. The MM term reproduces ¶347's -3.887
+to three decimals, which it must - it depends on the two geometries and not the
+basis - so that is ¶317's identity passing for the right reason across 2.39x the
+QM work. **¶349's units question does NOT resolve:** efficiency was 29.1%/30.8%
+on 64 AllocCPUS against the def2-SVP pair's 63.6%, i.e. it HALVED on more work,
+which no thread-width story explains; `MaxRSS` 335 GiB of 512G says memory was
+the binding constraint and was sized right. 64 was wider than useful (~19
+effective), the units stay open. **The donor question is closed the other way
+from ¶355's recommendation.** Ackerman & Gatti's Wat2 is *"hydrogen bonded to
+Asp120 and loosely coordinated to Zn2+"* and is the only water in their 92-atom
+QM region; measured in `qmmm_attackmin/QM_MM_optimized.pdb`, **D:2550 has H2 to
+Asp92 OD2 at 1.892 A and 157.2 deg AND H1 to N1x at 2.652 A** - one hydrogen to
+the carboxylate, one to the nitrogen, the only water that is both - while
+**D:1902 has no Asp92 oxygen within 4 A and no Zn1 within 6**, D:3171 has the
+tighter relay (1.735 A, 170.3 deg) but is over 5 A from N1x, and D:3095 holds the
+vacated Zn1 at 2.510 A but is 5.052 A from N1x. So the region stays at **132
+atoms, one water**, and D:1902 is watched rather than promoted. **The relay is
+the mechanism and our Asp92 cannot do its half:** Simulation 3 moves a proton
+"from Wat2 to N4, and from Asp120 to Wat2", while our Asp92 carries no HD2 and is
+ionised, so this grid drives the **terminal** route and leaves a hydroxide 2.8 A
+from a carboxylate anion. Pre-registered diagnostic: if `A:92:OD2 ··· D:2550:H2`
+shortens as H1 crosses, the barrier is about the proton; if not, it is partly the
+anion-anion cost and the next question is **Asp92's protonation state**, not
+another water. Fifteen monitors now. **And both candidate waters are
+solvation-box waters** - the build kept one crystal water (D:1 = HOH485), O01 is
+ex-HOH493, and the system carries **14,556** waters - so the result may say "a
+bulk water can or cannot deliver this proton" and never "water 2550 does".
+**`sections.py` now names every check** and prints each key as STATED or
+INHERITED, which exposed two gaps (`same_as` compares stated keys only, 9 of 18;
+an inherited selector is never checked) and one run fact (`submit.cores` 8 against
+`inputs.cores` 4, inherited). Nothing submitted.
 
 **The site fact that picks our route.** Our metal is at the **two-histidine
 Zn1-type site** (Arg90 as the R); B2's occupied site is the **other** one

@@ -513,6 +513,35 @@ qm_regions:
   # (`preprocess.py:1411`) matches on chain and resid and never checks the name.
   # A water is not an amino acid, so it enters whole and is boundary-excluded -
   # no link atom, no capping hydrogen.
+  #
+  # **ONE water, and D:1902 was proposed for this region and then REFUSED on a
+  # measurement (¶356).** The case for adding it was ¶352's: it is the only
+  # candidate whose contact IMPROVES as the ring opens. The precedent decides it
+  # the other way. Ackerman & Gatti's QM region is 92 atoms and holds exactly
+  # one water - "the water molecule hydrogen bonded to Asp120 and loosely
+  # coordinated to Zn2+" - and that water, Wat2, is their donor. Measured in
+  # this region's own input structure:
+  #
+  #     D:2550  H2 to Asp92 OD2  1.892 A at 157.2 deg   AND  H1 to N1x  2.652 A
+  #     D:3171  H2 to Asp92 OD2  1.735 A at 170.3 deg   but  N1x  > 5 A
+  #     D:3095  O  to Zn1        2.510 A                 but  N1x  5.052 A (¶352)
+  #     D:1902  no contact to either Asp92 oxygen within 4 A, none to Zn1
+  #             within 6 A
+  #
+  # So **D:2550 is the Wat2 analogue and the only water that is both** - one
+  # hydrogen to the carboxylate, one to the leaving nitrogen - and D:1902 is a
+  # second-shell water on the nitrogen side with no connection to the relay or
+  # the metal. Adding it would have put a spectator in the QM region and made
+  # this surface differ from the precedent's by one more water for no measured
+  # reason (¶338). The ranking it displaces is ¶352's, which ranked on distance
+  # to N1x alone because the relay had not been read yet.
+  #
+  # Both candidate waters are **solvation-box waters**, not crystallographic:
+  # the build kept one crystal water (D:1 = 6NC5 HOH485) and the hydroxide O01
+  # is ex-HOH493, while the solvated system carries 14,556 waters. That is not a
+  # defect - Das & Nair's meropenem donor W2 is likewise a bulk water that finds
+  # Zn1 rather than one placed by hand - but it fixes what the result may claim:
+  # "a bulk water can or cannot deliver this proton", never "water 2550 does".
   michaelis_rks_w: &qmreg_michrks_w
     B: {1: ZN}
     C: {2: OH, 1: mer}
@@ -1836,9 +1865,44 @@ sections:
         # distance per grid point and becomes a CSV column; it costs nothing, and
         # this is the one run that could show a SECOND donor stepping in.
         - [D:1902:O, C:1:N1x]  # the only contact that IMPROVED as the ring
-        - [D:1902:H1, C:1:N1x] # opened, 3.243 -> 2.502 Å, 111.6 -> 127.7 deg
+        - [D:1902:H1, C:1:N1x] # opened, 3.243 -> 2.502 Å, 111.6 -> 127.7 deg.
+                               # NOT the Wat2 analogue, though: ¶356 measured no
+                               # Asp92 contact within 4 Å and no Zn1 within 6, so
+                               # it is watched and no longer the named fallback
         - [A:226:NZ, C:1:N1x]  # `ringopen`'s, restored: never inside 6 Å (¶352)
         - [A:92:OD2, C:1:N1x]  # `ringopen`'s, restored
+        # **THE RELAY LEG, WHICH THE PRECEDENT CALLS THE MECHANISM AND WHICH
+        # THIS GRID HAD NO COLUMN FOR (¶356).** Ackerman & Gatti's donor is not
+        # a terminal donor. Their Simulation 3 moves a proton *"from Wat2 to
+        # biapenem N4, and from Asp120 to Wat2"* - the carboxylate re-protonates
+        # the water, so Wat2 relays and never becomes a hydroxide. D:2550 is in
+        # that geometry here (H2 to Asp92 OD2, 1.892 Å at 157.2°).
+        #
+        # **And our Asp92 cannot do its half.** It carries no HD2 and is
+        # ionised, so it can accept a proton and not donate one. This grid
+        # therefore drives the TERMINAL route: H1 leaves D:2550 for N1x and
+        # leaves a hydroxide 2.8 Å from a carboxylate anion. That is an
+        # electrostatic penalty the published mechanism avoids by construction,
+        # and it is a limitation of this section, declared before the result.
+        #
+        # So these two columns are the diagnostic, not decoration: if
+        # `A:92:OD2 ··· D:2550:H2` SHORTENS as H1 goes over, the carboxylate is
+        # stabilising the forming hydroxide and the barrier is about the proton.
+        # If it does not, the barrier is partly the anion-anion cost, and the
+        # next question is **Asp92's protonation state** - a different system,
+        # not a different water, and not a thing to change quietly. ¶42 asked
+        # this as `cleanR_lysH` vs `cleanR_ohH`, and a QM/MM run answered it by
+        # measurement: given a free choice the proton goes to O01, with Lys226
+        # handing one over and the original H03 turning to Gln93.
+        - [A:92:OD2, D:2550:O]  # the relay distance itself
+        - [A:92:OD2, D:2550:H2] # and the proton that would travel it
+        # The two waters that BEAT D:1902 on the precedent's criterion, each
+        # failing on the other leg - so if D:2550's route is high, these say
+        # which way to go next rather than leaving it to be argued.
+        - [D:3171:O, A:92:OD2]  # the tighter relay: 1.735 Å at 170.3° (¶356)
+        - [D:3171:O, C:1:N1x]   # but over 5 Å from the nitrogen
+        - [D:3095:O, B:1:ZN]    # the water ON the vacated Zn1, 2.510 Å (¶356)
+        - [D:3095:O, C:1:N1x]   # 5.052 Å from N1x at ¶352 - does it come in
       opt_maxiter: 300
       resume: true
 

@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: literature
-entries: [¶353]
-checked: [¶353]
+entries: [¶353, ¶356]
+checked: [¶353, ¶356]
 ---
 
 # A 2D relaxed scan with a proton coordinate is the published method for the protonation step, and mcube already has it
@@ -22,24 +22,51 @@ generate the potential energy surfaces (PESs)"*, and the coordinates, verbatim:
 > coordinates."
 
 One axis is the nucleophile approaching the carbonyl carbon. **The other is the
-proton arriving at the leaving nitrogen.** QM region up to **92 atoms**,
-B3LYP/lacvp*, OPLS-AA (2005), atoms beyond 24 A frozen and 22-24 A restrained at
-25 kcal/mol. Barrier **12 kcal/mol**; donor **Wat2**; **fourteen** ionisation-state
-combinations tested rather than assumed.
+proton arriving at the leaving nitrogen**, and the Methods give it atom by atom
+as the `N4_BIA-HN4_BIA` bond, *"the H-N bond that forms when N4_BIA is
+protonated"*. QM region up to **92 atoms**, B3LYP/lacvp*, OPLS-AA (2005), atoms
+beyond 24 A frozen and 22-24 A restrained at 25 kcal/mol; **fourteen**
+ionisation-state combinations tested rather than assumed.
+
+**The donor is Wat2, and it is a RELAY, not a terminal donor.** Simulation 3
+transfers a proton *"from Wat2 to biapenem N4, and from Asp120 to Wat2"*, and
+Wat2 is *"the water molecule hydrogen bonded to Asp120 and loosely coordinated
+to Zn2+"* - which is also the only water their 92-atom QM region contains. So
+the precedent is **one water in QM, the donor, hydrogen bonded to the active-site
+carboxylate.** 356 measured that geometry here and D:2550 has it (H2 to Asp92
+OD2, 1.892 A at 157.2 deg, H1 to N1x at 2.652 A); D:1902, 352's named fallback,
+has no Asp92 contact within 4 A and no Zn1 within 6, so it is not the analogue
+and was refused for the QM region on that basis.
+
+**Their barriers, by step, because 355 quoted the wrong one** (see
+`retractions.md`): first step RS -> INT N4 is **dG+ 13.66 kcal/mol**; the ~12
+kcal/mol is the **ring opening**, RS to ionised PS with N4 still unprotonated,
+a potential energy; and their **largest** barrier is the N4 protonation itself,
+**dG+ 28.73 kcal/mol**. A barrier near 28 is therefore published for this
+enzyme, and dG+ 28.73 implies k ~ 5e-9 1/s, nine orders below CphA's turnover -
+so the method's own bias is large and they state the absence of FEP.
 
 Three things match at once - **mono-zinc**, **carbapenem**, and a method this
 repository implements. No other paper in our record matches more than one.
 
-## It is also the precedent 344's departure needs
+## It is NOT the precedent 344's departure needs
 
-Ackerman & Gatti report a mechanism barrier that is a **relaxed-scan maximum with
-no frequencies**, and they declare the limitation themselves:
+353 and 355 said it was, and that is **retracted** (356, `retractions.md`).
+Ackerman & Gatti refined their transition states by **quadratic synchronous
+transit and confirmed a single negative frequency**, then verified each one by
+**IRC forward and reverse**. They did the vibrational analysis; our leg 1 has
+none. So 344's skip of `qm-levels.md` step 3 and the retirement of the `ts`
+stage for leg 1 keep whatever merit they have on their own grounds and lose this
+citation ([[the-barrier-is-scored-along-the-scan]]).
+
+The limitation they DO declare is a different one, and it is one we share:
 
 > "there was no extensive sampling of the degrees of freedom perpendicular to the
 > reaction coordinates."
 
-That is the form our own departure should take: stated, not hidden
-([[the-barrier-is-scored-along-the-scan]]).
+Their free energies are also end-point values, *"not ... a free-energy
+perturbation (FEP)"*, which is what makes their dG+ 28.73 compatible with being
+nine orders of magnitude slower than CphA really is.
 
 ## mcube needs no new code
 
@@ -55,8 +82,8 @@ with `atoms2: [B:1:ZN, A:92:OD1]` over five rows.
 Everything a section needs is an existing key: `atoms: [C:1:C4x, C:1:N1x]` (the
 `ringopen` coordinate, unchanged, so the two are comparable in shape),
 `atoms2: [D:<w>:H1, C:1:N1x]`, a **new QM-region anchor** carrying the donor water
-(129 to 132 atoms), and `rigid_water: false`, already set on `ringopen` and now
-load-bearing because the donor must reorient.
+(129 to 132 atoms - one water, as the precedent has), and `rigid_water: false`,
+already set on `ringopen` and now load-bearing because the donor must reorient.
 
 **Not `extra_qm_residues`, and 353 had this wrong.** `resolve_qm_region`
 (`src/mcube/qmmm.py:90`) returns on `qm_residues` **before it reads
