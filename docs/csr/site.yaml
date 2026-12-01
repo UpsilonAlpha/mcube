@@ -1697,6 +1697,106 @@ sections:
   # ceiling is ~1.4 h. A long walltime is not free: `state.md` records that asking
   # 8 h for a 4.1 h run means it only starts when an 8 h window opens, and a
   # pending job's TimeLimit can be lowered but generally not raised.
+  # ------------------------------------------------------------------------
+  # HYPOTHESIS ii: the nucleophile-derived acid protonates the nitrogen itself
+  #
+  # ¶352 EXCLUDED this route and ¶357 reopens it, because the closest published
+  # paper to this system tests exactly it and gets a VIABLE barrier. Kalita et
+  # al., ACS Catal 2026, 16, 21177 - L1, a **B3**, with the penem faropenem,
+  # DFTB3/MM with adaptive-string free energies - tests three proton sources for
+  # the leaving nitrogen and reports:
+  #
+  #     i    D120, the conserved aspartate, relaying to N4   26.2 +/- 0.7  TOO HIGH
+  #     ii   the C6-carboxylic acid formed by the attack,
+  #          transferring intramolecularly to N4             14.7 +/- 0.4  VIABLE
+  #     iii  a bulk water diffusing in, donating directly    the published answer
+  #
+  # against a ceiling of **15.2 kcal/mol** from their measured k_cat of 43.7
+  # s^-1 by transition-state theory. So ii is under the ceiling, and i - the
+  # aspartate relay - is the one the literature REJECTS. Our Asp92 being ionised
+  # is therefore not a defect in this step; it is the state that matters least.
+  #
+  # **Why ¶352's exclusion does not hold.** It ruled H03 out as "geminal on C4x,
+  # a 1,3-shift through a four-membered ring", measured at 2.460 A and 79.5 deg.
+  # Both halves fail here. The angle was read along `scan_ringopen`, a coordinate
+  # that forbids the proton to move, which ¶353 already flagged for the waters and
+  # not for this. And the four-membered ring is the thing coordinate 1 BREAKS: in
+  # L1 the intramolecular transfer happens after the amide bond is cleaved, when
+  # the O-C-N angle is free and the shift is an ordinary open-chain transfer.
+  # ¶351's precedent is the same shape - the attack angle read 40.4 deg undriven
+  # and corrected itself to 107.3 deg once driven.
+  #
+  # **What makes this the cheaper experiment, and the one worth running first.**
+  # O01, H03 and N1x are ALL already in `*qmreg_michrks`, so this needs no water,
+  # no new region anchor and no precursor minimisation - and its surface is
+  # `ringopen`'s exactly. So unlike `ringopen_h`, these energies ARE comparable
+  # with leg 1's 22.71 / 28.01 and with `ringopen`'s 53.03, and ¶207's
+  # two-surfaces bug does not apply. `pdb_file` and `qm_residues` are identical
+  # to `ringopen`, which is why they are absent from `except`.
+  #
+  # Charge is conserved for the same reason as in `ringopen_h` and more simply:
+  # H03 starts on O01 and ends on N1x, both inside the QM region, so the total
+  # is identically +2 at every grid point.
+  #
+  # `start2` is deliberately omitted: `targets_for` defaults it to the actual
+  # H03..N1x distance, measured at **2.460 A** in this section's own input
+  # (¶356's donor enumeration). Six rows to 1.05 is 0.28 A a row.
+  #
+  # PRE-REGISTERED, before any of it runs:
+  #   1. Does the proton cross at all, and is it concerted with the C-N break or
+  #      stepwise - read off the SHAPE of the surface, which needs no reference.
+  #   2. Does `[C:2:O01, C:1:N1x]` stay near 2.4-2.5 A as the ring opens? If the
+  #      acid swings away the 1,3 geometry is lost and ii is dead here even
+  #      though it lives in L1.
+  #   3. Does Asp92 take H03 instead? That is hypothesis i, rejected at 26.2 in
+  #      L1, and worth a column rather than an argument.
+  #   4. Does D:2550 come in regardless? That is hypothesis iii arriving
+  #      uninvited, and it is the one reading that would make `ringopen_h`
+  #      redundant.
+  #
+  # Still true of this and of every other section on this arm: a potential
+  # energy, one snapshot, no QM/MM MD, no frequencies, and NOT comparable with
+  # Kalita's free energies or with their 15.2 ceiling. Shape, not magnitude.
+  ringopen_i:                  # hypothesis ii: H03 to the nitrogen, ring opening
+    stage: scan
+    submit: {partition: general, cores: 8, mem: 32G, time: "24:00:00"}
+    require:
+      unset: [restraints, constraints, opt_constraints]
+      equals: {charge: 2, rigid_water: false}
+      same_as:
+        section: ringopen
+        except: [atoms2, end2, points2, monitor]
+    inputs:
+      pdb_file: protdft/qmmm_attackmin/QM_MM_optimized.pdb
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+      atoms: [C:1:C4x, C:1:N1x]
+      end: 2.80
+      points: 12
+      atoms2: [C:2:H03, C:1:N1x]   # the acid's own proton, already QM
+      end2: 1.05
+      points2: 6
+      monitor:
+        - [C:2:O01, C:1:N1x]   # reading 2: the 1,3 geometry, 2.474 A at the start
+        - [A:92:OD1, C:2:H03]  # reading 3: does the carboxylate take it instead
+        - [A:92:OD2, C:2:H03]
+        - [D:2550:H1, C:1:N1x] # reading 4: hypothesis iii arriving uninvited
+        - [C:2:O01, C:1:C4x]   # leg 1's bond. If it breaks this is the attack
+                               # running backwards, not ring opening
+        - [B:1:ZN, C:1:O2x]    # does the oxyanion stay on the metal
+        - [B:1:ZN, C:1:N1x]    # ¶352 measured the metal ABANDONING the nitrogen,
+                               # 3.899 -> 5.064 A. In L1 Zn2 moves TOWARD N4 to
+                               # help cleave the bond; we have no Zn2, which is
+                               # the thesis's own difference and may be why our
+                               # leg 2 is high
+        - [A:186:OG, C:1:N1x]  # Ser186, the best angle near the nitrogen (¶352)
+        - [A:226:NZ, C:1:N1x]  # Lys226: in L1 the Zn2 subsite holds the donor
+                               # water; here it holds this ammonium instead
+        - [C:1:O2x, C:1:N1x]   # the other carboxylate oxygen, for the shuttle
+      opt_maxiter: 300
+      resume: true
+
   attackmin_w:                 # attackmin's minimum, re-found with the donor in QM
     stage: qmmm
     submit: {partition: general, cores: 8, mem: 32G, time: "02:00:00"}
