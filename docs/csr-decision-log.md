@@ -22864,6 +22864,121 @@ Three ways to have a paper by 31 December:
 **Recommended: A, with B as a stretch goal** taken up only if the grids land
 clean in week 1. Not recorded as decided - the user's call.
 
+¶363 - the mutant arm starts, and its crystal measures a WT unknown
+================================================================================
+
+The user's instruction, 2026-12-01: **"do the matched mutant pose since we
+haven't been able to get a better pose"**, after pointing out that the mutant arm
+should run far faster on an established pipeline than the WT arm did while that
+pipeline was being discovered. **That correction is accepted and ¶362's "four
+weeks is not realistic" is WITHDRAWN as the wrong extrapolation** - it counted
+six weeks of elapsed WT time as the cost of the work, when most of it was the
+cost of not yet having the gate, the declarative sections or the measured
+resources. Rebuilt from measured step costs - `eq6` 43.7 min for 10 ns NVT,
+`aspxtb8` 15.3 min for a GFN2/MM minimisation, `ringopen` 7.97 min a scan point,
+¶347's 1:05-1:16 for a def2-SVP single point - a matched mutant arm is **16-30 h
+of wall-clock**, not weeks. The binding constraint is decision latency between
+stages, not compute.
+
+**¶362's option B is withdrawn on method, not on cost.** A GFN2 mutant barrier
+against a DFT WT barrier changes the Hamiltonian as well as the enzyme, and ¶361
+measured that difference at **8.18-14.45 kcal/mol, growing along the
+coordinate** - larger than any WT-versus-mutant effect being looked for. The arm
+runs matched or not at all.
+
+## THE NUMBERING, MEASURED, AND ¶277 WAS QUOTING BBL
+
+`docs/csr/build-mutant.py` (new) scans residue-name agreement across offsets
+instead of assuming a scheme. **Ours - 1 = theirs, 257 of 259 (99.2%)**, and the
+two differences are
+
+    ours  93 GLN -> HIS
+    ours 226 LYS -> HIS
+
+So in **our** numbering the plain double mutant is **Q93H / K226H**, and the
+lysine it replaces is **Lys226 - the RQK lysine the thesis is about**. ¶277's
+"Q121H, K254H" are BBL/depositor numbers for the same two residues; both are
+right in their own scheme, and selectors are ours.
+
+## THE MUTANT'S SITE, READ OFF THE CRYSTAL
+
+    crystal ZN B:1   Asp92 OD2 **1.92**, His93 NE2 2.23, His226 NE2 2.34
+    crystal ZN B:2   His164 NE2 2.10, His88 NE2 2.20
+    Zn-Zn            **3.23 A**
+
+The double mutant turns Gln93 and Lys226 into the **D-H-H triad of a canonical
+di-zinc B3 Zn2 site**, and **Asp92 - which every WT run puts 5.09-5.38 A off the
+metal, held there by Lys226 - becomes a direct Zn2 ligand at 1.92 A**. That is
+the RQK thesis, crystallographically, in the user's own structure.
+
+**A trap converted once and never carried:** the crystal's `B:1` is **Zn2** and
+its `B:2` is **Zn1**, the inverse of our convention. The builder assigns them by
+counting the aspartate contact rather than trusting the labels, and writes
+B:1 = Zn1, B:2 = Zn2. A `B:1:ZN` selector means a different metal in the input
+and the output.
+
+## THE MEASUREMENT THE WT ARM COULD NEVER MAKE
+
+Superposing the WT complex on the crystal - 259 CA pairs, **RMSD 0.886 A**,
+active-site subset 0.974 - and carrying the WT metal across as a probe:
+
+    WT metal -> crystal Zn1   **1.692 A**
+    WT metal -> crystal Zn2   **1.779 A**
+
+**Our WT zinc sits almost exactly between the two crystallographic sites,
+matching neither.** Physical rather than a fit artefact: CSR-1's Zn1 has only
+**two** protein ligands, and two ligands do not fix a position in 3D. In the
+crystal that position is additionally pinned by Zn2 at 3.23 A and the Asp92
+triad; in the WT there is no Zn2 and Lys226 holds that subsite. ¶216, ¶217 and
+¶279 established that **no wild-type structure we hold has an experimental
+metal**, so there was never a position to check our model against. **This
+crystal is the first experimental metal in this protein's own two-histidine
+site, and our model's is 1.7 A from it.** Whether that offset is the mutation's
+consequence or our model's error is now a question that can be asked, and it
+bears on leg 1's barrier through the pose.
+
+## WHAT THE TRANSFER PRODUCED, AND WHAT "MATCHED" TURNS OUT TO MEAN
+
+    Zn1-O01  3.053     Zn2-O01  **1.819**     O01-C4x  3.481
+    Zn1-O2x  3.149     Zn2-O2x  **1.935**     Zn2-N1x  3.966   Zn1-N1x  5.176
+
+Because the metal moves 1.7 A between the arms, **superposing on the protein
+holds the pose fixed relative to the POCKET, not relative to the METAL**, and the
+reactive end lands on **Zn2** at 1.82/1.94 A rather than on Zn1. Two different
+definitions of a matched pose, and the choice is real:
+
+  * **on the protein frame** (what ran): the substrate occupies the same pocket
+    volume; metal-substrate distances differ between the arms.
+  * **on the metal site** (the zinc and its ligands): Zn-O01 and the attack
+    distance are preserved; the tail's pocket contacts differ.
+
+The paper's question is mechanistic, which argues for the second. **Not decided -
+the user's call**, and both are cheap to produce.
+
+**30 contacts under 2.0 A**, informative rather than fatal: the severe ones are
+all in the **R2 tail** - `N2x` 1.29 A from Glu228 OE2, `H10x` 0.64 from Glu228
+CD, `S1x` 1.30 from Arg229 HH21, `O4x` 1.61 from Trp21 - while the reactive end's
+only short contacts are the **Zn2 coordinations** and `O01`-His88 HE1 at 1.82. An
+MD-relaxed ligand dropped into a rigid crystal pocket clashes by construction;
+that is what minimisation and the equilibration gate are for. **A 0.64 A overlap
+is too severe to hand straight to `md`**, so the first step is a restrained
+minimisation.
+
+## A NEAR-MISS WORTH RECORDING
+
+The output was first written as `dmcsr_mich_nowat.pdb`. `.gitignore` ignores
+`docs/csr/structures/*.pdb` **but excepts `*_nowat.pdb`**, and this repository is
+**PUBLIC** - so that name would have published a derivative of an unpublished
+in-house crystal structure at the next commit. Renamed to `dmcsr_mich.pdb`, which
+rule 11 ignores, verified with `git check-ignore -v`. The exception is a live
+hazard for any future structure and is now documented in `build-mutant.py`.
+
+**The input is not on Bunya** - nothing matching `dmCSR*` under
+`/scratch/user/uquadhik` - and it cannot be routed there through this public
+repo. `pull-from-bunya.sh` states why: no SSH private key on this machine, so the
+transfer is the one step that cannot be driven from the assistant's side. Either
+the crystal or the built complex has to be copied up by the user.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
