@@ -870,3 +870,49 @@ against INHERITED - one paragraph before this mistake was made. The report liste
 answer in plain sight: a key absent from the resolved list is one the LIBRARY
 default supplies, and that is the case the report does not yet cover. **Print the
 library defaults too.**
+
+## ¶361 - "there are no P1 sections in site.yaml", "`sp.py` always builds an MM system so P1 needs new mcube code", and "P1 was designed at ¶188 and never run"
+
+**All three retracted ¶365, the same day, and all three from one bad habit.**
+
+1. **The sections exist.** `clus_on_xtb`, `clus_off_xtb`, `clus_on_dft` and
+   `clus_off_dft` are in site.yaml, and all four are written into
+   `CSR_mich/config.yaml` as `sp_clus_*`.
+2. **The gas-phase path exists.** `src/mcube/sp.py:110` - *"cluster: a gas-phase
+   model, no MM, every atom in the QM region"* - gated on
+   `if inputs.get("cluster"):`. The sections set `cluster: true` and
+   `sp_engine: xtb|dft`. No new code was ever needed.
+3. **It has already run.** Jobs **31738630-31738633**, all four **COMPLETED** on
+   2026-11-03, with `cluster/cluster_o1x_{on,off}.pdb` on disk since 22:59 that
+   day.
+
+**The cause, which is the part worth keeping.** Both code claims came from
+`grep -rniE "gas.?phase|qm_only|no_mm|cluster" src/mcube/*.py | head -20`. The
+pattern matched 18 `zero_charges_qm_only` lines in `qmmm.py` plus one in
+`exchange.py` - nineteen - and `head -20` cut the listing one line before
+`sp.py`. The section claim came from a `grep ... | head -12` that stopped before
+`clus_on_dft`. **I then asserted the absence of exactly what my own truncation
+had hidden**, and recommended new code on the strength of it.
+
+**The rule this earns, and it is absolute: never assert an absence from a
+truncated listing.** `head` answers "what are some of these"; it cannot answer
+"are there any". A question of the form *does X exist* is answered with
+`grep -c`, or with no pipe at all, and never with `head`.
+
+**What it cost:** nothing in compute, because the user independently declined the
+gas-phase work on scientific grounds ("I don't see why you'd do gas phase
+tests") and was right for a better reason than either of us gave - it was already
+done. What it nearly cost was a code change to mcube that would have duplicated
+`sp.py`'s own feature.
+
+## ¶187 / ¶188 and `build-cluster.py` - "negative `dd` means GFN2 stabilises the O1x-bound form, i.e. it over-coordinates"
+
+**The sign is inverted; corrected ¶365** in both `build-cluster.py` and
+site.yaml's P1 comment. If GFN2 over-coordinates then E_on(GFN2) is relatively
+low, so [E_off - E_on](GFN2) is relatively LARGE and **dd is positive**. Toy
+case: GFN2 prefers `on` by 1.0 and DFT by 0.5, so dd = +1.0 - +0.5 = +0.5.
+
+**Positive dd = over-coordination. Negative dd = under-binding.** The measured
+value is **-5.92 kcal/mol**, so the conclusion the uncorrected docstring would
+have produced is the exact reverse of the truth. This is why a sign convention
+gets a worked toy case next to it and not a sentence.

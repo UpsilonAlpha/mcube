@@ -23044,6 +23044,101 @@ contact is a single hydrogen and should fall out in the first few steps; if it
 does not, the three-point fit above is the next thing to try, not a hand
 adjustment.
 
+¶365 - P1's answer was on disk for four weeks, and ¶361 was wrong three times
+================================================================================
+
+Drafting the mutant arm's config meant reading `CSR_mich/config.yaml`, and that
+listing showed `sp_clus_on_xtb`, `sp_clus_off_xtb`, `sp_clus_on_dft` and
+`sp_clus_off_dft`. ¶361 had said P1 had no sections, no code path and had never
+run. **All three are wrong** (`retractions.md`), and all three came from piping a
+grep to `head` and then asserting the absence of what the truncation hid.
+
+## P1'S ANSWER, FROM FOUR COMPLETED JOBS
+
+Jobs **31738630-31738633**, COMPLETED **2026-11-03**, 51-atom gas-phase clusters,
+`charge: 0`, mult 1, both geometries the shortest and longest Zn-O1x frames of
+one trajectory:
+
+    E (Eh)              O1x ON              O1x OFF         E_off - E_on
+    GFN2-xTB      -80.274541064236    -80.297915594550    **-14.668 kcal/mol**
+    DFT         -3014.167570288007  -3014.181518200444     **-8.752 kcal/mol**
+
+    **dd = -14.668 - (-8.752) = -5.92 kcal/mol**
+
+**And the sign convention in both `build-cluster.py` and site.yaml was
+inverted**, which would have reversed the conclusion. Over-coordination makes dd
+POSITIVE: if GFN2 holds O1x too tightly, E_on(GFN2) is relatively low, so
+[E_off - E_on](GFN2) is relatively large. Worked toy case, now written beside
+both: GFN2 prefers `on` by 1.0 and DFT by 0.5, dd = +1.0 - +0.5 = +0.5.
+
+**So dd = -5.92 means GFN2 UNDER-binds O1x relative to DFT by 5.9 kcal/mol**, and
+the suspicion ¶197 raised - that GFN2 was holding the hydroxyethyl oxygen on the
+metal artificially - is **answered in the negative**. Of the two methods, GFN2 is
+the LESS coordinating. The 97.9% O1x occupancy in `md_eq5` is therefore an **MM**
+artefact, which is what the design said MM could not be trusted on, and not
+something GFN2 inherited.
+
+Against Imhof's **7.55 kcal/mol** for AM1/d on a 4 -> 5 coordination change, ours
+is 5.92 - the same order, the opposite direction. **Plan item 7, open since ¶9,
+is closed.**
+
+**What this is NOT.** Single points on fixed MM geometries, so the individual
+brackets (-14.668, -8.752) are **not binding energies** and must never be quoted
+as though O1x prefers to be off the metal by 8.8 kcal/mol. Only the
+difference-of-differences cancels the strain, and only it is the method
+comparison. The design said so and it stays said.
+
+## IT IS ALSO A SECOND, INDEPENDENT LINE ON THE SAME PROBLEM
+
+¶361 measured GFN2 against DFT on the reaction profile and found **8.18 kcal/mol
+at the maximum and 14.45 at the intermediate, growing along the coordinate**.
+This measures GFN2 against DFT on a **coordination** change at the same metal and
+finds **5.92**. Two different questions, two different geometries, and both say
+the same thing: **GFN2 and DFT disagree by several kcal/mol about this zinc
+site.** ¶361's conclusion - that GFN2 cannot carry a free-energy profile here the
+way Kalita's DFTB3 carried theirs - is strengthened rather than changed, and now
+rests on two measurements instead of one.
+
+## THE MUTANT ARM, DRAFTED
+
+`docs/csr/dm-config.py` (new) writes `CSR_dm/config.yaml` from the WT's by
+**copying** the `preprocess`, `md` and `qmmm` blocks verbatim and applying a
+printed list of differences - because a comparison with a second variable changed
+by accident decides nothing (¶323), and copying is the only way to guarantee
+force fields, cutoff, coordination force, timesteps and ligand parameters are the
+WT's exactly. Every `results:` block is dropped. The differences:
+
+  1. `protein_pdb` -> `dmcsr_mich_metal.pdb`, ¶364's metal-basis build
+  2. `residue_variants.A` gains **93: HID** and **226: HID** - both new
+     histidines coordinate Zn2 through NE2 (2.23 and 2.34 Å), so NE2 must be
+     bare, which is HID, exactly as the WT's own His88 and His164 are set.
+     `require_his_variants: true` stays on, so preprocess refuses a miss
+  3. `remove_residues` drops **D:1:HOH** - the WT removed the zinc-bound crystal
+     water and **this crystal has no waters at all**, so the selector names
+     nothing and leaving it is the ¶196 failure
+  4. `ligand_xmlfile` repointed, with the files to copy printed
+
+Deliberately unchanged: `metals: [ZN]` is a list of ELEMENTS, so it already
+covers two zincs; `cutoff: 3.0` and `coordination_force: 500.0` stay, which is
+how the user's 3 Å rule reaches a di-zinc site - `find_coordinators` detects both
+spheres. **And ¶214's confound does not transfer:** it recorded
+`coordination_redetect` adding its own `Zn-OD2` restraint and so spoiling the
+WT's test of whether Asp92 would approach the metal. Here Asp92 **is** a Zn2
+ligand at 1.92 Å, so restraining it describes the site instead of prejudging it.
+
+`dmmin` is the first section: **minimisation only**, `skip_npt` and `skip_nvt`
+both true, `coordination_redetect: true`, nothing hand-restrained. ¶364 left one
+contact at 1.39 Å and handing a clash straight to NPT is how a box blows up. It
+carries **no `same_as`**, and that is stated rather than hidden: there is no WT
+minimisation-only section to compare against, so the matching is enforced in
+`dm-config.py` by construction. Its resources are an **upper bound, not a
+measurement** (¶338) - no minimisation-only run has ever been timed here - and
+the next entry must state what it cost.
+
+**The QM-region charge is set nowhere on this arm.** It is not the WT's +2: the
+region gains a second Zn(2+) and loses Lys226's ammonium. Deriving it atom by
+atom is a prerequisite for any `qmmm`, `scan` or `sp` section on this arm.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

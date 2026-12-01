@@ -32,8 +32,13 @@ scored at GFN2-xTB and at DFT. The quantity is the *difference of differences*:
 
     dd = [E_off - E_on](GFN2)  -  [E_off - E_on](DFT)
 
-A negative `dd` means GFN2 stabilises the O1x-bound form relative to DFT, i.e.
-it over-coordinates, and `dd` is then the size of the error in kcal/mol. Because
+**The sign, corrected in ¶365 - this docstring had it backwards.** If GFN2
+over-coordinates, E_on(GFN2) is relatively low, so [E_off - E_on](GFN2) is
+relatively large and **dd is POSITIVE**. Toy case: GFN2 prefers `on` by 1.0 and
+DFT by 0.5, giving dd = +1.0 - +0.5 = +0.5. So **positive dd = GFN2
+over-coordinates; negative dd = GFN2 under-binds**, and |dd| is the size of the
+error. Measured: **dd = -5.92 kcal/mol**, so GFN2 under-binds O1x relative to
+DFT - the opposite of what ¶197 suspected. Because
 both methods see the SAME two geometries, strain and thermal noise enter both
 brackets and cancel in the difference; what does not cancel is the method.
 

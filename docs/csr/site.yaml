@@ -4632,11 +4632,20 @@ sections:
   #
   #     dd = [E_off - E_on](GFN2) - [E_off - E_on](DFT)
   #
-  # Negative `dd` means GFN2 stabilises the O1x-bound form relative to DFT, and
-  # `dd` is the size of the error. Both methods see the SAME two geometries, so
-  # strain and thermal noise cancel in the difference and the method does not.
-  # Imhof measured 7.55 kcal/mol for AM1/d on a 4 -> 5 coordination change; the
-  # GFN2 number is what these four sections produce.
+  # **THE SIGN IN THIS COMMENT WAS INVERTED AND IS CORRECTED (¶365).** It read
+  # "negative `dd` means GFN2 stabilises the O1x-bound form". It does not.
+  # If GFN2 over-coordinates, E_on(GFN2) is relatively LOW, so
+  # [E_off - E_on](GFN2) is relatively LARGE and **dd is POSITIVE**. Toy case:
+  # GFN2 prefers `on` by 1.0 and DFT by 0.5, so dd = +1.0 - +0.5 = +0.5.
+  # **Positive dd = over-coordination; negative dd = under-binding.**
+  # Measured here: **dd = -5.92 kcal/mol**, so GFN2 UNDER-binds O1x relative
+  # to DFT. See ¶365.
+  #
+  # Both methods see the SAME two geometries, so strain and thermal noise cancel
+  # in the difference and the method does not. Imhof measured 7.55 kcal/mol for
+  # AM1/d on a 4 -> 5 coordination change; ours is -5.92, the same order and the
+  # opposite direction. **These four sections HAVE RUN** - jobs 31738630-33,
+  # COMPLETED 2026-11-03 - and ¶361's claim that they did not exist is retracted.
   #
   # Geometries from `docs/csr/build-cluster.py`: the shortest and longest
   # Zn-O1x frames of the same trajectory, so neither bracket carries a build
@@ -5015,3 +5024,55 @@ sections:
       time: 50
       resume: true
       rigid_water: false
+
+  # ======================================================================
+  # THE MUTANT ARM (¶363-¶365). Q93H/K226H in our numbering, from the user's own
+  # crystal, with the WT pose transferred on a metal-site fit.
+  #
+  # **This arm has its own run directory and its own config.yaml**, written by
+  # `dm-config.py`, which COPIES the WT's `preprocess`, `md` and `qmmm` blocks
+  # verbatim and applies a short printed list of differences. The matching is
+  # enforced there rather than here, which is why the section below carries no
+  # `same_as`: there is no WT minimisation-only section to compare against, and
+  # the inherited values are identical by construction instead of by assertion.
+  #
+  # The chain, and nothing in it is optional:
+  #   1. the user copies `dmcsr_mich_metal.pdb` to Bunya (no SSH key here)
+  #   2. `dm-config.py <WT config> <CSR_dm> --write`, then copy openff_MER.xml,
+  #      hydroxide.xml and run.slurm beside it
+  #   3. `run.slurm preprocess` in CSR_dm -> preprocess_results/finalsystem.pdb
+  #   4. `dmmin` below
+  #   5. the equilibration gate of state.md §4 item 3, which has NEVER been
+  #      passed for a two-metal site here and is this arm's real risk
+  #
+  # **The QM-region charge is NOT set anywhere on this arm yet.** It is not the
+  # WT's +2: the region gains a second Zn(2+) and loses Lys226's ammonium. It has
+  # to be derived atom by atom from the region's composition before any `qmmm`,
+  # `scan` or `sp` section is written, and guessing it is how a run converges on
+  # the wrong electronic state.
+  dmmin:                       # the mutant arm's first step: minimise only
+    stage: md
+    submit: {partition: general, cores: 16, mem: 32G, time: "01:00:00"}
+    require:
+      unset: [restraints, constraints]
+      equals: {skip_npt: true, skip_nvt: true, implicit: false, temp: 300}
+    inputs:
+      pdb_file: preprocess_results/finalsystem.pdb
+      coordination_redetect: true   # detects BOTH zinc spheres at cutoff 3.0 and
+                                    # restrains them: the user's 3 A rule reaching
+                                    # a di-zinc site without a hand-written list.
+                                    # ¶214's confound does NOT apply here - Asp92
+                                    # IS a Zn2 ligand at 1.92 A in this crystal, so
+                                    # restraining it describes the site rather than
+                                    # prejudging it
+      skip_npt: true                # minimisation ONLY. ¶364 left one contact at
+      skip_nvt: true                # 1.39 A (mer C1x vs Pro190 HD2) and a 48k-atom
+                                    # system should relax it in seconds; handing a
+                                    # clash straight to NPT is how a box blows up
+      restraints: null              # redetect supplies them; a hand list here would
+                                    # silently win over it
+    # Resources are an UPPER BOUND and not a measurement (¶338): no
+    # minimisation-only run has been timed in this project, because every `md`
+    # section so far ran minimisation as the prelude to nanoseconds of MD. This
+    # run produces that number, and the next entry must state it.
+
