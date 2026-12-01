@@ -946,8 +946,14 @@ rejected hypothesis and the terminal transfer is the published one. **So
 `ringopen_i` is written** - hypothesis ii, `atoms2: [C:2:H03, C:1:N1x]`, region
 unchanged, no water, no anchor, no precursor, `region_check` **[OK]** not
 [differs] - and it is **the only section on this arm whose energies are
-comparable with 22.71 / 28.01 / 53.03**, because its surface is `ringopen`'s
-exactly. Both it and `attackmin_w` pass both gates at 763bce8; **neither is
+comparable with `ringopen`'s 53.03**, because its surface is `ringopen`'s
+exactly. [**¶359 CORRECTS ¶357 here**: ¶357 also claimed comparability with
+22.71 / 28.01. It is wrong. `qm_engine` defaults to `xtb` (`qmmm.py:700`) and no
+section on this arm sets it, so every scan and minimisation here is **GFN2-xTB**;
+53.03 is GFN2 on the same surface and comparable, while **22.71 and 28.01 are DFT
+single points on GFN2 geometries**. `ringopen_i` therefore needs its own `sp`
+pair before it can be set beside them, and ¶347's 1.563x GFN2->DFT factor was
+measured on leg 1 only.] Both it and `attackmin_w` pass both gates at 763bce8; **neither is
 submitted, the submit having been refused by this session's permission mode**.
 **The dependency chain is now explicit: free energies need sampling, sampling
 needs a cheap Hamiltonian, and that needs P1 - designed at ¶188 and never run.

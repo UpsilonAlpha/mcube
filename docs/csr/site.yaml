@@ -1729,9 +1729,20 @@ sections:
   # **What makes this the cheaper experiment, and the one worth running first.**
   # O01, H03 and N1x are ALL already in `*qmreg_michrks`, so this needs no water,
   # no new region anchor and no precursor minimisation - and its surface is
-  # `ringopen`'s exactly. So unlike `ringopen_h`, these energies ARE comparable
-  # with leg 1's 22.71 / 28.01 and with `ringopen`'s 53.03, and ¶207's
-  # two-surfaces bug does not apply. `pdb_file` and `qm_residues` are identical
+  # `ringopen`'s exactly, so ¶207's two-surfaces bug does not apply.
+  #
+  # **¶359 CORRECTS ¶357 ON WHAT THAT MAKES COMPARABLE.** ¶357 said these energies
+  # are comparable with leg 1's 22.71 / 28.01 as well as with `ringopen`'s 53.03.
+  # Only the last is true. `qm_engine` defaults to **`xtb`** (`qmmm.py:700`) and
+  # no section on this arm sets it, so every `scan` and `qmmm` here - `attack`,
+  # `ringopen`, `attackmin`, this one - is **GFN2-xTB**, and 53.03 is a GFN2
+  # number on the same surface, which is the comparison that matters because
+  # reducing it is the point. **22.71 and 28.01 are DFT SINGLE POINTS on GFN2
+  # geometries** (`bar01`/`bar11` at def2-SVP, `sp_tz01`/`sp_tz11` at
+  # def2-TZVPD). So this grid does not end hypothesis ii: its stationary points
+  # need their own `sp` pair, exactly as leg 1 took. And the 1.563x GFN2->DFT
+  # factor ¶347 measured (14.53 -> 22.71) was measured on **leg 1 only** and is
+  # not a conversion to apply here. `pdb_file` and `qm_residues` are identical
   # to `ringopen`, which is why they are absent from `except`.
   #
   # Charge is conserved for the same reason as in `ringopen_h` and more simply:

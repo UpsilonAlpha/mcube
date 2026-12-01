@@ -841,3 +841,32 @@ i watched rather than a limitation confessed.
 count, in ligand set and - here - in which species protonates the leaving
 nitrogen, so a mechanism transferred from one to the other must say why it
 transfers. ¶356 had the subclass written down and used the paper anyway.
+
+## ¶357 - "`ringopen_i`'s energies are comparable with leg 1's 22.71 / 28.01 and with `ringopen`'s 53.03"
+
+**Corrected ¶359, the same day, by reading the engine default instead of assuming
+the arm was DFT.** `resolve_qm_level` takes `qm_engine` with a default of
+**`"xtb"`** (`src/mcube/qmmm.py:700`), and **no `scan` or `qmmm` section on this
+arm sets it**. So `attack`, `ringopen`, `attackmin`, `attackmin_w`, `ringopen_i`
+and `ringopen_h` are all **GFN2-xTB**. The running job confirms it: a QM energy
+of **-203.67 Eh** for 132 atoms is a tight-binding number, where the def2-SVP
+single points on 129 atoms read -5079.94.
+
+**What survives:** `ringopen`'s **53.03 is GFN2 on the same region and the same
+Hamiltonian**, so the comparison that the section exists to make - does driving
+the proton bring that monotonic rise down - is valid, and it is the only one that
+matters for the question.
+
+**What does not:** **22.71 and 28.01 are DFT single points on GFN2 geometries**
+(`bar01`/`bar11` at def2-SVP; `sp_tz01`/`sp_tz11` at def2-TZVPD). A GFN2 grid
+cannot be set beside them. `ringopen_i`'s stationary points need their own `sp`
+pair first, exactly as leg 1 took, and ¶347's **1.563x** GFN2-to-DFT factor
+(14.53 -> 22.71) was measured on leg 1 only and is not a conversion to apply.
+
+**The rule this earns:** the level of theory is **inherited and invisible** on
+every section here, and ¶356 built a tool that prints exactly that - STATED
+against INHERITED - one paragraph before this mistake was made. The report listed
+18 keys for `attackmin_w` and **`qm_engine` was not among them**, which was the
+answer in plain sight: a key absent from the resolved list is one the LIBRARY
+default supplies, and that is the case the report does not yet cover. **Print the
+library defaults too.**

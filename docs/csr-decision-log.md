@@ -22596,6 +22596,49 @@ against `attackmin`'s measured **352.1 s**, so the 2 h wall is ~20x.
 **Not a forecast quoted as a cost (¶355's lesson):** both numbers above are
 `ringopen`'s and `attackmin`'s own `sacct` records, not estimates from headers.
 
+¶359 - the level of theory on this arm is GFN2, and ¶357 said otherwise
+================================================================================
+
+`attackmin_w`'s optimiser log reads **QM -203.66792 Eh** for 132 atoms, where the
+def2-SVP single points on 129 atoms read **-5079.94**. That is a tight-binding
+number, and it is correct: `resolve_qm_level` defaults `qm_engine` to **`"xtb"`**
+(`src/mcube/qmmm.py:700`), and **no `scan` or `qmmm` section on this arm sets
+it**. So `attack`, `ringopen`, `attackmin`, `attackmin_w`, `ringopen_i` and
+`ringopen_h` are **all GFN2-xTB**.
+
+**¶357's comparability claim is therefore half wrong** and is corrected in
+`retractions.md`. What holds: `ringopen`'s **53.03 is GFN2 on this same region
+and Hamiltonian**, so the question `ringopen_i` exists to ask - does driving the
+proton bring that monotonic rise down - is answered on a matched surface, which
+is the comparison that matters. What does not hold: **22.71 and 28.01 are DFT
+single points on GFN2 geometries**, so `ringopen_i` needs its own `sp` pair
+before it can be set beside them, and ¶347's 1.563x factor was measured on leg 1
+only.
+
+## THE ARCHITECTURE THIS REVEALS IS THE LITERATURE'S, WHICH ¶357 MISSED
+
+¶357 listed "cheap method unvalidated" as a departure and put P1 as the gate.
+Both stand. But the **structure** was already right and the entry did not say so:
+this project computes **geometries and paths at GFN2 and energies at DFT**, which
+is precisely Kalita's **DFTB3 sampling with a B3LYP-D3/6-31G(d) correction**, and
+precisely what ¶234 instructed ("long QM/MM is only practical at xTB"). The
+departure is not the two-level design - that matches - it is that **our cheap
+level has never been validated** the way theirs was (8.8 against 8.3 on a
+difference), and that we correct single points where they correct a profile.
+
+So P1 is not a new idea borrowed from a paper; it is the missing half of a design
+this project already has. That makes it the cheapest high-value job on the board.
+
+## AND THE TOOL ¶356 BUILT HAD THE ANSWER IN PLAIN SIGHT
+
+`sections.py` listed **18 keys** `attackmin_w` will read and **`qm_engine` was
+not among them** - because it is supplied by neither the section nor the base
+block but by the LIBRARY default, and the report prints only the first two.
+A key's absence from that list is information and currently reads as silence.
+**Print the library defaults too**, as a third provenance after STATED and
+INHERITED. Added to the proposed list beside ¶356's other two gaps; not done,
+for the same reason - it changes what the report asserts and needs its own pass.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
