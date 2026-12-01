@@ -4618,6 +4618,37 @@ sections:
       sp_functional: wb97x-v
       sp_basis: def2-tzvpd
 
+  tz12:                         # THE maximum: ¶367 measured it at scan_12, not 11
+    stage: sp
+    submit: *tz_submit
+    require:
+      same_as: {section: tz01, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_attack/scan_12.pdb   # O01-C4x 1.8852 Å
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+      sp_functional: wb97x-v
+      sp_basis: def2-tzvpd
+      # `bar12` COMPLETED at **+24.535 kcal/mol** against `bar01`, above
+      # `bar11`'s 22.706: at def2-SVP the DFT maximum is **scan_12**, where GFN2
+      # puts it at scan_11. So ¶347's 22.71 AND the 28.01 from `tz11` are both
+      # **lower bounds**, measured at a point that is not the top. `tz01` is
+      # still the reference, so this is ONE job and the step-4 barrier becomes
+      # `tz12 - tz01`.
+      #
+      # Submitted before `bar10`, `bar13` and `bar14` finished, on the user's
+      # decision: `bar13` reads 22.955 and GFN2 puts scan_14 at +6.8, so neither
+      # can plausibly pass 24.535, and the deadline is worth more than the last
+      # of the certainty. If one of them does exceed it, this single point is at
+      # the wrong maximum and has to be re-run - that is the risk, taken
+      # knowingly.
+      #
+      # Resources are `*tz_submit` unchanged: ¶356 measured the `tz` pair at
+      # 7:40:46 and 5:28:31 with **MaxRSS 335 GiB of the 512G asked**, so 48 h
+      # is ~6x the longer of the two and the memory is right.
+
   # ---- The GFN2-vs-DFT cluster benchmark (P1, open since ¶9; built ¶188) ----
   #
   # The question: does GFN2-xTB hold meropenem's 6-(1-hydroxyethyl) oxygen O1x
