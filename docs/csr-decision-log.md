@@ -23139,6 +23139,97 @@ the next entry must state what it cost.
 region gains a second Zn(2+) and loses Lys226's ammonium. Deriving it atom by
 atom is a prerequisite for any `qmmm`, `scan` or `sp` section on this arm.
 
+¶366 - the QM-region charge, derived for the mutant and re-checked for the WT
+================================================================================
+
+The user asked for the mutant arm's charge to be derived rather than adjusted
+from the WT's, and then - mid-task - for the WT's to be re-checked while the tool
+was in hand. Both done, and the WT's declared value survives.
+
+`docs/csr/region_charge.py` (new) totals a region's formal charge by reading each
+residue's **protonation off the atoms present**, never off its name: a PDB writes
+`HIS` for every tautomer and `ASP` for both the carboxylate and the acid.
+
+    HIS   HD1 + HE2 -> +1     HD1 only -> 0 (HID)     HE2 only -> 0 (HIE)
+    ASP   HD2 -> 0 (ASH)                   absent -> -1
+    LYS   three H on NZ -> +1              fewer -> 0 (LYN)
+    OH    one H on O01 -> -1
+
+## THE WT REGION STILL TOTALS +2
+
+    selector   res    atoms  charge  why
+    B:1        ZN         1      +2  fixed for ZN
+    C:1        mer       51      +0  zwitterion: ring carboxylate and [NH2+]
+    C:2        OH         2      -1  hydroxide: one H on O01
+    A:88       HIS       17      +0  HID: HD1 only, NE2 bare
+    A:164      HIS       17      +0  HID: HD1 only, NE2 bare
+    A:92       ASP       12      -1  ionised: no HD2
+    A:225      ASN       14      +0  fixed for ASN
+    A:90       ARG       24      +1  guanidinium
+    A:226      LYS       22      +1  ammonium: three H on NZ
+    A:186      SER       11      +0  fixed for SER
+    ------------------------------------------------------
+    TOTAL               171      **+2**
+
+So the `charge: 2` on every section of the WT arm is **confirmed against the
+structure those sections actually run**, and confirmed residue by residue rather
+than as a total. His88 and His164 are independently re-read as HID with NE2
+bare, which is what ¶4624 recorded.
+
+**Why 171 atoms and not the region's 129, and why that does not break the
+count.** This totals WHOLE residues; `build_qm_region` takes side chains and caps
+the severed bonds with link hydrogens. The two agree on charge because every
+charged group here sits on the side chain - carboxylate, guanidinium, ammonium,
+imidazole - and the peptide backbone is neutral, so a capped side-chain fragment
+carries its residue's formal charge. That is the reason it works, not a
+coincidence, and it would fail for a region that cut through a charged group.
+
+## THE MUTANT REGION IS +3
+
+Same region plus the second zinc, with His93 and His226 where Gln93 and Lys226
+are:
+
+    B:1 ZN +2, B:2 ZN +2, C:1 mer 0, C:2 OH -1, A:88 HID 0, A:164 HID 0,
+    A:92 ASP -1, A:93 HID 0, A:225 ASN 0, A:90 ARG +1, A:226 HID 0, A:186 SER 0
+    ------------------------------------------------------
+    TOTAL               184      **+3**
+
+Decomposed against the WT's +2: **+2 for the second zinc, -1 for losing Lys226's
+ammonium.** Derived, and it happens to match what adjusting would have given -
+which is the point of deriving it, because there was no way to know that in
+advance.
+
+**What it rests on, and the one check still outstanding.** Those protonation
+states are read from the crystal's **riding hydrogens** - chain A carries 2016
+heavy atoms and 1960 H, so the refinement modelled them. All four histidines (88,
+164, 93, 226) read **HID with NE2 bare** and Asp92 reads ionised, which agrees
+with the tautomers `dm-config.py` declares from the NE2-Zn2 contacts. That
+agreement is worth having but is **not independent evidence**: hydrogens are not
+observed at these resolutions, so the refinement made a chemically standard
+choice, the same one we made. `preprocess` will re-place every hydrogen from
+`residue_variants` anyway, so **`region_charge.py` must be re-run on
+`preprocess_results/finalsystem.pdb` before any `qmmm`, `scan` or `sp` section on
+this arm is submitted.**
+
+## A BUG IN THE TOOL, FOUND BY THE TOOL'S OWN TEST
+
+The first version guarded against a hydrogen-free structure by counting
+hydrogens **across the whole file**. The mutant build defeats that: it is a
+crystal protein joined to a ligand transferred from an MM system, so the ligand's
+hydrogens satisfied a file-wide check while the protein's may not have existed.
+Had the crystal lacked riding hydrogens, `A:92 ASP` would have returned **-1
+"ionised: no HD2"** - an assumption wearing a measurement's clothes, which is the
+exact failure the script was written to prevent.
+
+Fixed to check **per residue**, and verified by stripping chain A's hydrogens and
+re-running: Asp92 and His226 are now refused with *"no hydrogens modelled, so its
+protonation state cannot be read"* and the total is withheld. The partial sum is
+also no longer printed under the word TOTAL - it reads as the answer and is not,
+and someone would quote it.
+
+**The rule: a guard that can be satisfied by the wrong part of the input is not a
+guard.** The file-wide hydrogen count passed a structure whose protein had none.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

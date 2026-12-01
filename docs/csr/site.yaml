@@ -5045,11 +5045,20 @@ sections:
   #   5. the equilibration gate of state.md §4 item 3, which has NEVER been
   #      passed for a two-metal site here and is this arm's real risk
   #
-  # **The QM-region charge is NOT set anywhere on this arm yet.** It is not the
-  # WT's +2: the region gains a second Zn(2+) and loses Lys226's ammonium. It has
-  # to be derived atom by atom from the region's composition before any `qmmm`,
-  # `scan` or `sp` section is written, and guessing it is how a run converges on
-  # the wrong electronic state.
+  # **The QM-region charge is +3, DERIVED and not adjusted (¶366).**
+  # `region_charge.py` reads each residue's protonation off the atoms present and
+  # refuses any it cannot justify. On the WT region it returns **+2**, which is
+  # the `charge: 2` every section on that arm declares - so the tool is checked
+  # against a known answer before being trusted on a new one. On the mutant
+  # region, with both zincs and His93/His226 in place of Gln93/Lys226, it returns
+  # **+3**: +2 from the second zinc, -1 from losing Lys226's ammonium.
+  #
+  # Still to confirm once `preprocess` has run: the number above is read from the
+  # crystal's own riding hydrogens, which agree with the HID tautomers
+  # `dm-config.py` declares but are a refinement's placement, not an
+  # observation. Re-run `region_charge.py` on
+  # `preprocess_results/finalsystem.pdb` before any `qmmm`, `scan` or `sp`
+  # section on this arm is submitted.
   dmmin:                       # the mutant arm's first step: minimise only
     stage: md
     submit: {partition: general, cores: 16, mem: 32G, time: "01:00:00"}
