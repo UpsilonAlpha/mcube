@@ -23230,6 +23230,54 @@ and someone would quote it.
 **The rule: a guard that can be satisfied by the wrong part of the input is not a
 guard.** The file-wide hydrogen count passed a structure whose protein had none.
 
+¶367 - the DFT maximum is scan_12, so leg 1's barrier was a lower bound
+================================================================================
+
+`bar12` **COMPLETED** (01:21:23). Relative to `bar01`, with the three original
+points reproducing ¶347 to three decimals, which is what makes the new ones
+trustworthy:
+
+    point    O01-C4x     GFN2        DFT        DFT-GFN2
+    scan_00   3.6259    +0.293     -0.033        -0.33
+    scan_01   3.4809     0.000      0.000         0.00
+    scan_10   2.1752   +13.761    +19.933 prov    +6.17
+    scan_11   2.0302   **+14.530**  +22.706       +8.18     <- GFN2's maximum
+    scan_12   1.8852   +13.792    **+24.535**    +10.74     <- **DFT's maximum**
+    scan_13   1.7401   +11.044    +22.955 prov   +11.91
+    scan_15   1.4500    +0.854    +15.306        +14.45
+
+**Leg 1's def2-SVP barrier is 24.535 kcal/mol, not 22.706.** ¶347's value was a
+lower bound by **1.83**, measured one point short of the top - which is what
+¶361's plateau argument predicted (interpolation said ~23.5; measured 24.535).
+`bar10` and `bar13` are still RUNNING and their energies are marked provisional:
+the files exist but the jobs have not exited.
+
+**And the step-4 number moves with it.** `tz11` scored **scan_11**, which is not
+the maximum, so **28.01 is a lower bound too**. `tz01` remains the reference, so
+one job fixes it: `tz12`, **submitted as 34026546** - and submitted before
+`bar10`/`bar13`/`bar14` finished, on the user's decision, with the reasoning
+stated in the section. `bar13` reads 22.955 and GFN2 puts scan_14 at +6.8, so
+neither can plausibly pass 24.535; if one does, `tz12` is at the wrong maximum
+and is re-run. The deadline is worth more than the last of that certainty, and
+the user's steer against over-caution here was right.
+
+## THE PART THAT MATTERS BEYOND THE NUMBER
+
+**The two methods disagree about WHERE the transition state is, not just how high
+it is.** GFN2 peaks at scan_11 and DFT at scan_12 - one grid point, 0.145 Å in
+O01-C4x. That is a sharper statement than "GFN2 is too shallow" and it is the
+third independent measurement today of the same thing: GFN2 against DFT is
+**8.18-14.45 kcal/mol along this profile** (¶361), **5.92 kcal/mol on the O1x
+coordination change** (¶366), and now **one grid point out on the position of the
+maximum**. Taken together: GFN2 geometries are usable as a path to score with
+DFT, and GFN2 energies are not usable for anything quotable - which is what the
+pipeline already does, and now has three measurements behind it.
+
+**What this does to the paper's headline:** leg 1's barrier is the number the WT
+mechanism is reported as, and it has just moved up 1.83 kcal/mol at def2-SVP with
+the step-4 value pending. Nothing else measured today changes a conclusion in the
+paper; this does.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
