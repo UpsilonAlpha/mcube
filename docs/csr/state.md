@@ -920,6 +920,44 @@ INHERITED, which exposed two gaps (`same_as` compares stated keys only, 9 of 18;
 an inherited selector is never checked) and one run fact (`submit.cores` 8 against
 `inputs.cores` 4, inherited). Nothing submitted.
 
+**¶357: THE CLOSEST PAPER IN THE FIELD IS READ, AND IT REOPENS THE ROUTE ¶352
+CLOSED.** Kalita et al., **ACS Catal 2026, 16, 21177** - and two corrections to
+how this record described it: **L1 is DI-ZINC** B3, and faropenem is **a penem,
+not a carbapenem**. So the match is subclass only. Their protocol is the standard
+we are measured against: 104-105 QM atoms, **DFTB3/MM benchmarked against
+B3LYP-D3/6-31G(d) along the reaction coordinate**, MM minimise -> unrestrained
+DFTB3/MM minimise -> 15 ps heat -> **50 ps QM/MM MD equilibration with the QM
+region UNRESTRAINED** -> **3 x 500 ps production**, umbrella sampling to explore,
+then the **adaptive string method**, 96 nodes, **11 CVs**, 61 ps a node, MBAR, a
+DFT correction, and validation against **k_cat 43.7 s^-1 = 15.2 kcal/mol by
+TST**. Their QM region is SMALLER than our 132; what they spend instead is
+sampling. **Three hypotheses for the leaving nitrogen: the aspartate relay 26.2
++/- 0.7 (TOO HIGH, rejected), the nucleophile-derived acid transferring
+intramolecularly 14.7 +/- 0.4 (VIABLE, under the ceiling), a bulk water donating
+directly (their answer).** Attack is 10.4 +/- 0.3 with hydroxide against 19.2
++/- 0.4 with water, and that 8.8 difference reproduces at **8.3** under
+B3LYP-D3BJ - the cheap Hamiltonian validated on a difference, which is our own
+unrun P1. **TWO RETRACTIONS FOLLOW.** ¶352's exclusion of H03 ("geminal, a
+1,3-shift through a four-membered ring") is **void**: the 79.5 deg was read along
+a coordinate that forbids the proton to move, and the four-membered ring is what
+coordinate 1 breaks. ¶356's relay framing is **void**: it took CphA, a **B2**,
+as the mechanism our ionised Asp92 had to reproduce, where in B3 the relay is the
+rejected hypothesis and the terminal transfer is the published one. **So
+`ringopen_i` is written** - hypothesis ii, `atoms2: [C:2:H03, C:1:N1x]`, region
+unchanged, no water, no anchor, no precursor, `region_check` **[OK]** not
+[differs] - and it is **the only section on this arm whose energies are
+comparable with 22.71 / 28.01 / 53.03**, because its surface is `ringopen`'s
+exactly. Both it and `attackmin_w` pass both gates at 763bce8; **neither is
+submitted, the submit having been refused by this session's permission mode**.
+**The dependency chain is now explicit: free energies need sampling, sampling
+needs a cheap Hamiltonian, and that needs P1 - designed at ¶188 and never run.
+P1 is the gate**, and ¶234's "long QM/MM is only practical at xTB" is Kalita's
+own conclusion with DFTB3. **And the one place we cannot follow them is the
+thesis:** in L1 the donor water coordinates a zinc and **Zn2 moves toward the
+amide nitrogen** (their CV7, CV9) - CSR-1 has no Zn2, its subsite holds Lys226,
+and ¶352 measured our single zinc abandoning the nitrogen 3.899 -> 5.064 A. The
+seat the L1 donor sits in is taken and the metal that would hold it is leaving.
+
 **The site fact that picks our route.** Our metal is at the **two-histidine
 Zn1-type site** (Arg90 as the R); B2's occupied site is the **other** one
 (*"In B2 enzymes Site 1 is incomplete ... and only Site 2 is occupied"*), and B2's

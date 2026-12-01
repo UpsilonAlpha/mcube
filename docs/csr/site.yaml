@@ -1971,29 +1971,31 @@ sections:
                                # it is watched and no longer the named fallback
         - [A:226:NZ, C:1:N1x]  # `ringopen`'s, restored: never inside 6 Å (¶352)
         - [A:92:OD2, C:1:N1x]  # `ringopen`'s, restored
-        # **THE RELAY LEG, WHICH THE PRECEDENT CALLS THE MECHANISM AND WHICH
-        # THIS GRID HAD NO COLUMN FOR (¶356).** Ackerman & Gatti's donor is not
-        # a terminal donor. Their Simulation 3 moves a proton *"from Wat2 to
-        # biapenem N4, and from Asp120 to Wat2"* - the carboxylate re-protonates
-        # the water, so Wat2 relays and never becomes a hydroxide. D:2550 is in
-        # that geometry here (H2 to Asp92 OD2, 1.892 Å at 157.2°).
+        # **THE ASPARTATE LEG - HYPOTHESIS i, WHICH THE LITERATURE REJECTS.**
         #
-        # **And our Asp92 cannot do its half.** It carries no HD2 and is
-        # ionised, so it can accept a proton and not donate one. This grid
-        # therefore drives the TERMINAL route: H1 leaves D:2550 for N1x and
-        # leaves a hydroxide 2.8 Å from a carboxylate anion. That is an
-        # electrostatic penalty the published mechanism avoids by construction,
-        # and it is a limitation of this section, declared before the result.
+        # ¶356 read this the wrong way round and ¶357 corrects it. From Ackerman
+        # & Gatti (CphA, a **B2**) it concluded that the donor water must be
+        # re-protonated by the carboxylate, that our ionised Asp92 "cannot do its
+        # half", and that driving a terminal transfer was therefore a declared
+        # weakness of this section. Kalita et al. 2026 - **L1, a B3**, the same
+        # subclass as ours - tests that relay directly and reports **26.2 +/- 0.7
+        # kcal/mol for the aspartate-to-nitrogen transfer, too high against their
+        # 15.2 ceiling**, concluding that D120 *"is unlikely to be the direct
+        # proton donor for N4 protonation"* and instead *"positions the bridging
+        # hydroxide ... and helps maintain the active-site geometry"*. Their
+        # answer for the nitrogen is **direct transfer from a bulk water**, which
+        # is what this section drives.
         #
-        # So these two columns are the diagnostic, not decoration: if
-        # `A:92:OD2 ··· D:2550:H2` SHORTENS as H1 goes over, the carboxylate is
-        # stabilising the forming hydroxide and the barrier is about the proton.
-        # If it does not, the barrier is partly the anion-anion cost, and the
-        # next question is **Asp92's protonation state** - a different system,
-        # not a different water, and not a thing to change quietly. ¶42 asked
-        # this as `cleanR_lysH` vs `cleanR_ohH`, and a QM/MM run answered it by
-        # measurement: given a free choice the proton goes to O01, with Lys226
-        # handing one over and the original H03 turning to Gln93.
+        # So the terminal route is the published route in our own subclass, our
+        # ionised Asp92 is the right state for this step rather than a defect,
+        # and these two columns are hypothesis i being WATCHED rather than a
+        # limitation being confessed. The B2 relay does not transfer to B3.
+        #
+        # They still matter, because D120's role in L1 is to organise the water
+        # network: if `A:92:OD2 ··· D:2550:H2` holds while H1 crosses, Asp92 is
+        # anchoring the donor in place, which is the role the literature gives it.
+        # If instead Asp92 TAKES H2, the water is being deprotonated from the
+        # wrong side and this grid is measuring something else.
         - [A:92:OD2, D:2550:O]  # the relay distance itself
         - [A:92:OD2, D:2550:H2] # and the proton that would travel it
         # The two waters that BEAT D:1902 on the precedent's criterion, each

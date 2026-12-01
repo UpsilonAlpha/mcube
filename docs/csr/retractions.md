@@ -787,3 +787,57 @@ than either "we agree with the literature" or "we are 2.3x high".
 attached to a *step*. No barrier may be quoted without naming the step it is a
 barrier for and whether it is a potential or a free energy. ¶352 earned this on
 substrates; this earns it on steps, which means the rule was not specific enough.
+
+## ¶352 - "the nucleophile's own H03 is OUT, geminal on C4x, a 1,3-shift through a four-membered ring"
+
+**Retracted ¶357, 2026-12-01, on Kalita et al., ACS Catal 2026, 16, 21177** - L1,
+a **B3**, the same subclass as ours, DFTB3/MM with adaptive-string free energies.
+They test exactly this route as **hypothesis ii** - *"the formed C6-carboxylic
+acid transfers its proton intramolecularly to N4"* - and get a free energy
+barrier of **14.7 +/- 0.4 kcal/mol**, which they note is *"below the ceiling of
+the reported kcat for this chemical reaction"* (15.2 kcal/mol from k_cat 43.7
+s^-1). So the route this project excluded is the route with a published, viable,
+sub-ceiling barrier in our own subclass.
+
+**Why the exclusion was unsafe, in both of its halves.** The angle (79.5 deg) was
+read along `scan_ringopen`, **a coordinate that forbids the proton to move** -
+¶353 had already flagged exactly that defect for the candidate waters and did not
+apply it here, and ¶351's 40.4 deg -> 107.3 deg is the standing precedent for an
+undriven angle correcting itself. And the four-membered ring is **what coordinate
+1 breaks**: in L1 the transfer happens after amide cleavage, when the O-C-N angle
+is free and the shift is an ordinary open-chain proton transfer, not a strained
+1,3 shift across an intact beta-lactam.
+
+**What it cost:** the cheapest and cleanest experiment on this arm went unwritten
+for five paragraphs. `ringopen_i` needs no donor water, no new region anchor and
+no precursor minimisation, because O01, H03 and N1x are all already in
+`*qmreg_michrks` - and its surface is `ringopen`'s exactly, so its energies are
+comparable with leg 1's 22.71/28.01 and with `ringopen`'s 53.03, which
+`ringopen_h`'s are not.
+
+**The rule this earns:** an exclusion carries the same burden of proof as a
+claim. ¶352 excluded three candidates on geometry measured along a coordinate it
+had already been established could not test them, and the exclusions were then
+quoted as settled for five paragraphs while the inclusions carried a caveat.
+**When a caveat invalidates a measurement, it invalidates the rejections as well
+as the acceptances.**
+
+## ¶356 - "the donor water must be re-protonated by the carboxylate, so our ionised Asp92 cannot do its half and the terminal route is a declared weakness"
+
+**Retracted ¶357, the same day, on the B3 paper rather than the B2 one.** ¶356
+took Ackerman & Gatti's CphA relay (*"from Wat2 to biapenem N4, and from Asp120
+to Wat2"*) as the mechanism our model had to reproduce. **CphA is subclass B2.**
+In **L1, a B3**, Kalita et al. test the aspartate relay as hypothesis i and
+measure **26.2 +/- 0.7 kcal/mol**, too high against their 15.2 ceiling, and
+conclude D120 *"is unlikely to be the direct proton donor for N4 protonation"*.
+Their answer is direct transfer from a bulk water - the route `ringopen_h`
+drives.
+
+So the terminal route is the published route in our subclass, and our ionised
+Asp92 is the correct state for this step. The relay monitors stay, as hypothesis
+i watched rather than a limitation confessed.
+
+**The rule this earns:** subclass is not a detail. B2 and B3 differ in zinc
+count, in ligand set and - here - in which species protonates the leaving
+nitrogen, so a mechanism transferred from one to the other must say why it
+transfers. ¶356 had the subclass written down and used the paper anyway.

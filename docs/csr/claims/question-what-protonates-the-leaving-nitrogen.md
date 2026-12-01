@@ -1,8 +1,8 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353]
-checked: [¶107, ¶204, ¶352, ¶353]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357]
+checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
@@ -18,11 +18,29 @@ nobody had listed could still appear
 ¶351), which is where NDM-1's donor water binds; and Ser186 OG-HG, which has the
 best angle of anything near the nitrogen at 150.8° and stands 4.016 Å back.
 
-**Out, by measurement:** the nucleophile's own H03 (2.460 Å but **79.6°**, geminal
-on C4x - a 1,3-shift through a four-membered ring, and the geometry is intrinsic);
-meropenem's 6α-1-hydroxyethyl (recedes 3.449 → 4.024 Å); and **Lys226, never
-inside 6 Å**, which reproduces the ¶107 exclusion below with a different
-instrument on different structures.
+**Out, by measurement:** meropenem's 6α-1-hydroxyethyl (recedes 3.449 → 4.024 Å);
+and **Lys226, never inside 6 Å**, which reproduces the ¶107 exclusion below with a
+different instrument on different structures.
+
+**BACK IN, and ¶352's exclusion of it is RETRACTED (¶357):** the nucleophile's own
+**H03**. ¶352 ruled it out at 2.460 Å and **79.6°** as *"geminal on C4x - a 1,3-shift
+through a four-membered ring, and the geometry is intrinsic"*. Both halves fail.
+The angle was read along `scan_ringopen`, a coordinate that forbids the proton to
+move - the very defect ¶353 flagged for the candidate waters and did not apply
+here - and the four-membered ring is **what coordinate 1 breaks**. Kalita et al.,
+ACS Catal 2026, 16, 21177, test exactly this route on **L1, a B3**, as their
+hypothesis ii: *"the formed C6-carboxylic acid transfers its proton
+intramolecularly to N4"*, free energy barrier **14.7 ± 0.4 kcal/mol**, which they
+say is *"below the ceiling of the reported kcat"* (15.2 kcal/mol from 43.7 s⁻¹).
+In L1 the transfer happens **after** amide cleavage, with the O-C-N angle free.
+`ringopen_i` drives it, and needs no donor water and no new QM region.
+
+**And the aspartate relay is OUT on the literature, not in.** Kalita's hypothesis
+i - D120 relaying to the nitrogen - is **26.2 ± 0.7 kcal/mol**, too high, and they
+conclude D120 *"is unlikely to be the direct proton donor for N4 protonation"* and
+instead *"positions the bridging hydroxide"*. ¶356 had adopted the opposite from
+Ackerman & Gatti, which is **CphA, a B2**; that is retracted. Our Asp92 being
+ionised is the right state for this step.
 
 **The literature, for our own drug.** Das & Nair 2017 (PCCP, 10.1039/C6CP08769H)
 find meropenem's donor is a **bulk water that diffuses in after ring opening and

@@ -22395,6 +22395,146 @@ the wording: **"a bulk water can or cannot deliver this proton"**, never "water
 Nothing. `attackmin_w` passes both gates; `ringopen_h` cannot be gated until
 `attackmin_w` writes its structure, which is the sequencing ¶355 recorded.
 
+¶357 - the closest paper in the field, read in full, and it reopens the route
+we had closed
+================================================================================
+
+The user opened Kalita, Ramos-Guzmán, Hanzevacki, Hinchliffe, Spencer &
+Mulholland, **ACS Catal 2026, 16, 21177**, which ¶356 flagged as the highest-value
+unread paper in the project. It is better than that: it is the protocol standard
+for this subclass, it rejects the mechanism ¶356 had just adopted, and it
+vindicates the one ¶352 excluded.
+
+## WHAT IT IS, AND TWO CORRECTIONS TO HOW THE RECORD DESCRIBED IT
+
+*"Hydration Changes are Essential for Efficient Breakdown of Faropenem by the L1
+Metallo-beta-lactamase."* **L1 is a tetrameric, DI-ZINC, subclass B3 MBL**, and
+the substrate is **faropenem, a penem** - the paper's own words, *"faropenem, a
+penem antibiotic"*. The record had it as "L1, a B3, with a **carbapenem**". It is
+not a carbapenem; meropenem is. So the match is **subclass B3, yes; mono-zinc,
+no; carbapenem, no** - and that matters, because the one thing our enzyme does
+not have is L1's second zinc.
+
+## THEIR PROTOCOL, WHICH IS THE STANDARD WE ARE BEING MEASURED AGAINST
+
+    QM region       104-105 atoms: both Zn, faropenem, the bridging nucleophile
+                    W1, a water, and the side chains of H116 H118 D120 H121
+                    H196 H263, with link hydrogens. Charge 1e (hydroxide W1) or
+                    2e (water W1).
+    Hamiltonian     **DFTB3/MM**, chosen after benchmarking the semiempirical and
+                    tight-binding methods in Amber against **B3LYP-D3/6-31G(d)
+                    on a set of structures ALONG the reaction coordinate**
+    Preparation     MM minimise -> **DFTB3/MM minimise with NO restraints** ->
+                    15 ps heat to 310 K -> **50 ps QM/MM MD equilibration, no
+                    structural restraints on the QM region** -> **three 500 ps
+                    production QM/MM MD runs**
+    Restraints      only on the **unoccupied active site of the other subunit**
+    Exploration     QM/MM umbrella sampling, RC = O(Nu)-C7 from 3.2 to 1.3 A,
+                    0.1 A windows, 100 kcal/mol/A^2
+    Free energies   **adaptive string method** with replica exchange, 96 nodes,
+                    **11 collective variables**, 61 ps a node in the PMF phase,
+                    **MBAR**, then a B3LYP-D3/6-31G(d) correction
+    Validation      against **k_cat = 43.7 s^-1 = 15.2 kcal/mol by TST**
+    The donor water was **found**, not placed: three 100 ns MM MD replicas with
+    EZAFF, read off the water radial distribution around Zn1, which moves from
+    ~6 A in ES to ~3 A in EI.
+
+**Their QM region is SMALLER than ours** (104 against 132) and their Hamiltonian
+cheaper. What they spend instead is sampling, and that is the whole difference.
+
+## THREE HYPOTHESES FOR THE LEAVING NITROGEN, AND THE ONE WE EXCLUDED IS VIABLE
+
+    i    D120, the conserved aspartate, relaying to N4     **26.2 +/- 0.7**  too high
+    ii   the carboxylic acid the attack forms, transferring
+         intramolecularly to N4                            **14.7 +/- 0.4**  VIABLE
+    iii  a bulk water diffusing in and donating directly   their answer
+
+against the **15.2 kcal/mol** ceiling. Also measured: the nucleophilic attack is
+**10.4 +/- 0.3** with hydroxide as W1 and **19.2 +/- 0.4** with water, the
+hydroxide being confirmed - and that 8.8 kcal/mol difference reproduces at
+**8.3** at B3LYP-D3BJ/MM, which is the cheap Hamiltonian validated on a
+difference, exactly the structure of our own unrun P1 benchmark.
+
+**¶352's exclusion of H03 is retracted** (`retractions.md`). It ruled the
+nucleophile's own proton out as *"geminal on C4x, a 1,3-shift through a
+four-membered ring"* at 79.5 deg - an angle read along a coordinate that forbids
+the proton to move, and a four-membered ring that **coordinate 1 breaks**. In L1
+the transfer happens after amide cleavage with the angle free.
+
+**¶356's relay framing is retracted too.** It took the CphA relay as the
+mechanism and called our ionised Asp92 unable to do its half. **CphA is B2.** In
+B3 the relay is hypothesis i and it is the one the literature rejects; the
+terminal transfer `ringopen_h` drives is the published answer.
+
+## WHAT RUNS NOW: `ringopen_i`, AND IT IS THE CHEAPER EXPERIMENT
+
+Hypothesis ii as its own section. `atoms: [C:1:C4x, C:1:N1x]` as `ringopen`,
+`atoms2: [C:2:H03, C:1:N1x]`, `end2: 1.05`, `points2: 6`, `start2` defaulting to
+the measured **2.460 A**. Region `*qmreg_michrks` **unchanged** - O01, H03 and
+N1x are all already in it - so no donor water, no new anchor, no precursor
+minimisation, and `region_check` prints **[OK]** rather than [differs], the tool
+confirming it runs the producing section's own region.
+
+**That makes it the only section on this arm whose energies are comparable** with
+leg 1's 22.71/28.01 and with `ringopen`'s 53.03, because the surface is
+`ringopen`'s exactly. `ringopen_h`'s are not (¶207). Eleven monitors; four
+readings pre-registered in the section.
+
+Both `attackmin_w` and `ringopen_i` pass `region_check` and
+`sections.py --dry-run` at 763bce8. **Neither is submitted: the submit was
+refused by this session's permission mode**, so the `--submit` is the user's to
+run.
+
+## THE DEPARTURES, WITH WHAT KALITA DOES AND WHAT OUR FIX IS
+
+    one donor hypothesis      they test three         -> `ringopen_i` written, so
+                                                         ii and iii both run; i is
+                                                         monitored, and rejected
+                                                         in L1 anyway
+    potential, not free       US then ASM + MBAR,     -> mcube HAS `umbrella` and
+    energy                    DFT-corrected              `metadynamics`; needs the
+                                                         benchmark below first
+    no frequencies            **they do none either** -> SUPERSEDED, not fixed by
+                                                         a `ts` run: a PMF needs no
+                                                         Hessian. ¶344's departure
+                                                         stops being a departure
+                                                         the moment the quantity
+                                                         is a free energy
+    no sampling               50 ps equil + 3x500 ps, -> `eqqm`, written and
+                              QM region UNRESTRAINED     unsubmitted. Note their
+                                                         restraints are on the
+                                                         OTHER subunit; the 3 A
+                                                         rule here is about
+                                                         CLASSICAL MD, and QM/MM
+                                                         MD at GFN2 is not that
+    cheap method unvalidated  DFTB3 vs B3LYP-D3 along -> **P1, designed at ¶188 and
+                              the RC; 8.8 vs 8.3         never run.** This is the
+                                                         gate for everything above
+    pose 6.11 A off the       they start from the      -> ¶283's composite route
+    experimental mode         crystal, PDB 7A63           gets 2.63 A at 83.6 deg
+                                                         and has never been run
+
+**The dependency is now explicit and it was not before:** free energies need
+sampling, sampling needs a cheap Hamiltonian, and a cheap Hamiltonian needs the
+benchmark. **P1 is the gate**, and ¶234's instruction that long QM/MM is only
+practical at xTB is the same conclusion Kalita reached with DFTB3.
+
+## THE ONE PLACE OUR ENZYME CANNOT FOLLOW THEIRS, WHICH IS THE PAPER'S POINT
+
+In L1 the donor water *"can coordinate to either Zn2+ ion"*, and it is **Zn2 that
+moves toward the amide nitrogen** to help cleave the bond (their CV7 is Zn2-N4,
+CV9 the water's diffusion toward Zn2). **CSR-1 has no Zn2.** Its subsite holds
+Lys226's ammonium, which ¶107 measured as never inside 6 A of N1x, and ¶352
+measured our single zinc **abandoning** the nitrogen as the ring opens, 3.899 ->
+5.064 A. So the seat the L1 donor occupies is taken, and the metal that would
+hold it is leaving.
+
+That is not a modelling problem; it is the wild-type mechanism question this
+paper is being written about. D:3095 sits on the vacated Zn1 at 2.510 A and is
+5.052 A from N1x - the L1 geometry with nothing to bridge the gap. D:2550,
+hydrogen bonded to Asp92 and 2.652 A from N1x, reaches without metal help. And
+hypothesis ii needs no water at all.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
