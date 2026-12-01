@@ -22783,6 +22783,87 @@ measured 1:05-1:16 and 74.9 GiB.
 a **substitution** for the job the user authorised rather than that job. Their
 call.
 
+¶362 - four weeks to completion, and the schedule risk is not the departures
+================================================================================
+
+The user set the deadline on 2026-12-01: **the project is to be complete by the
+end of the year.** That is four weeks, and it changes what is worth doing. The
+gas-phase path for P1 is **dropped on the user's instruction** - its coordination
+question sits inside a Hamiltonian ¶361 showed we cannot sample with, so it does
+not earn new code.
+
+`bar10`/`bar12`/`bar13`/`bar14` submitted: **34018940, 34018941, 34018942,
+34018943**.
+
+## THE RISK, NAMED PLAINLY
+
+**The mutant arm has never been run.** Not once. `grep` finds **no mutant section
+in site.yaml** and the log's own words at ¶13762: *"no job queued. The choice of
+mutant arm is the user's and is not made"*. What exists is the structure
+*decision* (¶277): `dmCSR_2metal.pdb`, the plain double mutant, two substitutions
+from our WT file, Ser214 intact so the M2 site is the only variable, **and its
+metals are the real ones** - better structural grounding than the WT arm, which
+has no experimental metal in any deposit we hold.
+
+So everything fixed today - the config reporting, the donor, the benchmark read,
+the retractions - is **WT-arm work**. The paper is WT versus mutant and the
+mutant side is at zero.
+
+**What the WT arm took:** mid-October to now, about six weeks, and the
+equilibration gate alone consumed ¶191, ¶214, ¶224, ¶228 and ¶231 before it
+passed. Rebuilding that for a **di-zinc** site in four weeks, to the standard
+this project holds itself to, is not realistic and should not be promised.
+
+## WHAT FOUR WEEKS DOES BUY, AND THE TWO THINGS THAT JUST GOT CHEAPER
+
+Two departures came off the schedule today rather than onto it:
+
+  * **Free energies are not closable** with what mcube has (¶361: GFN2 off by
+    14.45 kcal/mol at the intermediate, no DFTB3 engine, DFT MD unaffordable).
+    So they are **declared, not computed** - Melia's PE-FE range of 6.3-13.2
+    kcal/mol in CphA is the honest bracket, and ¶334's survey says a third of
+    the field reports potential energies.
+  * **Frequencies are superseded, not skipped** (¶357). A PMF needs no Hessian,
+    and since there is no PMF, the quantity is a potential-energy barrier
+    reported as one - which is what `the-barrier-is-scored-along-the-scan`
+    already argues. No `ts` run, no 128G Hessians.
+
+That leaves a WT-only critical path that fits:
+
+    week 1   the two grids land (34018504, 34018720) -> the leg 2 route is
+             CHOSEN on shape; the four `bar*` points land -> the DFT maximum is
+             LOCATED and 22.71/28.01 either stand or move
+    week 2   `sp` pair at the chosen route's stationary points -> leg 2 has a
+             DFT energy on the same footing as leg 1; `region_check --strict`
+             and a compaction pass on state.md and retractions.md
+    week 3-4 the method is then FINAL, which is the gate the user set on
+             writing ("writing comes once the method is finalised - it is not
+             yet"). Write-up with the limitations declared: one snapshot, no
+             QM/MM MD, potential energies, pose 6.11 Å from 7UHI's mode,
+             GFN2-vs-DFT error measured at 8.18/14.45.
+
+## THE DECISION THAT IS THE USER'S
+
+Three ways to have a paper by 31 December:
+
+  **A. WT mechanism only, mutant as motivation.** The mutant comparison becomes
+  structural - the real zinc pair, K->H restoring a Zn2 site, the WT/dm/S214D
+  ladder - and no mechanism is computed for it. Fits the four weeks with room.
+
+  **B. WT + one qualitative mutant question at GFN2.** The sharpest version:
+  does the di-zinc double mutant stabilise the leaving-nitrogen anion the
+  mono-zinc WT cannot? That is exactly the Zn2 role Kalita measure (their CV7 is
+  Zn2-N4, and Zn2 moves TOWARD the nitrogen) and ¶352 measured our single zinc
+  abandoning it, 3.899 -> 5.064 Å. GFN2 is adequate for a DIRECTION and not for
+  a magnitude, which is all this claim needs. The schedule risk is the di-zinc
+  equilibration, not the QM.
+
+  **C. Slip the deadline for a matched mutant arm.** Honest, and the only route
+  to a quantitative WT-vs-mutant barrier comparison.
+
+**Recommended: A, with B as a stretch goal** taken up only if the grids land
+clean in week 1. Not recorded as decided - the user's call.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
