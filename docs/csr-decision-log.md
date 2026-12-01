@@ -22639,6 +22639,67 @@ A key's absence from that list is information and currently reads as silence.
 INHERITED. Added to the proposed list beside ¶356's other two gaps; not done,
 for the same reason - it changes what the report asserts and needs its own pass.
 
+¶360 - `attackmin_w` finished, the donor held, and both grids are running
+================================================================================
+
+    34018503  attackmin_w   **COMPLETED 00:05:13**, MaxRSS **923 MiB**
+    34018504  ringopen_i    RUNNING   hypothesis ii, 129 QM atoms
+    34018720  ringopen_h    RUNNING   hypothesis iii, 132 QM atoms
+
+`attackmin_w` converged in **25 geomeTRIC steps**, energy monotonic throughout to
+a final QM/MM total of **-444.86333542 Eh** (QM -203.66790882, MM -241.19542660).
+Against the 2 h wall and 32G that is 5 min and 0.9 GiB - and faster than
+`attackmin`'s measured 352.1 s despite three more QM atoms.
+
+## THE RISK THAT DID NOT HAPPEN
+
+¶355 flagged it: with `rigid_water: false` and nothing restraining it, the donor
+water could relax AWAY from the nitrogen the moment it became quantum, and the
+grid would then start from a donor out of reach. Measured in the new minimum:
+
+    D:2550  H1···N1x       2.652 Å at 120.5°   ->   **2.596 Å at 116.4°**
+    D:2550  H2···Asp92 OD2  1.892 Å at 157.2°   ->   **1.878 Å at 156.0°**
+    C:2     H03···N1x       2.460 Å at  79.5°   ->   2.464 Å at  79.5°
+
+It moved **0.056 Å closer** and kept its aspartate anchor. So the water does not
+need restraining to stay in the donor position, and the carboxylate holds it
+there - which is the role Kalita et al. give D120 (*"positions the bridging
+hydroxide ... and helps maintain the active-site geometry"*) rather than the
+donating role ¶356 wrongly assigned it. H03's geometry is unchanged across the
+two surfaces, so hypothesis ii's starting point is the same whichever region it
+is read in.
+
+## EVERY PRE-REGISTERED MECHANICAL CHECK, ON BOTH GRIDS
+
+    ringopen_h   QM atoms **132**, with 11904-11906 present
+                 Scan 4208-4210: 1.486 -> 2.800 Å in 12 points;
+                    x **11905**-4210: **2.596 -> 1.050 Å** in 6 points
+                    (72 grid points); active region 478 atoms
+    ringopen_i   QM atoms **129**, 11904-11906 ABSENT
+                 Scan 4208-4210: 1.485 -> 2.800 Å in 12 points;
+                    x **4256**-4210: **2.460 -> 1.050 Å** in 6 points
+                    (72 grid points); active region 481 atoms
+
+Both `start2` values are the measured distances, to three decimals, and **both
+are inside the 3.0 Å abort threshold** - 2.596 for the water and 2.460 for the
+acid. The driven atoms are 11905 = `D:2550:H1` and 4256 = `C:2:H03`, matching
+what `sections.py` resolved. `region_check` printed **[OK]** for both: `ringopen_h`
+against `qmmm_attackmin_w`, `ringopen_i` against `qmmm_attackmin`, each running
+the region of the section that produced its structure. 15 selectors checked on
+`ringopen_h`, 11 on `ringopen_i`, every one resolved.
+
+Neither grid waited in the queue. At `ringopen`'s measured 7.97 min a point, 72
+points is **~9.6 h against the 24 h wall**.
+
+## WHAT THESE TWO CANNOT SETTLE, SO IT IS NOT CLAIMED LATER
+
+Both are **GFN2** (¶359), one snapshot, no QM/MM MD, no frequencies, potential
+energies. They answer **shape**: does the proton cross, is it concerted with the
+C-N break or stepwise, and does `ringopen`'s monotonic 53.03 come down. They do
+not answer magnitude, and neither can be set beside Kalita's free energies or
+their 15.2 kcal/mol ceiling. The route that wins needs an `sp` pair for a DFT
+energy, and the barrier needs the sampling chain P1 gates.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
