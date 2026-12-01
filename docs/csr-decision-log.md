@@ -22700,6 +22700,89 @@ not answer magnitude, and neither can be set beside Kalita's free energies or
 their 15.2 kcal/mol ceiling. The route that wins needs an `sp` pair for a DFT
 energy, and the barrier needs the sampling chain P1 gates.
 
+¶361 - P1 cannot run on mcube, and the benchmark we DO have says GFN2 fails
+================================================================================
+
+The user asked for P1 to be set up. Two findings, and the second is bigger than
+the first.
+
+## 1. P1 AS DESIGNED CANNOT RUN, AND "BUILT ¶188" BUILT THE BUILDER
+
+There are **no P1 sections in site.yaml**. The comment block at the top of that
+region describes "these four sections" and runs straight into `michqmpost`;
+¶188 wrote `docs/csr/build-cluster.py`, which is a geometry builder, not a
+stage. So "built" meant the script.
+
+Worse, the sections could not be written as things stand. P1 is a **gas-phase
+51-atom cluster** (`build-cluster.py`: *"Build the gas-phase cluster models"*),
+and **`sp.py` always builds an MM system**: `mm_settings` then
+`make_mm(forcefields, pdb_file, implicit, 1)` then `QMMMTheory(...)`, with no
+branch that omits it. `qm_engine` accepts only `'xtb'` or `'dft'`
+(`qmmm.py:709`). A capped cluster has no ff14SB-templatable residues, so
+`make_mm` would fail on it.
+
+**So P1 needs a gas-phase path in mcube** - plausibly an `sp_gas: true` that
+skips `make_mm` and runs the QM theory alone. That is new code, and the standing
+rule is that anything mcube cannot do gets tested and verified before it goes in
+the repo. **Not written. The user's call.**
+
+## 2. THE BENCHMARK THE LITERATURE ACTUALLY IMPLIES IS ALREADY HALF-DONE, AND IT
+##    SAYS GFN2 CANNOT CARRY THE SAMPLING
+
+Kalita et al. benchmarked DFTB3 *"by comparison with B3LYP-D3/6-31G(d) on a set
+of structures along the ... reaction coordinate"*. **That is `bar00/01/11/15`**,
+which COMPLETED at ¶347. Its result was recorded as a barrier and never read as
+a benchmark. Read as one, relative to `bar01`:
+
+    point      GFN2       DFT      DFT-GFN2
+    scan_00    +0.293    -0.033     -0.326
+    scan_01     0.000     0.000      0.000
+    scan_11   +14.530   +22.706     **+8.176**
+    scan_15    +0.854   +15.306    **+14.452**
+
+**The error is not an offset; it grows along the coordinate**, and at the
+intermediate it is **14.45 kcal/mol**. Kalita's DFTB3 reproduced a DFT
+difference to **0.5 kcal/mol** (8.8 against 8.3) and could therefore carry their
+free-energy sampling. **GFN2 here cannot**: a PMF run on a surface whose
+intermediate is 14.45 kcal/mol too stable is not a corrected version of the DFT
+answer, it is a different mechanism's answer.
+
+**This reframes ¶357's dependency chain.** "Free energies need sampling, sampling
+needs a cheap Hamiltonian, and that needs the benchmark" - the benchmark has now
+been read, and the cheap Hamiltonian **fails it**. mcube offers no DFTB3
+(`qm_engine` is xtb or dft), DFT QM/MM MD is unaffordable, so the realistic
+target is **a potential-energy result at DFT on GFN2 geometries with this error
+measured and declared** - which is what a third of the field does (¶334) and
+what `the-barrier-is-scored-along-the-scan` already argues. The free-energy
+departure may not be closable with what mcube has, and saying so is better than
+leaving it on a list as though it were scheduled.
+
+## 3. AND scan_11 IS PROBABLY NOT THE DFT MAXIMUM, SO 22.71 IS A LOWER BOUND
+
+¶347 called `scan_11` the barrier top. It is the **GFN2** top. The GFN2 profile
+there is a **plateau** - 13.761 / 14.530 / 13.792 at points 10 / 11 / 12, the
+maximum leading its neighbours by **0.77 kcal/mol** - while `DFT-GFN2` moves
+**~1.6 kcal/mol per point** across that region. A correction that size cannot
+leave a 0.77 margin where it found it.
+
+Interpolating the correction linearly, **as an expectation and not a result**,
+puts scan_12 near **23.5** against scan_11's measured 22.706. So the DFT maximum
+plausibly sits at **scan_12**, and **22.71 - and 28.01 at def2-tzvpd - are lower
+bounds on leg 1's barrier rather than the barrier.** ¶351 already called 22.71 an
+upper bound for a different reason (reorganisation inside it, pose 6.11 Å off);
+those two bounds point opposite ways and both now have to be carried.
+
+`bar10`, `bar12`, `bar13`, `bar14` are written and **gated**: `region_check`
+**[OK] bar12 <- scan_attack`, and `sections.py --dry-run` passes all four with
+their structures present and `same_as bar00` read from `config.yaml`. def2-SVP
+deliberately, so the basis matches the profile (¶323); if the maximum moves, the
+`tz` pair is re-run at the new point. `*bar_submit` unchanged against ¶347's
+measured 1:05-1:16 and 74.9 GiB.
+
+**Not submitted.** It is 4 x 64 cores, the largest ask of the session, and it is
+a **substitution** for the job the user authorised rather than that job. Their
+call.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
