@@ -40,11 +40,30 @@ yet and saying which it used.
 `submit` is the resources, and `--submit` runs the `sbatch` line this script
 prints (`--dry-run` prints it and writes nothing). So a new arm is a section in
 site.yaml and nothing else.
+
+**Every check names itself and says what it came out as (¶356).** This used to
+print `Checks passed` on a dry run and `9 selectors checked` on a write, and
+neither says *which* checks or *which* selectors - so the only way to learn what
+a pass covered was to read this file and find that the selector check sits above
+the `--dry-run` branch. A gate that reports only its failures leaves "passed"
+meaning "some unnamed set of checks, possibly empty", which is how
+`0 selectors checked` went unread until ¶128. The report is identical on
+`--dry-run` and on write, because the checks are identical and only the writing
+differs.
+
+It also prints, for every key the stage will read, whether the value is STATED
+in the section or INHERITED from the base `<stage>.inputs` block. Those two look
+identical in every other output and are not the same thing: a section that
+inherits `actradius` runs correctly today and changes meaning the day the base
+block does, with nothing printed to say so. That is D317 and D320.
+`region_check.py` already resolves keys this way; this prints the provenance
+instead of leaving the reader to know it.
 """
 from __future__ import annotations
 
 import os
 import sys
+import textwrap
 from pathlib import Path
 
 import yaml
@@ -148,31 +167,40 @@ def _flat(value):
 
 
 def check_require(name, inputs, require, reference_inputs, reference_from):
-    """Problems with a section's own `require:` block, as a list of strings.
+    """(problems, notes) for a section's own `require:` block.
+
+    `problems` refuse the write. `notes` are (label, text) rows saying what was
+    checked and what it came out as, so a passing gate is as legible as a
+    failing one - see the module docstring on why a count is not a report.
 
     Every check is declarative and lives in site.yaml, so a new arm needs no
     script. `same_as` is the one that earns its keep: it is what makes a pair of
     runs a controlled comparison rather than two runs.
     """
-    problems = []
+    problems, notes = [], []
     if not isinstance(require, dict):
-        return ["%s: `require` must be a mapping, not %s"
-                % (name, type(require).__name__)]
+        return ([u"%s: `require` must be a mapping, not %s"
+                 % (name, type(require).__name__)], notes)
     unknown = sorted(set(require) - {"unset", "equals", "same_as"})
     if unknown:
         problems.append("%s: require has no %s - only unset, equals, same_as"
                         % (name, ", ".join(unknown)))
 
-    for key in require.get("unset") or []:
+    unset = list(require.get("unset") or [])
+    for key in unset:
         if inputs.get(key):
             problems.append("%s: `%s` must not be set here, and is: %r"
                             % (name, key, inputs[key]))
+    if unset:
+        notes.append(("unset", "%s - absent or falsy" % ", ".join(unset)))
 
     for key, want in (require.get("equals") or {}).items():
         got = inputs.get(key)
         if _flat(got) != _flat(want):
             problems.append("%s: `%s` is %r, and require.equals says %r"
                             % (name, key, got, want))
+        else:
+            notes.append(("equals", "%s = %r - holds" % (key, got)))
 
     same = require.get("same_as")
     if same:
@@ -188,21 +216,34 @@ def check_require(name, inputs, require, reference_inputs, reference_from):
                 "config.yaml nor defined in this site file, so there is "
                 "nothing to compare against" % (name, ref))
         else:
-            diff = []
-            for key in sorted(set(reference_inputs) | set(inputs)):
-                if key in allowed:
-                    continue
-                if _flat(reference_inputs.get(key)) != _flat(inputs.get(key)):
-                    diff.append("%s: %s=%r %s=%r"
-                                % (key, ref, reference_inputs.get(key),
-                                   name, inputs.get(key)))
+            compared = sorted(set(reference_inputs) | set(inputs))
+            differ = [k for k in compared
+                      if _flat(reference_inputs.get(k)) != _flat(inputs.get(k))]
+            diff = ["%s: %s=%r %s=%r"
+                    % (key, ref, reference_inputs.get(key),
+                       name, inputs.get(key))
+                    for key in differ if key not in allowed]
             if diff:
                 problems.append(
                     ("%s: require.same_as says this is `%s` apart from %s, but "
                      "these also differ (reference read from %s):" + NL + "      %s")
                     % (name, ref, ", ".join(sorted(allowed)) or "nothing",
                        reference_from, (NL + "      ").join(diff)))
-    return problems
+            notes.append(("same_as", "%s, read from %s" % (ref, reference_from)))
+            notes.append(("", "%d keys compared, %d differ: %s"
+                          % (len(compared), len(differ),
+                             ", ".join(differ) or "none")))
+            notes.append(("", "declared in `except`: %s"
+                          % (", ".join(sorted(allowed)) or "nothing")))
+            # An `except` entry naming a key that does NOT differ is dead
+            # wording: it says a difference is intended where there is none, so
+            # the next reader trusts a guard that is guarding nothing. Not a
+            # problem - the comparison is still controlled - but worth saying.
+            idle = sorted(allowed - set(differ))
+            if idle:
+                notes.append(("", "in `except` but identical, so not needed: %s"
+                              % ", ".join(idle)))
+    return problems, notes
 
 
 def reference_for(ref, available, written):
@@ -220,6 +261,73 @@ def reference_for(ref, available, written):
     if body.get("inputs") is not None:
         return dict(body["inputs"]), "this site file (not yet in config.yaml)"
     return None, "nowhere"
+
+
+def resolved_inputs(stage, inputs, written):
+    """Every key the stage will read: (key, value, where it came from).
+
+    mcube merges a section's `inputs` over the base `<stage>.inputs` block, so a
+    key the section never states is still read, at whatever the base says. No
+    output used to tell the two apart, and that is the whole of D317/D320: a
+    value that resolves correctly by inheritance is indistinguishable from one
+    the section stated, right up to the day the base block changes underneath
+    it. The base is read from config.yaml, which is what the job reads.
+    """
+    base = (written.get(stage) or {}).get("inputs") or {}
+    rows = []
+    for key in sorted(set(base) | set(inputs)):
+        if key in inputs:
+            rows.append((key, inputs[key], "STATED"))
+        else:
+            rows.append((key, base[key], "INHERITED from %s.inputs" % stage))
+    return rows
+
+
+def print_report(section, report):
+    """What was checked for one section, named rather than counted.
+
+    Values are wrapped, never truncated: this output IS the documentation of
+    what a run was given, and a `qm_residues` block or a `monitor` list cut off
+    at the margin is the part a reader most needs.
+    """
+    print(section)
+    pad = "    %-10s"
+    for key, value, _ in report["given"]:
+        print((pad + " %-14s %s  (%d atoms)")
+              % ("structure", key, value, report["atoms"]))
+    sels = sorted(set(report["sels"]))
+    if sels and report["index"]:
+        print((pad + " %d checked, every one resolved in that structure")
+              % ("selectors", len(sels)))
+        for sel in sels:
+            print((pad + "   %-18s -> atom %d")
+                  % ("", sel, report["index"][sel]))
+    elif sels:
+        # No structure is named here, so mcube takes the previous stage's
+        # output and there is nothing to resolve against YET. Saying so is the
+        # point: this is the one case where a pass covers no selector check.
+        print((pad + " %d present but NOT CHECKED - this section names no "
+               "structure, so the atom order is whatever the previous stage "
+               "writes: %s") % ("selectors", len(sels), ", ".join(sels)))
+    else:
+        print((pad + " none in this section") % "selectors")
+    resids = sorted(set(report["resids"]))
+    if resids:
+        print((pad + " %d checked, all present: %s")
+              % ("residues", len(resids), ", ".join(resids)))
+    if report["require"]:
+        for label, text in report["require"]:
+            print((pad + " %s") % (label, text))
+    else:
+        print((pad + " no require block on this section") % "require")
+    rows = report["resolved"]
+    print((pad + " %d keys the %s stage will read") % ("resolved", len(rows),
+                                                       report["stage"]))
+    for key, value, origin in rows:
+        lines = textwrap.wrap(repr(value), 56) or ["{}"]
+        print((pad + "   %-20s %-56s %s") % ("", key, lines[0], origin))
+        for extra in lines[1:]:
+            print((pad + "   %-20s %s") % ("", "", extra))
 
 
 def sbatch_command(name, section, stage, submit, runner):
@@ -260,7 +368,7 @@ def main(site_file, names, submit=False, dry_run=False):
     # written section rather than against the site file's intention.
     written = yaml.safe_load(open(config)) or {}
     # Check everything before writing anything.
-    planned, problems = {}, []
+    planned, reports, problems = {}, {}, []
     for name in names:
         body = available[name]
         stage, inputs = body.get("stage", "qmmm"), dict(body.get("inputs") or {})
@@ -294,9 +402,11 @@ def main(site_file, names, submit=False, dry_run=False):
             if not path.exists():
                 problems.append("%s: %s missing: %s" % (name, key, value))
         start = given[0][2] if given and given[0][2].exists() else None
+        # Resolved once and kept, so the report can name the atom each selector
+        # found without reading the structure a second time.
+        index = atom_index(start) if start else {}
         sels = selectors_in(inputs)
         if start and sels:
-            index = atom_index(start)
             missing = [s for s in sels if s not in index]
             if missing:
                 problems.append("%s: selectors not in %s: %s"
@@ -311,16 +421,22 @@ def main(site_file, names, submit=False, dry_run=False):
                     "%s: residues not in %s: %s. These are deleted by name, so "
                     "the name has to match what is there."
                     % (name, given[0][1], ", ".join(missing)))
+        req_notes = []
         if body.get("require"):
             same = (body["require"].get("same_as") or {})
             ref = same if isinstance(same, str) else same.get("section")
             ref_inputs, ref_from = (reference_for(ref, available, written)
                                     if ref else (None, "nowhere"))
-            problems += check_require(name, inputs, body["require"],
-                                      ref_inputs, ref_from)
+            found, req_notes = check_require(name, inputs, body["require"],
+                                             ref_inputs, ref_from)
+            problems += found
         planned[section] = (inputs, given[0][1] if given else None,
                             sels + resids, body.get("submit"),
                             stage, name)
+        reports[section] = {"given": given, "sels": sels, "resids": resids,
+                            "index": index, "atoms": len(index),
+                            "require": req_notes, "stage": stage,
+                            "resolved": resolved_inputs(stage, inputs, written)}
 
     if problems:
         print("NOT WRITING. Problems:")
@@ -332,8 +448,11 @@ def main(site_file, names, submit=False, dry_run=False):
     # the caller and the same command works from any run directory.
     runner = str((Path(site_file).resolve().parent / "run.slurm"))
 
+    for section in planned:
+        print_report(section, reports[section])
+
     if dry_run:
-        print("DRY RUN - config.yaml not touched. Checks passed for: %s"
+        print("DRY RUN - config.yaml not touched. Every check above passed for: %s"
               % ", ".join(planned))
         for section, (_, _, _, sub, stage, name) in planned.items():
             print("  " + " ".join(sbatch_command(name, section, stage, sub, runner)))
@@ -348,8 +467,8 @@ def main(site_file, names, submit=False, dry_run=False):
         os.replace("config.yaml.edit.tmp", config)
 
     for section, (inputs, start, sels, _, _, _) in planned.items():
-        print("%-26s pdb=%s  %d selectors checked"
-              % (section, start or "(from the previous stage)", len(sels)))
+        print("%-26s WRITTEN  pdb=%s  (every check above passed)"
+              % (section, start or "(from the previous stage)"))
 
     for section, (_, _, _, sub, stage, name) in planned.items():
         if not sub:
