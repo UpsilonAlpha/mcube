@@ -15,8 +15,12 @@ way to guarantee that is to copy them rather than retype them. This script
 copies the `preprocess`, `md` and `qmmm` blocks verbatim and applies a short,
 printed list of differences. If the WT config changes, re-run it.
 
-**Every `results:` block is dropped.** They are outputs of the WT's runs and
-would be read as this arm's by anything that resolves a path from them.
+**Every `results:` block is dropped, and so is every `timestamp:`.** The
+results are outputs of the WT's runs and would be read as this arm's by anything
+that resolves a path from them. The timestamp is worse in a quiet way: copied
+verbatim it says this arm's `preprocess` ran at the WT's date, on an arm where it
+has not run at all, so the one field that records provenance would be the field
+that lies about it.
 
 ## The differences, and why each one is needed
 
@@ -78,8 +82,10 @@ CARRY = ("openff_MER.xml", "hydroxide.xml", "run.slurm")
 
 
 def strip_results(block):
+    """Copy a block without the WT's outputs or the WT's run time."""
     out = copy.deepcopy(block)
     out.pop("results", None)
+    out.pop("timestamp", None)
     return out
 
 
@@ -95,6 +101,9 @@ def main(wt_config, dest, write=False):
         out[name] = strip_results(data[name])
         if "results" in data[name]:
             changes.append("%s: dropped its results block (the WT's outputs)" % name)
+        if "timestamp" in data[name]:
+            changes.append("%s: dropped its timestamp (%s, the WT's run, not this "
+                           "arm's)" % (name, data[name]["timestamp"]))
 
     inputs = out["preprocess"].setdefault("inputs", {})
 
