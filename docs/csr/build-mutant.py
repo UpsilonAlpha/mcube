@@ -72,8 +72,29 @@ FIT_METAL_ATOMS = ("CA", "CB", "CG", "ND1", "CD2", "CE1", "NE2")
 
 
 def read_pdb(path):
-    """Every ATOM/HETATM line, with its fields and its original text."""
-    out = []
+    """Every ATOM/HETATM line, with its fields and its original text.
+
+    **Alternate conformers are resolved here, keeping one atom per name.** This
+    script's output is a simulation input, and a simulation cannot hold two
+    conformers of one side chain at once. `pdb_line` writes column 17 as a
+    blank, so an unresolved A/B pair leaves the file carrying two atoms with
+    identical names, which OpenMM reports as `duplicate atom` and then silently
+    keeps one of. That is what shipped in the first build: `dmCSR_2metal.pdb`
+    carries 43 `A` and 43 `B` atoms across Arg82 and Arg120, and all 86 went
+    through with the indicator stripped (D373).
+
+    The survivor is the **highest occupancy**, with the altloc letter as the
+    tie-break, which is the convention those letters follow. Every choice is
+    printed: dropping atoms from an experimental file silently is how a
+    structure stops being the structure that was deposited.
+    """
+    # Two passes, because the output MUST stay in file order. A first version
+    # collected the alternates and appended them after the loop, which moved
+    # Arg82 and Arg120 to the end of the atom list - and `renumber_chains`
+    # numbers residues by order of first appearance, so that silently shifted
+    # every residue after them by one. The tell was a contact D364 recorded at
+    # Pro190 coming back as Pro189 at the identical distance (D373).
+    rows = []
     with open(path) as fh:
         for line in fh:
             if not line.startswith(("ATOM", "HETATM")):
@@ -85,9 +106,43 @@ def read_pdb(path):
                 # Hybrid-36 residue numbers: only bulk water reaches them here,
                 # and nothing this script does needs it.
                 continue
-            out.append({"line": line.rstrip("\n"), "name": line[12:16].strip(),
-                        "res": line[17:20].strip(), "chain": line[21],
-                        "resid": rid, "xyz": xyz})
+            try:
+                occ = float(line[54:60])
+            except ValueError:
+                occ = 1.0
+            rows.append({"line": line.rstrip("\n"), "name": line[12:16].strip(),
+                         "res": line[17:20].strip(), "chain": line[21],
+                         "resid": rid, "xyz": xyz,
+                         "altloc": line[16] if len(line) > 16 else " ",
+                         "occ": occ})
+
+    # Pass 1: for each atom that HAS alternates, pick the survivor.
+    best = {}
+    for rec in rows:
+        if rec["altloc"].strip() == "":
+            continue
+        key = (rec["chain"], rec["resid"], rec["name"])
+        prev = best.get(key)
+        if prev is None or (rec["occ"], prev["altloc"]) > (prev["occ"], rec["altloc"]):
+            best[key] = rec
+
+    # Pass 2: emit in file order, keeping blanks and only the chosen alternate.
+    out, kept = [], {}
+    for rec in rows:
+        if rec["altloc"].strip() == "":
+            out.append(rec)
+            continue
+        key = (rec["chain"], rec["resid"], rec["name"])
+        if best[key] is rec:
+            out.append(rec)
+            kept.setdefault((rec["chain"], rec["resid"], rec["res"]), []).append(
+                "%s%s@%.2f" % (rec["name"], rec["altloc"], rec["occ"]))
+    if kept:
+        print("Alternate conformers resolved in %s (file order preserved):" % path)
+        for (chain, rid, res), names in sorted(kept.items()):
+            print("    %s:%d %s - kept %d of its alternates: %s"
+                  % (chain, rid, res, len(names), " ".join(names)))
+        print("    dropped %d atom(s) of %d" % (len(rows) - len(out), len(rows)))
     return out
 
 
@@ -138,7 +193,14 @@ def pdb_line(template, name, res, chain, resid, xyz, serial):
                resid, xyz[0], xyz[1], xyz[2], 1.00, 0.00, elem))
 
 
-def near(atoms, centre, cut, skip_chain=None):
+def near(atoms, centre, cut, skip_chain=None, shifts=None):
+    """Contacts within `cut`, labelled `chain:resid:res:atom`.
+
+    `shifts` is {chain: offset} from `renumber_chains`. When given, the label
+    carries OUR residue number with the file's in brackets, because a report
+    read by a person has to be in the numbering that person's notes, configs
+    and decision log use - and after renumbering those two differ.
+    """
     c = np.array(centre)
     hits = []
     for a in atoms:
@@ -146,7 +208,10 @@ def near(atoms, centre, cut, skip_chain=None):
             continue
         d = float(np.linalg.norm(np.array(a["xyz"]) - c))
         if d <= cut:
-            hits.append((d, "%s:%d:%s:%s" % (a["chain"], a["resid"], a["res"], a["name"])))
+            off = (shifts or {}).get(a["chain"], 0)
+            rid = ("%d" % a["resid"] if not off
+                   else "%d[file %d]" % (a["resid"] + off, a["resid"]))
+            hits.append((d, "%s:%s:%s:%s" % (a["chain"], rid, a["res"], a["name"])))
     hits.sort()
     return hits
 
@@ -208,6 +273,37 @@ def fit_atoms(basis, wt, mut, ours, theirs, k, tagged):
     return (np.array(wt_pts), np.array(mut_pts),
             "%d atoms: the zinc and the His%s side chains"
             % (len(wt_pts), "/His".join(str(r) for r in FIT_METAL_RES)))
+
+
+def renumber_chains(lines):
+    """Renumber each chain's residues 1..N, preserving order.
+
+    Returns the rewritten lines and {chain: offset}, where
+    `ours = file + offset`. A chain already starting at 1 gets offset 0 and is
+    reported anyway, because "no offset" is a fact worth stating rather than
+    an absence to infer.
+
+    Residue identity is keyed on the number as written, so a chain with
+    insertion codes or a genuine numbering gap would be collapsed - neither
+    occurs in these inputs and both are checked for by the caller's readback.
+    """
+    seen, newid = {}, {}
+    for line in lines:
+        chain, rid = line[21], int(line[22:26])
+        key = (chain, rid)
+        if key not in newid:
+            seen.setdefault(chain, []).append(rid)
+            newid[key] = len(seen[chain])
+    shifts = {c: ids[0] - 1 for c, ids in seen.items()}
+    out = []
+    for line in lines:
+        chain, rid = line[21], int(line[22:26])
+        out.append(line[:22] + ("%4d" % newid[(chain, rid)]) + line[26:])
+    print("\nRenumbered 1..N per chain (ours = file + offset):")
+    for chain, ids in sorted(seen.items()):
+        print("    chain %s  our %d..%d -> file 1..%d   offset %+d"
+              % (chain, ids[0], ids[-1], len(ids), shifts[chain]))
+    return out, shifts
 
 
 def main(wt_path, mut_path, out_path, basis="metal"):
@@ -291,11 +387,28 @@ def main(wt_path, mut_path, out_path, basis="metal"):
         serial += 1
     if not moved:
         raise SystemExit("no chain %s atoms in %s to transfer" % (TRANSFER_CHAIN, wt_path))
+    # ---- renumber each chain 1..N, and record the map in the file
+    #
+    # `mcube preprocess` refuses an input whose chains are not numbered 1..N,
+    # because ASH/pdbfixer renumber them that way internally and every
+    # `residue_variants` / `extra_qm_residues` / exclusion selector is matched
+    # against the renumbered ids. Our numbering satisfies that for the WT only
+    # by luck - its chain A happens to run 1..275 - while this crystal resolves
+    # 16..274, so the two cannot both hold here (D373).
+    #
+    # The user's decision, 2026-12-02: renumber, and shift the selectors. So the
+    # offset is applied HERE and written into the file as REMARK lines, which is
+    # what `dm-config.py` reads to shift the config. Nobody types the number.
+    out, shifts = renumber_chains(out)
     with open(out_path, "w") as fh:
         fh.write("REMARK   1 mutant Michaelis complex, WT pose transferred by "
                  "build-mutant.py\n")
-        fh.write("REMARK   1 numbering is OURS; B:1 = Zn1 (2 His), B:2 = Zn2 "
-                 "(Asp/His/His)\n")
+        fh.write("REMARK   1 B:1 = Zn1 (2 His), B:2 = Zn2 (Asp/His/His)\n")
+        fh.write("REMARK   1 RENUMBERED 1..N per chain for mcube preprocess.\n")
+        fh.write("REMARK   1 Residue numbers in THIS FILE are not ours. Map:\n")
+        for chain, off in sorted(shifts.items()):
+            fh.write("REMARK   1 OFFSET %s %d   (ours = file + %d; "
+                     "file = ours - %d)\n" % (chain, off, off, off))
         fh.write("\n".join(out) + "\nEND\n")
     print("\nWrote %s: %d protein atoms, 2 Zn, %d transferred (chain C)"
           % (out_path, serial - 3 - len(moved), len(moved)))
@@ -319,10 +432,11 @@ def main(wt_path, mut_path, out_path, basis="metal"):
         else:
             print("    %-24s  %6.3f A" % (label, float(np.linalg.norm(p - q))))
 
-    print("\nClashes under 2.0 A between the transferred chemistry and the mutant:")
+    print("\nClashes under 2.0 A between the transferred chemistry and the mutant")
+    print("(chain A residues are labelled OUR number with the file's beside it):")
     bad = 0
     for a in moved:
-        for d, lab in near(built, a["xyz"], 2.0, skip_chain="C"):
+        for d, lab in near(built, a["xyz"], 2.0, skip_chain="C", shifts=shifts):
             if d < 2.0:
                 print("    %5.2f  C:%d:%s:%s  vs  %s"
                       % (d, a["resid"], a["res"], a["name"], lab))

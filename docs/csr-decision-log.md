@@ -23665,6 +23665,132 @@ observation - and `preprocess` replaces every hydrogen in the file from
 (state.md §4 item 3), which has never been passed for two metals here and
 remains this arm's only real schedule risk.
 
+¶373 - preprocess refused the mutant input, and three defects came out of it
+================================================================================
+
+Job **34112578 FAILED** in 6 s. The gate did its job:
+
+    ValueError: Residues in .../dmcsr_mich_metal.pdb are not numbered 1..N
+    within each chain: A (starts at 16, 259 residues). ASH renumbers them that
+    way, so residue_variants / extra_qm_residues / exclusions would refer to
+    different residues.
+
+## THE NUMBERING: BOTH ARMS SHARE OUR FRAME, AND ONLY ONE CAN ALSO BE 1..N
+
+Measured on both inputs rather than assumed:
+
+    WT   csr_crystal_restrained_end.pdb   chain A **1..275**, 275 residues
+         A:88 HIS  A:92 ASP  A:93 GLN  A:164 HIS  A:225 ASN  A:226 LYS
+    dm   dmcsr_mich_metal.pdb             chain A **16..274**, 259 residues
+         A:88 HIS  A:92 ASP  A:93 HIS  A:164 HIS  A:225 ASN  A:226 HIS
+
+So `build-mutant.py` was right and the file *was* in our numbering - every
+residue the config names has the correct identity, including both mutations. The
+WT satisfies ASH's 1..N requirement **by luck**: its chain A happens to start at
+1. This crystal does not resolve residues 1-15 or 275, so on this arm our
+numbering and 1..N cannot both hold.
+
+**The user's decision: renumber, and shift the selectors.** Rejected
+alternatives, both offered: teaching `preprocess` to resolve selectors against a
+chain's actual first residue (general for any protein, but a change to the
+tool), and modelling the 16 missing terminal residues (adds atoms never
+observed). The user's rule, stated the same day: *"the tool should be general for
+all proteins no project specific changes"* - so **nothing in `src/mcube/` was
+touched**; both halves live in `docs/csr/`.
+
+    build-mutant.py   renumbers each chain 1..N and writes the map into the file
+                      as `REMARK   1 OFFSET <chain> <n>` lines
+    dm-config.py      READS those lines and shifts every chain-keyed selector,
+                      printing each as `ours -> file`; refuses if the map is
+                      absent, because a config written off an un-renumbered
+                      input points 15 residues away and looks normal
+
+**Chain A offset is +15** (ours = file + 15); B and C are 0 and are reported as
+0 rather than left silent. So our His88 is written `73`, Asp92 `77`, His93 `78`,
+His164 `149`, His226 `211`. **Anything later written against this arm needs the
+same shift, from the REMARK lines and nowhere else** - including the
+`region_charge.py` call, whose selectors must be file numbers because
+`finalsystem.pdb` will be in the file's frame.
+
+## DEFECT 1: THE ALTERNATE CONFORMERS WERE SILENTLY DOUBLED
+
+The `.err` was 100 lines of OpenMM `duplicate atom` warnings. The source crystal
+carries **proper alternates** - 43 atoms labelled `A`, 43 labelled `B` - and
+`build-mutant.py`'s `pdb_line` writes column 17 as a literal blank while
+`read_pdb` never read it, so **both conformers went through with the indicator
+stripped**. OpenMM then sees two atoms with identical names and silently keeps
+one.
+
+Fixed by resolving alternates on read, keeping the **highest occupancy** with the
+letter as tie-break. That choice was not cosmetic:
+
+    A:81  ARG (ours 82)   kept altloc **A** @ 0.83
+    A:119 ARG (ours 120)  kept altloc **B** @ 0.55
+
+A rule of "always keep A" would have taken the 0.45 conformer at Arg120. Neither
+arginine is in the QM region, so no earlier result moves - but the structure was
+not the structure that was deposited, and nothing downstream would have said so.
+
+## DEFECT 2: MY OWN FIX SCRAMBLED THE NUMBERING, AND 364 CAUGHT IT
+
+The first version collected the alternates during the read and appended them
+**after** the loop, which moved Arg82 and Arg120 to the end of the atom list.
+`renumber_chains` assigns new ids by order of first appearance, so every residue
+after them shifted by one.
+
+**It was caught by a number ¶364 had already recorded.** That entry names a
+1.39 Å contact at **Pro190**; the first rebuild reported the identical atoms at
+the identical distance as **Pro189**. One residue out, which is exactly one
+displaced residue upstream. Rewritten as two passes - choose survivors, then emit
+in file order - and the contact is now `A:190[file 175]:PRO:HD2  1.39` again.
+
+**The general lesson:** a function that filters a PDB must not also reorder it,
+because anything positional downstream - numbering, serials, topology inference -
+reads order as meaning. And the check that caught it was an old recorded number,
+which is the argument for recording them.
+
+## DEFECT 3: 364's CLASH COUNT IS WRONG, AND IT WAS THE DECIDING ARGUMENT
+
+Re-running ¶364's own script at `a0a6746` on ¶364's own inputs:
+
+    basis    ¶364 recorded    actually reports
+    metal        **1**              **28**
+    pocket        30                  30
+
+The clash code is byte-identical and the geometry reproduces ¶364's table
+exactly, so this is a transcription, not a regression. **28 against 30 is no
+difference**, which voids ¶364's claim that the metal fit "leaves one contact
+where the pocket fit left thirty" and its conclusion that "the pocket evidently
+accommodates the ligand anyway". Retracted in `retractions.md`.
+
+**The decision does not change and the reason is worth stating.** The metal basis
+still wins where ¶363 originally put the case: the catalytic zinc lands
+**0.289 Å** from the crystal's Zn1 against the pocket fit's 1.692 Å, and
+**Zn1-O01 is 2.237 Å** against 3.053. A barrier is more sensitive to the
+Zn-nucleophile distance than to where the R2 tail sits. What is gone is the
+extra argument ¶364 added on top, and the cost ¶363 feared - whole-chain CA RMSD
+3.609 Å against 0.886 - now stands unoffset.
+
+## THE REBUILT STRUCTURE, VERIFIED INDEPENDENTLY OF THE SCRIPT THAT WROTE IT
+
+    chain A  1..259   OK 1..N        chain B  1..2   OK      chain C  1..2   OK
+    duplicate atom names             **0**  (was 43)
+    ours A:88  -> file A:73  HIS     ours A:92  -> file A:77  ASP
+    ours A:93  -> file A:78  HIS     ours A:164 -> file A:149 HIS
+    ours A:186 -> file A:171 SER     ours A:225 -> file A:210 ASN
+    ours A:226 -> file A:211 HIS     ours A:90  -> file A:75  ARG
+
+319480 bytes, md5 **cd1c7f73b0bffaad78226d0c6a4b0cf1**, 43 atoms fewer than the
+build that failed. Still gitignored (`.gitignore:21`), and still cannot travel by
+git: this repo is public and the file derives from unpublished coordinates
+(¶368, ¶371).
+
+**So the arm is blocked on one upload again**, and this time the file on Bunya is
+the wrong one - `fb0de589...` must be replaced by `cd1c7f73...`. After that:
+re-run `dm-config.py --write` so the config is regenerated with the shifted
+selectors, then `preprocess`, then `region_charge.py` on
+`preprocess_results/finalsystem.pdb` **in file numbering** to confirm +3.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

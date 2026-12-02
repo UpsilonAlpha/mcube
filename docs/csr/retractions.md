@@ -948,3 +948,46 @@ exists to quote
 scored grid is a lower bound, and it was reported as a barrier twice, one basis
 apart, because the grid's shape was assumed from GFN2's. Score the neighbours
 before quoting a maximum.
+
+## ¶364 - "the metal fit leaves ONE contact under 2.0 Å where the pocket fit left thirty"
+
+**Retracted ¶373, 2026-12-02, by re-running ¶364's own script on ¶364's own
+inputs.** The real counts are **metal 28, pocket 30**.
+
+    basis    ¶364 recorded    actually reports
+    metal        **1**              **28**
+    pocket        30                  30
+
+The pocket number is right; the metal number is wrong by a factor of 28. The
+clash-counting code at `a0a6746` is **byte-identical** to the current code, and
+the geometry reproduces ¶364's table exactly (Zn1-O01 2.237, Zn1-O2x 2.859,
+Zn2-N1x 5.444, O01-C4x 3.481), so this is not a code change and not a different
+superposition - the number was simply recorded wrongly.
+
+**What it cost: the argument ¶364 said was decisive.** That entry opened by
+saying ¶363's reasoning "was right but it understated the case", and the case it
+added was this contact count - *"it leaves **one** contact under 2.0 Å ... where
+the pocket fit left **thirty**"*, and *"with one clash instead of thirty, the
+pocket evidently accommodates the ligand anyway, so the trade cost much less than
+¶363 feared"*. **All of that is void.** 28 against 30 is no difference, the
+pocket does not "evidently accommodate the ligand", and the cost ¶363 feared -
+whole-chain CA RMSD rising to 3.609 Å against the pocket fit's 0.886 - now stands
+with nothing offsetting it.
+
+**What survives, and why the decision does not change.** The metal basis still
+wins on the only comparison ¶363 made the choice on: the catalytic zinc lands
+**0.289 Å** from the crystal's Zn1 against the pocket fit's 1.692 Å, and
+**Zn1-O01 is 2.237 Å** against 3.053 - a chemically sensible hydroxide distance
+against one that is not. A barrier is more sensitive to the Zn-nucleophile
+distance than to where the R2 tail sits, which was ¶363's argument and is
+untouched. The user's decision ("Metal site", 2026-12-01) stands; what changes is
+that it rests on ¶363's reasoning alone, not on a clash count that favoured it.
+
+**And the single worst contact is real:** `C:1:mer:C1x` against **Pro190 HD2 at
+1.39 Å** is the shortest of the 28 and is correctly described in ¶364. It was
+never the only one.
+
+**The lesson is ¶342's and ¶361's together.** A number that makes a decision look
+easy is the one to re-derive before writing it down, and this one was never
+re-read against the script's own output. 28 and 1 do not resemble each other;
+nothing but a transcription would produce it.

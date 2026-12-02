@@ -45,6 +45,27 @@ that lies about it.
 4. `preprocess.inputs.ligand_xmlfile` is repointed into the new directory, and
    the files to copy there are printed.
 
+5. **Every chain-keyed residue selector is shifted from OUR numbering into the
+   structure's.** `mcube preprocess` refuses an input whose chains are not
+   numbered 1..N, because ASH renumbers them internally and matches
+   `residue_variants` / `extra_qm_residues` / exclusions against the renumbered
+   ids. The WT satisfies that by luck - its chain A runs 1..275 - while the
+   mutant crystal resolves 16..274, so on this arm our numbering and 1..N cannot
+   both hold. The user's decision (2026-12-02) was to renumber and shift.
+
+   `build-mutant.py` does the renumbering and records the map as
+   `REMARK   1 OFFSET <chain> <n>` lines in the structure; this script READS
+   those lines and shifts the keys, printing every one as `ours -> file`. The
+   offset is never typed here. If the structure carries no map, this script
+   **refuses** rather than assuming zero - an un-renumbered input would produce
+   a config that points 15 residues off and looks entirely normal.
+
+   For this arm: **chain A offset +15** (ours = file + 15), chains B and C 0.
+   So our His88 is written `73`, Asp92 `77`, His93 `78`, His164 `149`,
+   Lys/His226 `211`. **Anything later written against this arm - a QM region, a
+   monitor, a `region_charge.py` call - needs the same shift**, and the
+   structure's REMARK lines are the only place the offset should come from.
+
 ## What is deliberately NOT changed
 
 `metals: [ZN]` is a list of element names, not of sites, so it already covers
@@ -73,12 +94,75 @@ from pathlib import Path
 import yaml
 
 COPY_BLOCKS = ("preprocess", "md", "qmmm")
+# Selector blocks whose residue keys are in OUR numbering and must be shifted
+# into the structure's file numbering. {block: (path to the mapping, ...)}
+SHIFT_KEYED = ("residue_variants", "extra_qm_residues")
 NEW_HIS = {93: "HID", 226: "HID"}
 COMPLEX = "dmcsr_mich_metal.pdb"
 DROP_RESIDUES = ("D:1:HOH",)
 # Files the new directory needs beside the config, copied not regenerated so the
 # ligand parameters are bit-identical across the two arms.
 CARRY = ("openff_MER.xml", "hydroxide.xml", "run.slurm")
+
+
+def read_offsets(structure):
+    """{chain: offset} from the structure's `REMARK   1 OFFSET <chain> <n>` lines.
+
+    `build-mutant.py` renumbers each chain 1..N for `mcube preprocess` - which
+    refuses anything else, because ASH renumbers internally and matches every
+    selector against the renumbered ids - and records what it did in those
+    REMARK lines. `ours = file + offset`.
+
+    Refusing when the lines are absent is deliberate. A structure with no map is
+    either not renumbered or renumbered by something that did not say so, and in
+    both cases a config written from it would point at the wrong residues while
+    looking entirely normal.
+    """
+    if not os.path.exists(structure):
+        raise SystemExit("%s does not exist, so its numbering cannot be read. "
+                         "Run build-mutant.py first, or copy the structure in."
+                         % structure)
+    offsets = {}
+    with open(structure) as fh:
+        for line in fh:
+            if line.startswith(("ATOM", "HETATM")):
+                break
+            parts = line.split()
+            if len(parts) >= 5 and parts[:3] == ["REMARK", "1", "OFFSET"]:
+                offsets[parts[3]] = int(parts[4])
+    if not offsets:
+        raise SystemExit(
+            "%s carries no `REMARK   1 OFFSET` lines, so this script cannot tell "
+            "our numbering from the file's. Rebuild it with build-mutant.py, "
+            "which renumbers 1..N and records the map." % structure)
+    return offsets
+
+
+def shift_keyed(block, offsets, changes, label):
+    """Shift chain-keyed residue selectors from our numbering into the file's."""
+    for key in SHIFT_KEYED:
+        section = block.get(key)
+        if not isinstance(section, dict):
+            continue
+        for chain, entry in list(section.items()):
+            off = offsets.get(chain, 0)
+            if not off:
+                changes.append("%s.%s chain %s: offset 0, unchanged"
+                               % (label, key, chain))
+                continue
+            if isinstance(entry, dict):
+                moved = {}
+                for resid, value in entry.items():
+                    moved[resid - off] = value
+                    changes.append("%s.%s %s:%d -> file %s:%d  (%s)"
+                                   % (label, key, chain, resid, chain,
+                                      resid - off, value))
+                section[chain] = moved
+            elif isinstance(entry, list):
+                section[chain] = [r - off for r in entry]
+                for resid in entry:
+                    changes.append("%s.%s %s:%d -> file %s:%d"
+                                   % (label, key, chain, resid, chain, resid - off))
 
 
 def strip_results(block):
@@ -134,7 +218,21 @@ def main(wt_config, dest, write=False):
         inputs["ligand_xmlfile"] = (dest / Path(inputs["ligand_xmlfile"]).name).as_posix()
         changes.append("preprocess.ligand_xmlfile -> %s" % inputs["ligand_xmlfile"])
 
-    print("Inherited verbatim from %s: %s" % (wt_config, ", ".join(COPY_BLOCKS)))
+    # ---- our numbering -> the file's, from the structure's own map
+    #
+    # Everything above is written in OUR numbering, which is what the decision
+    # log, state.md, the argmap and every WT section use. The structure on disk
+    # is renumbered 1..N because `mcube preprocess` requires it, so the config
+    # that preprocess reads has to be in the file's numbering instead. The
+    # offset comes from the structure, never from here (D373).
+    offsets = read_offsets(inputs["protein_pdb"])
+    print("Numbering map read from %s (ours = file + offset):"
+          % inputs["protein_pdb"])
+    for chain, off in sorted(offsets.items()):
+        print("    chain %s  offset %+d" % (chain, off))
+    shift_keyed(inputs, offsets, changes, "preprocess")
+
+    print("\nInherited verbatim from %s: %s" % (wt_config, ", ".join(COPY_BLOCKS)))
     print("\nDifferences applied (%d):" % len(changes))
     for c in changes:
         print("  - %s" % c)
@@ -145,7 +243,11 @@ def main(wt_config, dest, write=False):
                 "require_his_variants", "skip_solvate", "remove_residues"):
         if key in inputs:
             print("    %-22s %s" % (key, inputs[key]))
-    print("    %-22s %s" % ("residue_variants.A", inputs["residue_variants"]["A"]))
+    print("    %-22s %s" % ("residue_variants.A (FILE numbering)",
+                             inputs["residue_variants"]["A"]))
+    back = {r + offsets.get("A", 0): v
+            for r, v in inputs["residue_variants"]["A"].items()}
+    print("    %-22s %s" % ("  the same, OURS", back))
 
     target = dest / "config.yaml"
     if not write:
