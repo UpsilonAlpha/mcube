@@ -4649,6 +4649,67 @@ sections:
       # 7:40:46 and 5:28:31 with **MaxRSS 335 GiB of the 512G asked**, so 48 h
       # is ~6x the longer of the two and the memory is right.
 
+  # ---- Leg 2 on leg 1's footing: two DFT single points on hypothesis ii ----
+  #
+  # ¶369 chose hypothesis ii on shape. `ringopen_i`'s surface is continuous,
+  # all 72 points report `converged: True`, its ridge sits +9.72 kcal/mol above
+  # its relaxed reactant basin and its product 14.02 below it. `ringopen_h` is
+  # not comparable at all: 70.6 kcal/mol between two ADJACENT grid points, so
+  # its rows are on different branches and no barrier can be read from it.
+  #
+  # But 9.72 is GFN2, and ¶359 established GFN2 is not quotable at this site -
+  # it differs from DFT by 8.18-14.45 kcal/mol along leg 1 and disagrees about
+  # where the maximum is. Leg 2's barrier therefore cannot be set beside leg 1's
+  # +24.535 until it is measured the same way. That is what these two are for.
+  #
+  # **No new keys.** Same region (`*qmreg_michrks`), same charge, same
+  # `*bar_submit`, and the library defaults `wb97x-v`/`def2-svp` (`sp.py:26`)
+  # that the whole `bar` series ran on - so leg 2's DFT barrier is
+  # `rbar41 - rbar11` against leg 1's `bar12 - bar01`, at one level, with
+  # nothing to correct for between them.
+  #
+  # Which grid file is which was READ, not inferred. `scan_energies.csv` names
+  # the file on every row: the files are `scan_<i2>_<i1>.pdb`, so the basin
+  # (i1=1, i2=1) is `scan_01_01.pdb` and the ridge (i1=1, i2=4) is
+  # `scan_04_01.pdb`. Guessing the index order would have silently scored two
+  # wrong geometries and the energies would still have looked plausible.
+  #
+  # **The bound runs the other way from leg 1's.** The ridge is a single grid
+  # point and coordinate 2 is sampled at 0.282 Å, so the true maximum along
+  # this path is at least as high: `rbar41 - rbar11` is a LOWER bound. Leg 1's
+  # 30.133 is an UPPER bound (DFT energy on a GFN2 geometry). Comparing the two
+  # barriers has to say so in both directions or it is not a comparison.
+  #
+  # Pre-registered check, to run on these jobs' own logs before the numbers are
+  # used: each log's `Formula:` must equal the `bar` series'
+  # O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1. The two legs' scans started from
+  # different structures, and if the systems differ by even one atom the
+  # cross-leg comparison is void.
+
+  rbar11:                       # leg 2's reactant reference: the relaxed basin
+    stage: sp
+    submit: *bar_submit
+    require:
+      equals: {charge: 2, rigid_water: false}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_i/scan_01_01.pdb   # C-N 1.605, H03-N1x 2.1777 Å; -6.267 GFN2
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
+  rbar41:                       # the ridge; leg 2's barrier is rbar41 - rbar11
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: rbar11, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_i/scan_04_01.pdb   # C-N 1.605, H03-N1x 1.3319 Å; +3.449 GFN2
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
   # ---- The GFN2-vs-DFT cluster benchmark (P1, open since ¶9; built ¶188) ----
   #
   # The question: does GFN2-xTB hold meropenem's 6-(1-hydroxyethyl) oxygen O1x
