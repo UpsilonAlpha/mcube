@@ -23594,6 +23594,77 @@ real difference between them and not something `dm-config.py` can copy away.
 +3** (¶366) - the crystal's riding hydrogens are a refinement's placement, not
 an observation, and `preprocess` replaces every one of them.
 
+¶372 - the mutant arm's run directory exists, and four inherited values examined
+================================================================================
+
+`/scratch/user/uquadhik/CSR/CSR_dm/` now holds `config.yaml`,
+`dmcsr_mich_metal.pdb`, `openff_MER.xml`, `hydroxide.xml` and `run.slurm`. The
+two parameter files are **byte-identical to the WT's** by md5
+(`f1ec8f0e...` hydroxide, `15968663...` openff_MER), which is the point of
+copying them rather than regenerating: ¶323's rule is that a comparison with a
+second variable changed decides nothing, and ligand parameters are the easiest
+variable to change by accident.
+
+## ONE INHERITED FIELD WAS WRONG, AND IT WAS THE PROVENANCE FIELD
+
+The first written config carried **`timestamp: '2026-11-03T16:11:06.850162'`** in
+its `preprocess` block - the WT's run, on an arm where `preprocess` has not run
+at all. `dm-config.py` dropped `results:` and not this. So the single field whose
+job is to say when this ran would have said November 3rd, and every later reader
+of that config - including a future me reconstructing what happened - would have
+had a date with nothing behind it.
+
+Fixed in the generator rather than in the file (`strip_results` now pops
+`timestamp` too, and the drop is printed like every other difference), the config
+deleted and rewritten. Verified: `grep -n timestamp config.yaml` exits 1.
+
+**The general shape of this:** a generator that copies a block verbatim copies
+its metadata too, and metadata is exactly what nobody checks. `results:` was
+obvious because it names output paths. `timestamp:` was not.
+
+## THREE MORE INHERITED VALUES, EXAMINED RATHER THAN ASSUMED
+
+**`model: 2` is DEAD and that is why it is harmless.** It reaches only
+`merge_ligand`, which `preprocess.py:1550` calls `if inputs.get("ligand")` - and
+this config has `ligand: null`, because the ligand arrives as
+`ligand_xmlfile`. The structure has **0 MODEL records**, so had it been live it
+would have been read against a file that has no models. Left alone as dead
+config; recorded here so it is not later read as meaningful.
+
+**`qmmm.inputs.skip_equilibrate: true` is inherited and is the wrong default for
+this arm.** The WT could skip QM/MM equilibration because its lineage arrived
+already equilibrated. The mutant complex is a fresh superposition carrying a
+1.39 Å contact (¶364), so the first `qmmm` section here must set
+`skip_equilibrate: false` explicitly. Not changed in the base block, because
+every inherited field has to stay the WT's exactly or the arms stop being
+comparable; it is a **section-level decision, flagged now so it is not
+inherited silently later**. `dmmin` - minimisation only - runs before any of
+this, so nothing is blocked today.
+
+**`qmmm.inputs.actregion_origin: B:1:ZN` is a single-zinc origin on a di-zinc
+site.** An 8 Å active region centred on Zn1 does contain Zn2, which sits 3.23 Å
+away, so this is very probably fine - but it is an **inherited selector, and
+`sections.py` does not check inherited selectors** (the gap ¶350 recorded). It
+should be stated as a decision for this arm rather than arriving by copy.
+
+**And the structure has no chain D at all** - chains A, B, C only, 0 HOH lines,
+2 zincs at B:1 and B:2. So `remove_residues: D:1:HOH` was correctly dropped, and
+**any D-chain selector written for the WT will fail here**: every water monitor
+on the WT arm (D:2550, D:1902, D:3095, D:3171) names a residue this arm does not
+have. That is not a defect, it is the mutant crystal having no modelled waters,
+but a section copied across without reading its monitors will refuse.
+
+## STILL REQUIRED BEFORE ANY `qmmm`, `scan` OR `sp` ON THIS ARM
+
+`preprocess`, then **`region_charge.py` on
+`preprocess_results/finalsystem.pdb` to confirm +3** (¶366). The +3 derived so
+far was read from the crystal's riding hydrogens, which agree with
+`dm-config.py`'s HID tautomers but are a refinement's placement rather than an
+observation - and `preprocess` replaces every hydrogen in the file from
+`residue_variants` anyway. Then `dmmin`, then the di-zinc equilibration gate
+(state.md §4 item 3), which has never been passed for two metals here and
+remains this arm's only real schedule risk.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
