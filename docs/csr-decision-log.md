@@ -23430,6 +23430,70 @@ is a DFT `sp` pair at `ringopen_i`'s reactant minimum and ridge crossing, which
 puts leg 2 on leg 1's footing - the existing GFN2 numbers cannot be compared
 with 30.13 and must not be.
 
+¶370 - leg 2's two DFT single points, submitted, and what the gate did not check
+================================================================================
+
+`sp_rbar11` (job **34111732**, the relaxed reactant basin) and `sp_rbar41` (job
+**34111733**, the ridge) on hypothesis ii's surface. Leg 2's DFT barrier is
+`rbar41 - rbar11`, to be set beside leg 1's `bar12 - bar01` = +24.535.
+
+**Nothing new was introduced to make this comparable.** Same region
+(`*qmreg_michrks`), same `charge: 2`, same `rigid_water: false`, same
+`*bar_submit` (64 cores, 128G, 8 h), and the library defaults
+`wb97x-v`/`def2-svp` (`sp.py:26`) the whole `bar` series ran on. Five keys, five
+STATED, no overrides. Expected runtime ~2 h: the `bar` points took 01:46-02:06.
+
+## THE SYSTEM MATCHES, MEASURED
+
+    protdft/scan_ringopen_i/scan_01_01.pdb   47979 atoms
+    protdft/scan_attack/scan_12.pdb          47979 atoms
+
+The two legs' scans started from different structures, so this had to be checked
+rather than assumed - a one-atom difference would void the cross-leg comparison
+while leaving both barriers looking fine. The `Formula:` check stays
+pre-registered on the jobs' own logs, because equal counts are not equal
+composition.
+
+## WHICH GRID FILE IS WHICH WAS READ, NOT INFERRED
+
+`scan_energies.csv` names the file on every row, and the index order is **the
+reverse of the coordinate order**: files are `scan_<i2>_<i1>.pdb`, so the basin
+(i1=1, i2=1) is `scan_01_01.pdb` and the ridge (i1=1, i2=4) is
+`scan_04_01.pdb`. Both rows read `converged: True`, as do all 72. Inferring the
+order from the filenames would have scored two wrong geometries whose energies
+would still have looked entirely plausible, and nothing downstream would have
+caught it.
+
+## WHAT THE GATE CHECKED, AND WHAT IT COULD NOT
+
+`sections.py` passed both: structures exist at 47979 atoms, `charge = 2` holds,
+`rigid_water = False` holds, and `same_as rbar11` compared 5 keys with only
+`pdb_file` differing and that difference declared in `except`.
+
+But its report says **`selectors  none in this section`**, and that is the
+honest limit here. An `sp` section names no atom selectors - there is no scan
+coordinate to resolve - so the check that exists because "a scan whose second
+coordinate starts beyond hydrogen-bond distance is not a proton transfer"
+contributes **nothing** to these two jobs. "Every check above passed" is true
+and is also a smaller claim than it looks. The thing that could actually have
+gone wrong was the filename-to-coordinate mapping, and no gate in the repo can
+check that; reading the CSV is what checked it.
+
+## THE TWO BARRIERS WILL BOUND IN OPPOSITE DIRECTIONS
+
+Worth fixing before the numbers arrive, so the comparison is not written up
+wrongly in the moment:
+
+    leg 1   30.133 at def2-TZVPD   UPPER bound  (DFT energy on a GFN2 geometry)
+    leg 2   rbar41 - rbar11        LOWER bound  (ridge is one grid point,
+                                                 coordinate 2 sampled at 0.282 Å)
+
+Leg 1's def2-SVP +24.535 carries the same upper-bound caveat and is the number
+leg 2 is directly comparable with, since both are `wb97x-v/def2-svp`. If leg 2
+comes back well below leg 1, the conclusion is that **step 4 is rate-limiting**
+- but only if the gap exceeds the two bounds' slack, which has to be stated
+rather than waved at.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
