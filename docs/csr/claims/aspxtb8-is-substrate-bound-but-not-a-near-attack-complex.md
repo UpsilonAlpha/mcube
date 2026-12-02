@@ -57,8 +57,11 @@ number computed from here.
 
 **Confirmed:** the hydroxide does make that trip. Along `scan_attack` it travels
 2.8 Å and the approach angle changes 67° before the bond is made, and that cost
-is inside the 22.71 kcal/mol, which therefore reads as an **upper bound with a
-known sign**.
+is inside the barrier, which therefore reads as an **upper bound with a known
+sign**. (The barrier was 22.71 when this was written; ¶369 moved it to
+**24.535** at def2-SVP and **30.133** at def2-TZVPD, because 22.71 had been
+taken at GFN2's maximum rather than DFT's. The upper-bound argument is
+unaffected - it is about the reactant, not the top.)
 
 **Corrected:** "it is not the chemistry" overstated it. The reorganisation
 happens *along the reaction coordinate*, and what it arrives at is a genuine

@@ -1,8 +1,8 @@
 ---
 type: claim
 status: supported
-entries: [¶235, ¶308, ¶332, ¶341, ¶344, ¶346, ¶347]
-checked: [¶344, ¶347]
+entries: [¶235, ¶308, ¶332, ¶341, ¶344, ¶346, ¶347, ¶357, ¶367, ¶369, ¶370]
+checked: [¶344, ¶347, ¶369]
 ---
 
 # Leg 1's barrier is scored along the scan, and no freely optimised structure enters it
@@ -72,12 +72,18 @@ region at 0.8 kcal/mol average, 1.6 maximum, and the chemistry here is inside
 
     reactant      `scan_01`, -0.293 kcal/mol - the profile's own lowest point,
                   with `scan_00` scored too so the reference is visible
-    maximum       `scan_11`, 14.237 kcal/mol at O01-C4x 2.0302 Å
+    maximum       `scan_12`, O01-C4x 1.8852 Å - **NOT `scan_11`** (¶367, ¶369)
     intermediate  `scan_15`, 0.561 kcal/mol at 1.45 Å, also `ringopen`'s input,
                   verified to 0.065 kcal/mol
-    barrier       **22.71 kcal/mol** (95.0 kJ/mol) at wb97x-v/def2-SVP/MM,
-                  measured ¶347 on jobs 33876755/56/57/58; GFN2 gave 14.53,
-                  so DFT is 1.563× steeper
+    barrier       **24.535 kcal/mol** at wb97x-v/def2-SVP/MM (¶369, the four
+                  jobs 34018940/41/42/43 that completed ¶347's grid), and
+                  **30.133** at wb97x-v/def2-TZVPD (¶369, job 34026546), which
+                  is `docs/qm-levels.md` step 4 and the publishable one
+    not steeper   ¶347's "GFN2 gave 14.53, so DFT is 1.563× steeper" is
+                  WITHDRAWN as a framing: the two methods put the maximum at
+                  DIFFERENT POINTS, so a ratio of their maxima is not a ratio
+                  of anything
+                  ([[gfn2-and-dft-disagree-about-where-the-maximum-is]])
     reference     immaterial: 22.706 from `scan_01`, 22.739 from `scan_00`,
                   a 0.033 spread, and the GFN2 ordering flipped - the
                   reactant region is FLAT at DFT (¶347)
@@ -106,12 +112,28 @@ free energy**. CphA's ~14 kcal/mol is a PMF, and Melia 2015 measures PE − FE a
 
 ## What ¶347 leaves open
 
-**22.71 is not the publishable number.** `docs/qm-levels.md` step 4 asks for
-single points at a **larger basis** for the final energies (its worked example
-names def2-tzvpd); `*sp_only` carries only `sp_cores: 64`, so functional and
-basis fell to the library default. The number answers ¶308's "a total, not a QM
-energy" and its GFN2 objection, and is at ¶215's benchmark level, but it is not
-step 4.
+**¶347's 22.71 was measured off the maximum, and step 4 has now run.** The
+def2-SVP grid was completed in ¶369 and the profile has a clean single top at
+**`scan_12`, +24.535**, monotone up to it and monotone down after: scan_10
++19.933, scan_11 +22.706, **scan_12 +24.535**, scan_13 +22.955, scan_14 +19.844,
+scan_15 +15.306. So 22.71 was a **lower bound** taken at GFN2's maximum rather
+than DFT's, which is the ¶367 correction, and the two points ¶367 could only
+mark provisional came back identical to their provisional values.
+
+`docs/qm-levels.md` step 4 - single points at a larger basis - is therefore
+closed: **30.133 kcal/mol at wb97x-v/def2-TZVPD**, `tz12` against `tz01`
+(¶369). `tz11`'s 28.01 was the same off-maximum error one basis up, and the
++2.12 the top gained from scan_11 to scan_12 at def2-TZVPD tracks the +1.83 the
+def2-SVP series gave for the identical move, which is the consistency check that
+makes the pair believable rather than two separate numbers.
+
+**And 30.133 is an UPPER bound, which has to be said whenever it is quoted.** It
+is a DFT energy on a GFN2 geometry, and the two surfaces differ by 8.18-14.45
+kcal/mol along this path, so relaxing on the DFT surface can only lower the top
+([[gfn2-and-dft-disagree-about-where-the-maximum-is]]). Against it, the grid
+spacing is 0.145 Å, so the true path maximum lies within ±0.0725 Å of scan_12
+and is at least as high as measured - a smaller push the other way. "About 30,
+upper-bounded" is the defensible statement; "30.133" alone is not.
 
 **And the tetrahedral intermediate is a separate question from the barrier.**
 `scan_15`'s MM term is **-13.586 kcal/mol, 88.8% of that point's total**, and the
@@ -134,8 +156,21 @@ to **15.306** at DFT, its well below the top shrinking 13.676 → 7.400.
 
 It does not say the scan's points are relaxed - they are not, and `saddle1`
 measured by how much. It says the unrelaxed part is far-field and common to them,
-so it cancels. It says nothing about leg 2, which has no barrier to score:
-`ringopen` climbs monotonically to 53.03 kcal/mol with no interior maximum.
+so it cancels.
+
+**Leg 2 now HAS a barrier to score, which it did not when this node was
+written.** `ringopen`'s monotonic 53.03 kcal/mol was the cost of an
+un-neutralised amide anion along a coordinate that forbade the proton to move,
+not the absence of a barrier (¶369). On `ringopen_i`'s surface - the same ring
+opening with the proton free - the ridge is **+9.72 kcal/mol** above the relaxed
+reactant basin at GFN2, and the ring-opening-first corner of that same surface
+costs +52.67, reproducing `ringopen`'s own 53.03 to within 0.4 kcal/mol. Leg 2's
+DFT pair `rbar11`/`rbar41` (¶370, jobs 34111732/33) is at
+`wb97x-v/def2-svp` on the same region and charge, so it is directly comparable
+with the +24.535 above. **Its bound runs the opposite way**: the ridge is one
+grid point at 0.282 Å spacing, so leg 2's barrier is a LOWER bound while leg 1's
+is an upper one, and a comparison that does not say so is not a comparison
+([[question-what-protonates-the-leaving-nitrogen]]).
 
 ## What ¶351 adds: the number has a sign
 
@@ -147,9 +182,11 @@ So the path is the right path. But the hydroxide pays 2.8 Å of travel and 67° 
 angle correction to get there, from a reactant whose body sits 6.11 Å from
 7UHI's experimental mode, and that reorganisation is inside the barrier.
 
-**22.71 kcal/mol is therefore an upper bound, not a central estimate**, which is
-consistent with ¶334 placing it at the top of Ryde's 24-study spread and above
-Lai 2025's NDM-1 18.62. A better-anchored Michaelis complex should give a lower
+**The barrier is therefore an upper bound, not a central estimate** - for this
+reason as well as the GFN2-geometry one above - which is consistent with ¶334
+placing it at the top of Ryde's 24-study spread and above Lai 2025's NDM-1
+18.62. (¶351 said this of 22.71; it holds of **24.535** and **30.133**, and
+more strongly, since both are higher.) A better-anchored Michaelis complex should give a lower
 barrier on the same mechanism.
 
 ## Supported by

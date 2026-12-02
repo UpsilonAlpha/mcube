@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶352]
-checked: [¶352]
+entries: [¶352, ¶369]
+checked: [¶352, ¶369]
 ---
 
 # No proton donor reaches transfer geometry at the leaving nitrogen, on either leg
@@ -69,6 +69,18 @@ not let it.** It does not establish that none can
 **So `ringopen`'s monotonic climb to 53.03 kcal/mol is the cost of an
 un-neutralised amide anion, not a barrier**, and its lack of an interior maximum
 is not evidence that ring opening has none.
+
+**¶369 confirmed that directly, on the same surface.** `ringopen_i` adds the
+proton coordinate this node said was missing and nothing else - same region,
+same 129 QM atoms. On it, the ring-opening-first corner costs **+52.67
+kcal/mol**, reproducing the 53.03 above to within 0.4, while the path that lets
+the proton move crosses at **+9.72**. The 53.03 was therefore measuring exactly
+what this node predicted it was measuring: the price of holding an anion that
+has nowhere to put its charge. And the donor turned out to be **none of the
+candidates enumerated here** - it is the nucleophile's own H03, which this node
+recorded as "geminal, recedes" because a coordinate that forbids the proton to
+move necessarily shows it receding
+([[question-what-protonates-the-leaving-nitrogen]]).
 
 ## What it does not say
 

@@ -1,11 +1,54 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357]
-checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370]
+checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
+
+## ¶369: HYPOTHESIS ii IS NOW COMPUTED, AND IT IS THE ONE THAT RUNS
+
+Both candidate routes were put on the same grid shape and only one produced a
+readable surface.
+
+    route                            surface            ridge (GFN2)
+    ii  H03 -> N1x intramolecular    continuous,         **+9.72 kcal/mol**
+        (`ringopen_i`, 129 QM at)    72/72 converged
+    iii water relay -> N1x           70.6 kcal/mol step   NOT READABLE
+        (`ringopen_h`, 132 QM at)    between adjacent
+                                     grid points
+
+On hypothesis ii's surface the minimum-energy path is **protonate N1x first,
+then open the ring downhill**: the ridge stands +9.72 above the relaxed reactant
+basin and the product sits **-14.02** below it. Opening the ring first costs
+**+52.67** from the same reference, which reproduces `ringopen`'s independently
+measured 53.03 to within 0.4 kcal/mol - so the surface is on the same footing as
+the earlier 1D scan rather than a new one, and the 53.03 is confirmed as the
+cost of forcing the wrong order.
+
+Hypothesis iii is **untested, not refuted**
+([[the-hypothesis-iii-scan-is-discontinuous]]). Its coordinate failed.
+
+**The 9.72 is not quotable.** It is GFN2, which is out by 8.18-14.45 kcal/mol
+along leg 1 and disagrees with DFT about where a maximum even sits
+([[gfn2-and-dft-disagree-about-where-the-maximum-is]]). The DFT pair `rbar11`
+(basin) and `rbar41` (ridge) is submitted at `wb97x-v/def2-svp` on the same
+region, charge and resources as leg 1's `bar` series, so leg 2's barrier will be
+directly comparable with leg 1's +24.535 (¶370, jobs 34111732/33). Both
+structures were checked to be the same 47979-atom system first.
+
+**And the two legs' bounds run in opposite directions**, which any comparison
+has to state: leg 1's is an UPPER bound (DFT energy on a GFN2 geometry), leg 2's
+a LOWER one (the ridge is a single grid point at 0.282 Å spacing). A conclusion
+that step 4 is rate-limiting needs a gap wider than that slack.
+
+**This question therefore stays `open` but is no longer uncomputed.** What is
+still missing is the DFT number, not a route.
+
+**The candidate-set work below stands as written, and ¶369 explains why it read
+the way it did.** Every donor it enumerated was located along a coordinate that
+forbade the proton to move; hypothesis ii needed no donor at all.
 
 **STILL OPEN, but ¶352 replaced guessing with a measured candidate set** -
 enumerated with `donors_near.py` over both legs rather than monitored, so a donor

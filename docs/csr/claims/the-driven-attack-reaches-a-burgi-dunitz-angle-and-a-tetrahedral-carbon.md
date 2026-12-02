@@ -59,8 +59,9 @@ It says nothing about the pose. The reactant's meropenem centroid is still
 ([[aspxtb8-is-substrate-bound-but-not-a-near-attack-complex]]), and the 2.8 Å of
 hydroxide travel and 67° of angle change measured here are the reorganisation
 ¶281 predicted would inflate any barrier computed from this reactant. That cost
-is inside the 22.71 kcal/mol, so the number is an **upper bound with a known
-sign** - not evidence against the path
+is inside the barrier, so the number is an **upper bound with a known
+sign** - not evidence against the path. (22.71 when written; **24.535** at
+def2-SVP and **30.133** at def2-TZVPD since ¶369)
 ([[the-barrier-is-scored-along-the-scan]]).
 
 It also says nothing about leg 2, whose coordinate has no proton source, and

@@ -97,7 +97,8 @@ it enters whole and boundary-excluded, with no link atom.
 
 **The surface is therefore NOT `ringopen`'s.** One water in the QM region makes
 this a different surface, so energies from the grid **cannot be subtracted from**
-leg 1's 22.71 or `ringopen`'s 53.03 - that is the two-surfaces bug (207), and the
+leg 1's barrier (22.71 when written, **24.535** since ¶369) or `ringopen`'s
+53.03 - that is the two-surfaces bug (207), and the
 only defence is to declare it. The grid still answers its own question, because
 *"does the proton come over, and is the step concerted or stepwise"* is read off
 the SHAPE of the surface and needs no external reference. The total barrier from

@@ -679,7 +679,7 @@ Every one of these was a *reading* failure, not a computing failure.
 
 ## 4. The plan (audit `audit-2026-11-02.md`, adopted in ¶178)
 
-### 4z. THE MECHANISM CHAIN, as of 2026-11-26 — read this before touching leg 1
+### 4z. THE MECHANISM CHAIN, as of 2026-12-02 — read this before touching leg 1
 
 The one place the live chain is stated. Rewritten after ¶335-¶337 **abandoned
 the NEB**, corrected at ¶341, ¶344, ¶345, ¶346 and ¶347; if it disagrees
@@ -731,6 +731,8 @@ max_memory 104857 MB` (102.4 GiB, 80% of 128G), the formula carries **one zinc**
 decomposition holds. **DO NOT `git pull` in `$CSROUT/mcube` until these finish** -
 Bunya is at 915c8ed and `src/mcube/*.py` is imported live by four running jobs.
 **¶347: ALL FOUR COMPLETED AND LEG 1 HAS A DFT BARRIER OF 22.71 kcal/mol**
+[**SUPERSEDED ¶369: 24.535 at def2-SVP, 30.133 at def2-TZVPD.** 22.71 was read
+at `scan_11`, GFN2's maximum, before the grid either side of it was scored.]
 (95.0 kJ/mol) at wb97x-v/def2-SVP/MM on 129 QM atoms, against GFN2's 14.53, so
 DFT is 1.563× steeper. ¶317's identity is exact in all four (QM+MM-total =
 0.000e+00 Eh). **The reference choice is immaterial - 0.033 kcal/mol** between
@@ -748,7 +750,11 @@ not 13.6. The intermediate moves from 0.854 (GFN2) to **15.306** kcal/mol, its
 well below the top shrinking 13.676 → 7.400, which is where leg 2 now starts.
 **22.71 IS NOT THE PUBLISHABLE NUMBER:** `qm-levels.md` step 4 asks for a larger
 basis (its example, def2-tzvpd) and `*sp_only` carries only `sp_cores: 64`, so
-functional and basis fell to the library default. **Resources, corrected a third
+functional and basis fell to the library default. [**¶369 CLOSES THIS**: step 4
+has run and the number is **30.133 kcal/mol** at wb97x-v/def2-tzvpd. And 22.71
+was not even the def2-SVP barrier - it was measured at GFN2's maximum, not
+DFT's; the def2-SVP barrier is **24.535** at `scan_12`. See the ¶369 paragraph
+at the end of this section.] **Resources, corrected a third
 time and now measured on these jobs: 58.8-67.0% efficiency (mean 63.6%) at 64
 cores**, so ~48 is the right ask - not the 64 used, and not the 24-32 that
 `running-on-bunya.md` recommends for a 119-atom job at a different functional.
@@ -809,6 +815,9 @@ exactly what mcube's "sp uses about 32" warning means - while the table's 24-32
 is in thread units, so table and tool differ by 2× and **neither states its
 units**. The pair now running, same 64 threads on 2.39× the work, is what
 resolves it. No energy exists yet; 22.71 is still the def2-SVP value.
+[**SUPERSEDED ¶367/¶369**: the def2-SVP barrier is **24.535** and the
+def2-TZVPD barrier is **30.133**, both at `scan_12`. 22.71 was taken at
+`scan_11`, which is GFN2's maximum and not DFT's.]
 
 **¶351: THE ATTACK GEOMETRY IS MEASURED ALONG THE PATH AND THE FIRST STEP IS
 SOUND.** `scan`'s `monitor` takes atom PAIRS, so it records distances only, and
@@ -826,8 +835,9 @@ ANSWERED yes, on its own stated exit condition, from a scan that finished
 2026-11-21 - **the argument had been re-derived five times from reactant geometry
 while the path sat on disk.** ¶281's reorganisation warning is **half confirmed**:
 the hydroxide travels 2.8 Å and 67° before the bond forms, so that cost is inside
-the 22.71 and **22.71 is an UPPER BOUND with a known sign**, consistent with ¶334
-placing it at the top of Ryde's spread. The pose is still 6.11 Å from 7UHI's
+the barrier and **the barrier is an UPPER BOUND with a known sign**, consistent
+with ¶334 placing it at the top of Ryde's spread. [22.71 when written;
+**24.535 / 30.133** since ¶369, so the argument holds more strongly.] The pose is still 6.11 Å from 7UHI's
 mode, so a better-anchored reactant should give a lower barrier, not a different
 mechanism. Untouched: the composite route (¶283) gets 2.63 Å at 83.6° for free and
 has never been run, and leg 2 still has no proton source.
@@ -886,7 +896,9 @@ their largest barrier**. See `retractions.md`.] **Kandhan 2026 is a negative con
 coordinate at all, no TS, no frequencies, no barriers.
 
 **¶356: LEG 1'S STEP-4 BARRIER IS 28.01 kcal/mol, AND THE DONOR IS SETTLED ON A
-MEASUREMENT.** `sp_tz01`/`sp_tz11` both COMPLETED: at wb97x-v/def2-tzvpd/MM the
+MEASUREMENT.** [**28.01 IS SUPERSEDED BY ¶369: it is 30.133**, because `tz11`
+sits at GFN2's maximum and `tz12` at DFT's. The donor half of this heading
+stands.] `sp_tz01`/`sp_tz11` both COMPLETED: at wb97x-v/def2-tzvpd/MM the
 barrier is **28.01 kcal/mol** (QM +31.90, MM **-3.89**), so def2-SVP's 22.71 rises
 5.30 and **the QM term carries all of it**. The MM term reproduces ¶347's -3.887
 to three decimals, which it must - it depends on the two geometries and not the
@@ -953,8 +965,12 @@ section on this arm sets it, so every scan and minimisation here is **GFN2-xTB**
 53.03 is GFN2 on the same surface and comparable, while **22.71 and 28.01 are DFT
 single points on GFN2 geometries**. `ringopen_i` therefore needs its own `sp`
 pair before it can be set beside them, and ¶347's 1.563x GFN2->DFT factor was
-measured on leg 1 only.] Both it and `attackmin_w` pass both gates at 763bce8; **neither is
-submitted, the submit having been refused by this session's permission mode**.
+measured on leg 1 only.] Both it and `attackmin_w` pass both gates at 763bce8.
+[**BOTH HAVE SINCE RUN AND THE `sp` PAIR IS SUBMITTED (¶369, ¶370)**:
+`ringopen_i` COMPLETED 05:12:56 with all 72 points converged, and `rbar11` /
+`rbar41` (jobs 34111732/33) are the `sp` pair this bracket asked for. ¶347's
+1.563x factor is itself withdrawn as a framing - the two methods put the maximum
+at different points, so a ratio of their maxima is not a ratio of anything.]
 **The dependency chain is now explicit: free energies need sampling, sampling
 needs a cheap Hamiltonian, and that needs P1 - designed at ¶188 and never run.
 P1 is the gate**, and ¶234's "long QM/MM is only practical at xTB" is Kalita's
@@ -1176,7 +1192,14 @@ and Levina 2020 on **L1, a B3**, using this exact protocol.
                        interior maximum. `scan_SET_FROM_CSV.pdb` stays unset.
                        Chemically this is C-N cleavage to an amide ANION with no
                        proton delivered - ¶1's question 1 - and more scan range
-                       does not fix it. No decision taken
+                       does not fix it. No decision taken.
+                       [**¶369: the diagnosis was right and the fix was a
+                       coordinate, not more range.** `ringopen_i` adds the
+                       proton axis and has an INTERIOR ridge at +9.72 kcal/mol
+                       over its relaxed basin, with its own
+                       ring-opening-first corner at +52.67 reproducing the
+                       53.03 here. `saddle2` stays abandoned - the barrier
+                       comes off the surface, not a saddle optimisation]
 
     ABANDONED, kept on disk and in site.yaml as the record of what was measured
     reactmin9    DONE  33317685, 61 steps.  -439.97112777  (xtb -198.60188166,
@@ -1292,6 +1315,46 @@ production system puts R, K, Arg229 and Q **all in MM** so the set can be
 decomposed consistently, or whether the roles are done by computational
 mutagenesis, changes what gets built — so it must be decided *before* the
 equilibration.
+
+**¶369 / ¶370: BOTH LEGS NOW HAVE A COMPUTED BARRIER, AND THESE ARE THE LIVE
+NUMBERS.** Six jobs read 2026-12-02. Every `sp` log's own `Label:` was checked
+against its intended structure and all eleven report the identical system
+formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
+
+    LEG 1  nucleophilic attack, `scan_attack`
+      def2-SVP   scan_00 -0.033  scan_01 0  scan_10 +19.933  scan_11 +22.706
+                 **scan_12 +24.535 = the maximum**  scan_13 +22.955
+                 scan_14 +19.844  scan_15 +15.306
+      def2-TZVPD tz01 0, tz11 +28.009, **tz12 +30.133** <- step 4, publishable
+      bound      UPPER: a DFT energy on a GFN2 geometry, and the two surfaces
+                 differ by 8.18-14.45 kcal/mol along this path. Quote it as
+                 "about 30, upper-bounded", never as 30.133 alone.
+
+    LEG 2  ring opening with the proton free, `scan_ringopen_i` (hypothesis ii)
+      GFN2       ridge **+9.72** over the relaxed basin; product **-14.02**;
+                 ring-opening-first corner +52.67, which reproduces
+                 `ringopen`'s 53.03 to within 0.4 and validates the surface
+      DFT        `rbar11` / `rbar41`, jobs 34111732/33, wb97x-v/def2-svp on the
+                 same region and charge as the `bar` series - PENDING
+      bound      LOWER: the ridge is one grid point at 0.282 Å spacing
+
+**The two bounds run in opposite directions and a comparison that does not say
+so is not a comparison.** A conclusion that step 4 is rate-limiting needs a gap
+wider than that combined slack.
+
+**Leg 2's route is decided on shape, and the alternative is untested rather than
+refuted.** `ringopen_h` (hypothesis iii, the water relay) ran its full grid and
+has a **70.6 kcal/mol step between two adjacent points**, 0.12 Å apart, so its
+rows sit on different branches and no barrier can be read from it. The mechanism
+was not tested; the coordinate failed. Saying otherwise would repeat ¶361's
+error of asserting what the instrument's own failure hid.
+
+**What this does NOT change.** No saddle optimisation, no frequencies, no IRC,
+on either leg - that limitation is unchanged and stated. GFN2 energies remain
+unquotable here. The mutant arm has still not started: it waits on
+`dmcsr_mich_metal.pdb` reaching `/scratch/user/uquadhik/`, which cannot travel
+by git because `mcube` is public and the file derives from an unpublished
+crystal structure (¶368).
 
 ### The blind-prediction protocol (¶178)
 
@@ -1489,7 +1552,7 @@ built; offered.
 | **What protonates the leaving nitrogen?** Still open, but ¶352 replaced guessing with a measured candidate set. **In:** HOH D:1902 (the only improving contact, 3.243 -> 2.502 A, 112 -> 128 deg), HOH D:2550 (nearest throughout but locked at 120 deg), the Zn1 position the attack vacates (where NDM-1's W2 binds, Das & Nair 2017), Ser186 HG (best angle anywhere, 150.8 deg, but 4.016 A out). **Out:** the nucleophile's own H03 (2.460 A at 79.6 deg - geminal on C4x, a 1,3-shift through a four-membered ring), meropenem's 6-alpha-hydroxyethyl (recedes to 4.024 A), Lys226 (never inside 6 A, reproducing ¶107). And three things fail together as the ring opens: the metal abandons the nitrogen (3.899 -> 5.064 A), both substrate oxygens leave the zinc, and the water that reaches the metal is 5.052 A from N1x | **¶353: the method is settled and it is a 2D relaxed scan** - `scan.py` already does 2D, `michaelis2d` already ran one here, and Ackerman & Gatti 2013 (PMC3556986) publish exactly this for **CphA, mono-zinc, with a carbapenem**: coordinates *"The C_BIA-O_BIA/WAT1, HN_BIA-N_BIA distances"*, 12 kcal/mol, no frequencies, limitation stated in their own words. Coordinate 1 = C4x-N1x, coordinate 2 = Hw-N1x, donor water into QM via `extra_qm_residues`, `charge: 2` unchanged at every grid point. **Caveat on ¶352's own candidate set: all three waters were located along a coordinate that forbids the proton to move**, so their angles are not verdicts - ¶351's 40.4° → 107.3° is the precedent. **D:2550 first** (2.654 A at the intermediate), D:1902 second | nothing measured; the route is chosen (water at the vacated Zn, user 2026-11-30), the section is unwritten and unsubmitted |
 | **ANSWERED (¶200): no.** 50 ps of GFN2 puts O1x inside 2.5 A in 10% of frames against MM's 97.9%, and it visits the sphere and leaves rather than being held. With ¶198's dd = -5.92 and DFT's +8.75 the contact is an MM artefact. The paper's Michaelis complex does **not** have the hydroxyethyl on the metal | - | nothing |
 | ~~Does meropenem's 1-hydroxyethyl OH really coordinate the zinc, or is the 2.06 A an MM collapse?~~ | QM/MM from this frame and let GFN2 choose, OR restrain O1x out and re-run `eq5` to see whether OH-Zn-O2x opens past 107 degrees. The two answers differ in what the paper's Michaelis complex IS, so this is not a tuning question (¶197) | nothing |
-| **ANSWERED YES (¶351): a Burgi-Dunitz attack angle DOES coexist with the carbonyl on the same zinc, because the zinc swaps ligands.** Measured along all 16 `scan_attack` frames with `attack_geom.py`: Nu-C=O **40.4 -> 91.0 at the maximum -> 107.3 deg** at the intermediate, inside the 95-120 window; the carbon pyramidalises to **323.6 deg**, past ideal sp3's 328.4; C4x-N1x 1.368 -> 1.485 A; and **Zn-O01 1.782 -> 2.361 while Zn-O2x 2.242 -> 1.862** - the metal releases the nucleophile and takes the oxyanion. **No trans arrangement occurs anywhere on the path**, so ¶200's "105 deg requires them trans" - withdrawn on the literature by ¶201 §2 and previously still stated in this row - is dead by measurement too. ¶201 §2's angle-versus-distance extrapolation is retired with it: ours reaches 95 deg at **1.885 A**, not the extrapolated 2.47-2.69 | - | nothing. What remains is that the reactant is 6.11 A from 7UHI's mode, so 22.71 is an upper bound (¶351) |
+| **ANSWERED YES (¶351): a Burgi-Dunitz attack angle DOES coexist with the carbonyl on the same zinc, because the zinc swaps ligands.** Measured along all 16 `scan_attack` frames with `attack_geom.py`: Nu-C=O **40.4 -> 91.0 at the maximum -> 107.3 deg** at the intermediate, inside the 95-120 window; the carbon pyramidalises to **323.6 deg**, past ideal sp3's 328.4; C4x-N1x 1.368 -> 1.485 A; and **Zn-O01 1.782 -> 2.361 while Zn-O2x 2.242 -> 1.862** - the metal releases the nucleophile and takes the oxyanion. **No trans arrangement occurs anywhere on the path**, so ¶200's "105 deg requires them trans" - withdrawn on the literature by ¶201 §2 and previously still stated in this row - is dead by measurement too. ¶201 §2's angle-versus-distance extrapolation is retired with it: ours reaches 95 deg at **1.885 A**, not the extrapolated 2.47-2.69 | - | nothing. What remains is that the reactant is 6.11 A from 7UHI's mode, so the barrier is an upper bound (¶351; 22.71 then, **24.535 / 30.133** since ¶369) |
 | ~~Is the 56 degree attack angle fixable by geometry alone?~~ **superseded by the row above (¶200): a genuinely four-coordinate sphere was reached and the angle still closed, to 28.9 deg** | an OD1-O01 restraint plus O1x held out; if the angle still will not open with the carbonyl at 2.6, `carbonyl_on_metal` itself is in doubt rather than the structure | the question above |
 | Is the N-terminal truncation question material? | residues 1–14 are modelled from no experimental coordinates, 9–13 Å from the zinc | unresolved, a referee will ask |
 
@@ -1497,7 +1560,15 @@ built; offered.
 
 ## 6. What is publishable now
 
-**Nothing mechanistic.** Two structural results and a methods paper.
+**A mechanism now has numbers, but it is not finished and nothing is being
+written yet** (the user's standing rule: writing comes once the method is
+finalised). As of ¶369/¶370 both legs have a computed potential-energy barrier
+- leg 1 at step 4's basis, leg 2 pending its DFT pair - with the bounds and the
+missing pieces stated in §4z. What is **not** available: a verified transition
+state on either leg, any free energy, and the mutant arm, which has not started.
+So the list below is what stands on its own today, not the paper.
+
+Two structural results and a methods paper.
 
 1. **Zn2 is vacant in wild-type CSR-1**, from the `SEQADV` argument above.
 2. **CSR-1's Zn1 site measured against the B3 references**, including the

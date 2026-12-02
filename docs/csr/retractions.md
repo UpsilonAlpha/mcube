@@ -916,3 +916,35 @@ case: GFN2 prefers `on` by 1.0 and DFT by 0.5, so dd = +1.0 - +0.5 = +0.5.
 value is **-5.92 kcal/mol**, so the conclusion the uncorrected docstring would
 have produced is the exact reverse of the truth. This is why a sign convention
 gets a worked toy case next to it and not a sentence.
+
+## ¶347 / ¶356 - "leg 1's barrier is 22.71 kcal/mol at def2-SVP and 28.01 at def2-TZVPD", and ¶347's "GFN2 gave 14.53, so DFT is 1.563x steeper"
+
+**Superseded ¶367, closed ¶369, 2026-12-02.** Both barriers were measured at
+`scan_11`, which is **GFN2's maximum and not DFT's**. The def2-SVP grid was only
+partly scored when 22.71 was quoted; completing it (jobs 34018940/41/42/43) gives
+a clean single top one point further along:
+
+    scan_00 -0.033   scan_01 0   scan_10 +19.933   scan_11 +22.706
+    **scan_12 +24.535**   scan_13 +22.955   scan_14 +19.844   scan_15 +15.306
+
+**So the def2-SVP barrier is 24.535 and the def2-TZVPD barrier is 30.133**
+(`tz12` against `tz01`, job 34026546). 22.71 and 28.01 were **lower bounds**, and
+both were quoted as the barrier - 28.01 in a heading. The +2.12 the top gains
+from scan_11 to scan_12 at def2-TZVPD tracks the +1.83 the def2-SVP series gives
+for the identical move, which is the check that makes the replacement pair
+believable rather than two unrelated numbers.
+
+**And ¶347's "1.563x steeper" is withdrawn as a framing, not merely as a
+conversion.** ¶357's entry above already says it "was measured on leg 1 only and
+is not a conversion to apply"; that was too generous. The two methods put the
+maximum at **different geometries**, so 22.71/14.53 is a ratio of two numbers
+measured at two different points and is not a ratio of anything. What is
+measurable is the DFT-minus-GFN2 difference point by point, and it **grows**
+along the path - +6.17, +8.18, +10.74, +11.91, +14.45 - so no single factor
+exists to quote
+(`claims/gfn2-and-dft-disagree-about-where-the-maximum-is.md`).
+
+**The lesson, which is ¶342's in a new place.** A maximum read off a partly
+scored grid is a lower bound, and it was reported as a barrier twice, one basis
+apart, because the grid's shape was assumed from GFN2's. Score the neighbours
+before quoting a maximum.

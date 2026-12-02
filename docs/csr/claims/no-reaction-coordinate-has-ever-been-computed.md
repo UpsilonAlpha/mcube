@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶1, ¶17, ¶144, ¶207, ¶308, ¶339, ¶341, ¶344]
-checked: [¶144, ¶341, ¶344]
+entries: [¶1, ¶17, ¶144, ¶207, ¶308, ¶339, ¶341, ¶344, ¶369]
+checked: [¶144, ¶341, ¶344, ¶369]
 ---
 
 # No reaction coordinate has ever been computed in this project
@@ -37,8 +37,25 @@ optimisation, no frequencies and no IRC, because a free TS optimisation at 8 Å
 in this system drains the far field in preference to climbing. ¶334 evidenced
 that about a third of MBL mechanism papers report potential-energy barriers, so
 the quantity is publishable; what is not available is a verified transition
-state. **Leg 2 is untouched by this and has no barrier at all** - `ringopen`
-climbs monotonically to 53.03 kcal/mol with no interior maximum (¶341).
+state.
+
+**¶369 brings leg 2 under the same description, and it is no longer
+barrierless.** What this paragraph used to say - "leg 2 is untouched by this and
+has no barrier at all, `ringopen` climbs monotonically to 53.03 kcal/mol with no
+interior maximum (¶341)" - was true of `ringopen` and false of the step.
+`ringopen` drove the ring open along a coordinate that forbade the proton to
+move. With the proton coordinate added and nothing else changed, `ringopen_i`'s
+surface has an interior ridge **+9.72 kcal/mol** over its relaxed basin and a
+product **14.02** below it, all 72 points converged, and its own
+ring-opening-first corner reproduces the 53.03 to within 0.4 kcal/mol
+([[question-what-protonates-the-leaving-nitrogen]]).
+
+So **both legs now have a computed reaction coordinate** and both will report
+adiabatic-mapping potential-energy barriers. This node's claim narrows to what
+it was always actually about: **no saddle optimisation, no frequencies and no
+IRC, on either leg** - and on leg 2 the additional caveat that its barrier is
+read off a 0.282 Å grid, so it is a lower bound
+([[gfn2-and-dft-disagree-about-where-the-maximum-is]]).
 
 **The diagnosis worth keeping** (¶207): each blocker was investigated on its
 own terms rather than as a question about the endpoint. Asp92's coordination
