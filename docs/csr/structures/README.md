@@ -5,6 +5,33 @@ belong on Bunya, where they are inputs to further jobs. This directory is for
 having them to hand locally (PyMOL, measurement, figures), not for version
 control.
 
+## Which repo a structure belongs in
+
+**Library holds reference structures; simulation work stays in mcube.** The
+user's rule, 2026-12-02. A crystal structure, a PDB-deposited reference, an
+experimental coordinate set - those live in the private `UpsilonAlpha/Library`
+checkout under `University/Year1/Structures/CSR`. Anything this pipeline
+*produced* - minimised frames, scan points, built complexes, transferred poses -
+belongs here, under `mcube`, whatever its provenance.
+
+`dmcsr_mich_metal.pdb` and `dmcsr_mich_pocket.pdb` are therefore **here**: they
+are builds, not references. The crystal they were built from,
+`dmCSR_2metal.pdb`, is the reference and lives in Library.
+
+**And that is why the GitHub route cannot carry them.** `mcube` is a PUBLIC
+repo. The transport described below - `*_nowat.pdb` tracked, pushed on Bunya,
+pulled here - publishes whatever rides it. `dmcsr_mich_*.pdb` are derivatives of
+an unpublished in-house crystal structure, so they are held by
+`.gitignore:11  docs/csr/structures/*.pdb` and **must not be given a name that
+the `!*_nowat.pdb` exception lets through**. The first build was called
+`dmcsr_mich_nowat.pdb` and that exception would have committed it.
+
+Moving them into Library is not the way out of this, because it puts simulation
+output in the reference repo and breaks the rule above. They stay here,
+gitignored, and reach Bunya by upload through the code-server explorer into
+`/scratch/user/uquadhik/` - the same manual step the solvated frames need at the
+end of this file, for the same reason.
+
 ## What is here, pulled through the code-server read route
 
 | file | source on Bunya | what it is |

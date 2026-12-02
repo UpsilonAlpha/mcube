@@ -23278,6 +23278,80 @@ mechanism is reported as, and it has just moved up 1.83 kcal/mol at def2-SVP wit
 the step-4 value pending. Nothing else measured today changes a conclusion in the
 paper; this does.
 
+¶368 - which repo a structure belongs in, and why that settles the transport
+================================================================================
+
+The user, 2026-12-02: **"Library stores reference structures, simulation work
+should stay in mcube."** Recorded as the rule it is, because it decides where
+every future coordinate file goes and it cut across what I had just done.
+
+    REFERENCE  crystal structures, PDB depositions, experimental coordinates
+               -> UpsilonAlpha/Library (PRIVATE), University/Year1/Structures/CSR
+    SIMULATION anything this pipeline produced - minimised frames, scan points,
+               built complexes, transferred poses
+               -> UpsilonAlpha/mcube (PUBLIC), docs/csr/structures/
+
+`dmcsr_mich_metal.pdb` and `dmcsr_mich_pocket.pdb` are **builds**, so they stay
+in mcube. `dmCSR_2metal.pdb`, the crystal they were superposed onto, is the
+reference and is already in Library.
+
+## WHAT I GOT WRONG AND WHAT IT COST
+
+Asked how the mutant build would reach Bunya, I noted correctly that the public
+repo cannot carry it, and then proposed Library as the home on the strength of
+one fact - that Library is private - without asking what Library is *for*. I
+moved both files there. The user corrected it in the same turn and they went
+back; `git status` on Library's `Structures/CSR` is clean, both files are
+gitignored in mcube again (`.gitignore:11 docs/csr/structures/*.pdb`), and
+nothing was committed or pushed anywhere, so the cost was two `mv` commands.
+
+**The error was treating a repo's visibility as its purpose.** "Private" answered
+the question I had in front of me - how to keep unpublished coordinates off the
+internet - and I let that stand in for whether the file belonged there. A
+directory is not a security tier. Had it gone in and been committed, the
+reference repo would now hold simulation output and the rule would have been
+quietly broken by the fix for an unrelated problem.
+
+Noted and **not acted on**: `Structures/CSR` already holds `csr_aspxtb8_nowat.pdb`
+and `csr_prodpull_nowat.pdb`, both tracked, and both are our own simulation
+frames rather than references. By the rule as stated they are misfiled. That is
+the user's call, not a thing to tidy unasked, and it is not evidence against the
+rule - it is probably what prompted stating it.
+
+## THE TRANSPORT QUESTION IS NOW CLOSED, NOT SOLVED
+
+With the mutant builds staying in a public repo and necessarily gitignored, the
+GitHub route **cannot** carry them. That route is real and is what
+`docs/csr/structures/README.md` documents - `*_nowat.pdb` tracked, pushed on
+Bunya, pulled here, `.gitattributes` marking `*.pdb -text` so a round trip is
+byte-identical - and it is exactly the route that must not be used here, because
+riding it publishes the file. The `!*_nowat.pdb` exception is the live hazard:
+the first build was named `dmcsr_mich_nowat.pdb` and would have been committed.
+
+So `dmcsr_mich_metal.pdb` reaches Bunya by **upload through the code-server
+explorer into `/scratch/user/uquadhik/`**, the same manual step the full
+solvated frames already need, for the same reason: there is no SSH private key
+on this machine. Written into the README beside the route it must not use, so
+the next person to look for a transport finds the prohibition in the same place
+as the mechanism.
+
+**Everything else on the mutant arm does travel by git.** `build-mutant.py`,
+`dm-config.py` and `region_charge.py` are committed on `fix/pipeline-review`, so
+`git -C /scratch/user/uquadhik/mcube pull --ff-only` is all the Bunya side needs
+for the code. One structure file is the whole manual step.
+
+## A LINE-ENDING TRAP IN LIBRARY, FOUND IN PASSING AND LEFT ALONE
+
+Library has `core.autocrlf = true` and its `.gitattributes` line 1 is
+`. filter=lfs diff=lfs merge=lfs -text` - a pattern that matches a path
+component named `.`, so it matches nothing and no attribute applies to anything.
+`git check-attr` on a tracked CSR pdb confirms `filter: unspecified`,
+`text: unspecified`. The stored blobs are LF, so a Linux checkout is correct and
+the two CSR frames are not damaged. But Library has none of the `*.pdb -text`
+protection mcube added deliberately, so a coordinate file committed there from
+Windows is not guaranteed to round-trip byte-identically. Not changed - it is the
+user's repo config and no file needs it today.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
