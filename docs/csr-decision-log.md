@@ -23352,6 +23352,84 @@ protection mcube added deliberately, so a coordinate file committed there from
 Windows is not guaranteed to round-trip byte-identically. Not changed - it is the
 user's repo config and no file needs it today.
 
+¶369 - all six jobs read: leg 1's maximum confirmed, and leg 2 decided on shape
+================================================================================
+
+2026-12-02. All six COMPLETED. Every `sp` log's own `Label:` was checked against
+the structure it was meant to use, and every one of the eleven single points
+reports the **identical system formula** (O14946 N383 H31231 C1358 Na26 Cl28 S6
+Zn1), so the points are comparable rather than assumed to be.
+
+## LEG 1: scan_12 IS THE MAXIMUM, AND ¶367's TWO PROVISIONAL POINTS HOLD
+
+def2-SVP, relative to `bar01`:
+
+    scan_00   -0.033      scan_12  +24.535   <- maximum
+    scan_01    0.000       scan_13  +22.955
+    scan_10  +19.933      scan_14  +19.844
+    scan_11  +22.706      scan_15  +15.306
+
+A clean single maximum: monotone up to scan_12, monotone down after it. The two
+numbers ¶367 marked `prov` (scan_10, scan_13) came back **identical** to the
+provisional values, and `bar14` - read here for the first time - is +19.844,
+well below the top. **The check ¶367 deferred is therefore passed and the risk
+`tz12` was submitted ahead of did not materialise.**
+
+## THE STEP-4 BARRIER AT THE REAL MAXIMUM: 30.13 kcal/mol
+
+def2-TZVPD, relative to `tz01`: `tz11` +28.009, **`tz12` +30.133**. So the
+28.01 of ¶357 was a lower bound, as stated, and the basis-set increase at the
+true maximum is +2.12 - close to the +1.83 the def2-SVP series showed for the
+same move from scan_11 to scan_12, which is the consistency one wants.
+
+**Two bounds in opposite directions, and neither is closed.** This is a DFT
+energy on a GFN2 geometry, and ¶359 established those surfaces differ by
+8.18-14.45 kcal/mol along this path and **disagree about where the maximum is**.
+Relaxing on the DFT surface can only lower the top, so 30.13 is an **upper
+bound** on the DFT barrier for this path. Against it, the grid spacing is
+0.145 Å, so the true path maximum lies within ±0.0725 Å of scan_12 and is at
+least as high as what is measured - a small push the other way. The honest
+statement is a barrier of **about 30 kcal/mol, upper-bounded**, not 30.133.
+
+## LEG 2: HYPOTHESIS ii WINS, AND HYPOTHESIS iii's SURFACE IS NOT READABLE
+
+Both 2D scans ran the full 6 x 12 grid, 72 points each, GFN2.
+
+**`ringopen_i` (hypothesis ii) is continuous and low.** Relative to its relaxed
+reactant minimum at (C-N 1.605, H03-N1x 2.178):
+
+    lowest ridge crossing  (1.605, 1.332)   **+9.72**
+    product                (2.681, 1.050)   -14.02
+    ring-opening-first     (2.800, 2.460)   +58.94
+
+The path is: **protonate N1x first, then open the ring downhill.** Opening the
+ring first costs +52.67 from the submitted start corner - which **reproduces
+`ringopen`'s own 53.03 to 0.4 kcal/mol**, an independent check that this surface
+is on the same footing as the earlier 1D scan rather than a new one.
+
+Caveat on the 9.72: coordinate 2 is sampled at 0.282 Å, so the ridge is a single
+grid point and the true GFN2 maximum is **at least** 9.72. And GFN2 is not
+quotable here at all (¶359) - this is a shape, not a barrier.
+
+**`ringopen_h` (hypothesis iii) fell off its own surface.** In the first row, at
+fixed H03-N1x 2.596, two adjacent grid points differ by **70.6 kcal/mol**
+(-444.78703 to -444.89957 Eh between C-N 2.561 and 2.681). A restrained scan
+cannot change by 70 kcal/mol in 0.12 Å: the system dropped into a different
+state partway along the row, and every row after it sits on that new branch. The
+reactant row and the rest of the grid are **not mutually comparable**, so no
+barrier can be read from it.
+
+That is a result about the scan, **not** evidence against hypothesis iii. The
+mechanism was not tested; the coordinate failed. Stating otherwise would be the
+¶361 error - asserting a conclusion that the instrument's own failure hid.
+
+**Decision, on shape as the user asked:** leg 2 proceeds on **hypothesis ii**.
+It is continuous, its ridge is low, its product is 14 kcal/mol downhill, and it
+reproduces known work at the one point where it overlaps. The next measurement
+is a DFT `sp` pair at `ringopen_i`'s reactant minimum and ridge crossing, which
+puts leg 2 on leg 1's footing - the existing GFN2 numbers cannot be compared
+with 30.13 and must not be.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
