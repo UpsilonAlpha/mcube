@@ -54,8 +54,7 @@ So **both legs now have a computed reaction coordinate** and both will report
 adiabatic-mapping potential-energy barriers. This node's claim narrows to what
 it was always actually about: **no saddle optimisation, no frequencies and no
 IRC, on either leg** - and on leg 2 the additional caveat that its barrier is
-read off a 0.282 Å grid, so it is a lower bound
-([[gfn2-and-dft-disagree-about-where-the-maximum-is]]).
+read off a 0.282 Å grid, so it is a lower bound.
 
 **The diagnosis worth keeping** (¶207): each blocker was investigated on its
 own terms rather than as a question about the endpoint. Asp92's coordination

@@ -1,9 +1,17 @@
 # Local copies of CSR coordinate files
 
-`*.pdb` here is **gitignored** — these are multi-megabyte solvated frames that
-belong on Bunya, where they are inputs to further jobs. This directory is for
-having them to hand locally (PyMOL, measurement, figures), not for version
-control.
+`*.pdb` here is **gitignored, with no exceptions** — this directory is for
+having frames to hand locally (PyMOL, measurement, figures), never for version
+control. Structures belong on Bunya, where they are inputs to further jobs.
+
+**⚠ THE RULE CHANGED ON 2026-12-02 AND MOST OF THIS FILE DESCRIBES THE OLD
+ONE.** The user: *"don't put structures in the mcube repo going forward - that's
+for the tool only - use something like the binder-physics repo for transferring
+files."* So the git transport described under "How these got here" below is
+**RETIRED**. It is left in place because five structures still travel by it
+historically and the regeneration commands are still correct, but **do not add a
+structure to this repo.** Use a data repo, or the code-server upload for
+anything that must not be published at all.
 
 ## Which repo a structure belongs in
 
@@ -27,10 +35,15 @@ the `!*_nowat.pdb` exception lets through**. The first build was called
 `dmcsr_mich_nowat.pdb` and that exception would have committed it.
 
 Moving them into Library is not the way out of this, because it puts simulation
-output in the reference repo and breaks the rule above. They stay here,
-gitignored, and reach Bunya by upload through the code-server explorer into
-`/scratch/user/uquadhik/` - the same manual step the solvated frames need at the
-end of this file, for the same reason.
+output in the reference repo. Nor do they belong in **this** repo, which is for
+the tool. A **data repo** - binder-physics or one like it - is where a structure
+that needs to travel goes, and anything derived from unpublished crystal
+coordinates needs that repo to be private, or the code-server upload instead.
+
+`dmcsr_mich_metal.pdb` went up by code-server upload on 2026-12-02 and now lives
+at `/scratch/user/uquadhik/CSR/CSR_dm/dmcsr_mich_metal.pdb`, verified
+byte-identical to the local copy by md5 (`fb0de589...`). It stays gitignored
+here.
 
 ## What is here, pulled through the code-server read route
 
@@ -48,12 +61,17 @@ Regenerate `l1_in_relax10.pdb` with, from `CSR_mich/`:
 The ligand residue name is **`MX0`**, not `MOX` — searching for the latter
 finds nothing.
 
-## How these got here: the remote, not a download
+## How these got here: the remote, not a download  [RETIRED 2026-12-02]
+
+**This mechanism is no longer to be used** - see the warning at the top. It is
+recorded because the five tracked files arrived this way and because the
+`.gitattributes` note below still matters to anything that does the same thing
+in a data repo.
 
 Both this machine and Bunya have the same `mcube` checkout and the same GitHub
-remote, so a stripped frame travels by `git push` on Bunya and `git pull` here.
-That is the whole mechanism. `*_nowat.pdb` is **tracked** for exactly this
-reason; full solvated frames, trajectories and `.csv` are not.
+remote, so a stripped frame travelled by `git push` on Bunya and `git pull`
+here. `*_nowat.pdb` was **tracked** for exactly that reason; full solvated
+frames, trajectories and `.csv` never were.
 
 `.gitattributes` marks `*.pdb`, `*.xyz` and `*.cif` as `-text` so no
 line-ending conversion happens and a round-tripped frame is byte-identical.

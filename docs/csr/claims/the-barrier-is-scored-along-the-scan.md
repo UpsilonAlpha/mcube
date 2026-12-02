@@ -80,10 +80,9 @@ region at 0.8 kcal/mol average, 1.6 maximum, and the chemistry here is inside
                   **30.133** at wb97x-v/def2-TZVPD (¶369, job 34026546), which
                   is `docs/qm-levels.md` step 4 and the publishable one
     not steeper   ¶347's "GFN2 gave 14.53, so DFT is 1.563× steeper" is
-                  WITHDRAWN as a framing: the two methods put the maximum at
-                  DIFFERENT POINTS, so a ratio of their maxima is not a ratio
-                  of anything
-                  ([[gfn2-and-dft-disagree-about-where-the-maximum-is]])
+                  WITHDRAWN as a framing (`retractions.md`): GFN2 peaks at
+                  scan_11 and DFT at scan_12, so a ratio of their maxima is a
+                  ratio of two numbers measured at two different geometries
     reference     immaterial: 22.706 from `scan_01`, 22.739 from `scan_00`,
                   a 0.033 spread, and the GFN2 ordering flipped - the
                   reactant region is FLAT at DFT (¶347)
@@ -129,8 +128,9 @@ makes the pair believable rather than two separate numbers.
 
 **And 30.133 is an UPPER bound, which has to be said whenever it is quoted.** It
 is a DFT energy on a GFN2 geometry, and the two surfaces differ by 8.18-14.45
-kcal/mol along this path, so relaxing on the DFT surface can only lower the top
-([[gfn2-and-dft-disagree-about-where-the-maximum-is]]). Against it, the grid
+kcal/mol along this path - growing monotonically as the bond forms, so not an
+offset that referencing removes (¶367, ¶369) - which means relaxing on the DFT
+surface can only lower the top. Against it, the grid
 spacing is 0.145 Å, so the true path maximum lies within ±0.0725 Å of scan_12
 and is at least as high as measured - a smaller push the other way. "About 30,
 upper-bounded" is the defensible statement; "30.133" alone is not.

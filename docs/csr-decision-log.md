@@ -23494,6 +23494,106 @@ comes back well below leg 1, the conclusion is that **step 4 is rate-limiting**
 - but only if the gap exceeds the two bounds' slack, which has to be stated
 rather than waved at.
 
+¶371 - a node withdrawn on the user's challenge, a new repo rule, and the mutant
+structure landing
+================================================================================
+
+## THE GFN2-vs-DFT NODE IS WITHDRAWN, AND IT DUPLICATED THE MAP
+
+¶369's observation went into the argument map as
+`gfn2-and-dft-disagree-about-where-the-maximum-is`. The user, 2026-12-02:
+**"does [it] deserve to be a node? isn't that just a fact? Of course they
+disagree - GFN2 is just a cheap way to equilibrate/scan QM/MM systems, DFT is
+still required for measurements, barrier calculations and so on."**
+
+Right, on the map's own scope rule: nodes are for claims bearing on the thesis,
+and "a cheap method disagrees with an expensive one" is the premise the pipeline
+was built on, not a finding about CSR-1.
+
+**And it was worse than unnecessary - it was a duplicate.** Checking what the
+existing GFN2 nodes held before removing mine:
+`gfn2-overstates-the-metal-coordination-preference` already carries all four
+cluster energies, the -5.9 kcal/mol, the 1.68 factor and ¶187/¶188/¶198 in both
+`entries` and `checked`; `question-does-gfn2-over-coordinate-the-zinc` records
+dd = -5.92 as well. So the one part of my node that was a real measurement was
+**already in the map, twice**, and I re-derived it instead of searching for it.
+`the-hypothesis-iii-scan-is-discontinuous` went the same way for the same
+reason - a scan that fell off its surface is operational history, which the
+README says stays in the log.
+
+Both files deleted, their five inbound wikilinks repaired in place (the prose
+each one carried stands; only the link went), and the validator is back to **34
+notes, no findings** - exactly where it started. The surviving numbers live in
+`the-barrier-is-scored-along-the-scan` and
+`question-what-protonates-the-leaving-nitrogen`, which is where a reader looking
+for leg 1's barrier or leg 2's route would actually look.
+
+**The rule for next time:** before adding a node, grep the claims directory for
+the measurement, not just for the conclusion. ¶361's lesson was about asserting
+an absence from a truncated listing; this is the same failure with no listing at
+all - I never checked.
+
+## STRUCTURES DO NOT GO IN THE mcube REPO
+
+The user, same day: **"don't put structures in the mcube repo going forward -
+that's for the tool only - use something like the binder-physics repo for
+transferring files."**
+
+This retires the transport `docs/csr/structures/README.md` documented as "the
+whole mechanism" - `*_nowat.pdb` tracked here, pushed on Bunya, pulled locally.
+¶368 had already found that mechanism cannot carry anything derived from
+unpublished coordinates, because this repo is public; the rule now says it does
+not carry structures at all.
+
+**Enforced mechanically, not just written down.** `.gitignore`'s two `!`
+exceptions - `!docs/csr/structures/*_nowat.pdb` and `!...l1_in_relax10.pdb` -
+are **deleted**, so `docs/csr/structures/*.pdb` now ignores everything with no
+way back in. Verified: a hypothetical `foo_nowat.pdb` is ignored, where it would
+have been committed this morning. **That exception is the one that nearly
+published the mutant build**, which was first named `dmcsr_mich_nowat.pdb`
+(¶368), so removing it closes the hazard rather than relying on a reader
+noticing a warning.
+
+**Five structures committed before the rule are still tracked**, because
+gitignore does not untrack: `aspdft_final_nowat`, `aspxtb8_nowat`,
+`l1_in_relax10`, `prodpull_nowat`, `relax10_nowat`. They are in this repo's
+public history and cannot be taken out of it. Moving them to a data repo is a
+separate migration, flagged and **not** done - it would break the regeneration
+commands' context and is the user's call.
+
+## THE MUTANT STRUCTURE IS ON BUNYA AND IN ITS RUN DIRECTORY
+
+The user uploaded `dmcsr_mich_metal.pdb` to `/scratch/user/uquadhik/CSR/` and
+asked for it to be put where it belongs. **Verified byte-identical first**:
+md5 `fb0de589cdd955fe1751e1378e6e89eb` on both machines, 322636 bytes, 4031
+atoms. A transferred structure gets checked before it is used, because a
+truncated or line-ending-mangled PDB parses fine and is wrong.
+
+Moved to **`/scratch/user/uquadhik/CSR/CSR_dm/dmcsr_mich_metal.pdb`**, which is
+where `dm-config.py` points `preprocess.inputs.protein_pdb` - the run directory,
+not a shared structures folder, so the arm is self-contained. `CSR/` has no
+loose `.pdb` left.
+
+`dm-config.py` then **resolved cleanly on a dry run** (nothing written):
+
+    protein_pdb          /scratch/user/uquadhik/CSR/CSR_dm/dmcsr_mich_metal.pdb
+    residue_variants.A   {53: HIE, 88: HID, 112: HID, 150: HIE, 164: HID,
+                          93: HID, 226: HID}      <- 93 and 226 added
+    remove_residues      dropped D:1:HOH (no waters in the mutant crystal)
+    cutoff / force       3.0 / 500.0, metals [ZN], forcefields - all inherited
+
+Six differences applied, every one printed. Worth noting what the readback
+exposed: the WT's own `protein_pdb` is **`csr_crystal_restrained_end.pdb`**, a
+restrained-MD end structure, while the mutant arm starts from a built complex.
+The two arms' inputs are therefore not the same KIND of structure, which is a
+real difference between them and not something `dm-config.py` can copy away.
+
+**Still to do before anything is submitted on this arm:** `--write`, copy
+`openff_MER.xml` / `hydroxide.xml` / `run.slurm` across, run `preprocess`, and
+**re-run `region_charge.py` on `preprocess_results/finalsystem.pdb` to confirm
++3** (¶366) - the crystal's riding hydrogens are a refinement's placement, not
+an observation, and `preprocess` replaces every one of them.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

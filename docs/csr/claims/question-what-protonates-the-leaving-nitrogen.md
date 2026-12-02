@@ -27,12 +27,19 @@ measured 53.03 to within 0.4 kcal/mol - so the surface is on the same footing as
 the earlier 1D scan rather than a new one, and the 53.03 is confirmed as the
 cost of forcing the wrong order.
 
-Hypothesis iii is **untested, not refuted**
-([[the-hypothesis-iii-scan-is-discontinuous]]). Its coordinate failed.
+Hypothesis iii is **untested, not refuted**: its coordinate failed. Two
+adjacent points of `ringopen_h`, 0.12 Å apart at fixed H03-N1x 2.596 Å, differ
+by 70.6 kcal/mol, so the system dropped into another state partway along the
+first row and every row after it sits on that branch. A restrained scan cannot
+change by 70 kcal/mol over 0.12 Å. Calling this "hypothesis iii has a high
+barrier" would be ¶361's error exactly - asserting what the instrument's own
+failure concealed. For contrast, `ringopen_i` ran the same grid shape with all
+72 points converged and no step anywhere, so the construction is sound and the
+failure is specific to the relay coordinate.
 
 **The 9.72 is not quotable.** It is GFN2, which is out by 8.18-14.45 kcal/mol
-along leg 1 and disagrees with DFT about where a maximum even sits
-([[gfn2-and-dft-disagree-about-where-the-maximum-is]]). The DFT pair `rbar11`
+along leg 1 and disagrees with DFT about where a maximum even sits. The DFT
+pair `rbar11`
 (basin) and `rbar41` (ridge) is submitted at `wb97x-v/def2-svp` on the same
 region, charge and resources as leg 1's `bar` series, so leg 2's barrier will be
 directly comparable with leg 1's +24.535 (¶370, jobs 34111732/33). Both
