@@ -43,8 +43,13 @@ ever been run" is no longer the obstacle - leg 1's attack barrier is computed at
 wb97x-v/def2-tzvpd (~30 kcal/mol, upper-bounded) and leg 2's surface is mapped,
 so the same protocol can score a second reactant. What route 1 lacks is a
 **Michaelis complex with Asp92 on Zn1 and the substrate still bound**: ¶232's
-chelate frame has lost its substrate, and pulling the carboxylate in by
-restraint is laundering. **And route 2 answers a different question** - in the
+chelate frame has lost its substrate, so a second reactant has to be built.
+**¶375: building one by restraint is NOT laundering** - this node's own route 1
+says *restrained* - provided the restraint is declared, symmetric across both
+arms and carried with `coordination_redetect: false`. Its cost is that the
+restraint stores strain in the Asp92-on arm; the alternative is to restrain
+`Zn-O2x` instead and let the carboxylate chelate freely, so the state under
+study is found rather than imposed. **And route 2 answers a different question** - in the
 double mutant Asp92 is on **Zn2** at 1.92 Å, not on Zn1, so its barrier tests
 whether a metal parks the aspartate better than an ammonium does, not what
 Asp92-on-Zn1 costs.

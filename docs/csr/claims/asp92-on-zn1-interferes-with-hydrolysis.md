@@ -77,13 +77,30 @@ the same level ([[question-does-restraining-asp92-lower-the-barrier]], route 1).
 **The instrument now exists**, where that question node was written when no
 reaction coordinate had ever been run: leg 1's attack barrier is computed on
 this system at wb97x-v/def2-tzvpd, ~30 kcal/mol upper-bounded (`state.md` §4z).
-What is missing is no longer a method but a **structure** - there is no
-Michaelis complex in this project with Asp92 on Zn1 **and** the substrate still
-bound. ¶232's `aspqm2` has the chelate but its complex dissociates (Zn-O2x
-4.32 Å mean, attack coordinate 5.6-6.2 Å), so nothing energetic may be taken
-from it, and manufacturing one by restraining the carboxylate in is the
-restraint laundering this project refuses. **That obstacle is a decision, not a
-calculation**, and it is now the nearest thing in the way of the thesis.
+What is missing is a **second reactant**: this project has no Michaelis complex
+with Asp92 on Zn1 **and** the substrate still bound. ¶232's `aspqm2` has the
+chelate but its complex dissociates (Zn-O2x 4.32 Å mean, attack coordinate
+5.6-6.2 Å), so nothing energetic may be taken from it.
+
+**It has to be constructed, and ¶375 corrects ¶374 on whether that is allowed.**
+¶374 called it restraint laundering; it is not. Laundering is ¶68/¶71's specific
+failure - *a chosen restraint in one run becoming a detected one in the next* -
+and §2a's objection is to presenting an actuated structure as the enzyme's
+resting state. **Neither applies to a declared counterfactual**, and route 1 of
+[[question-does-restraining-asp92-lower-the-barrier]] always specified a
+*restrained* reference state in its own words. The conditions are that the
+restraint is declared, **symmetric across both arms**, carried with
+`coordination_redetect: false` so it can never be re-detected, and reported as a
+counterfactual rather than as a populated state.
+
+**What it does cost, with a known sign.** Holding a carboxylate on a zinc
+against the surface stores strain that enters the barrier of the Asp92-on arm,
+so a barrier raised by the restraint and a barrier raised by the chemistry are
+not separable from one number. The alternative is to put the actuator on the
+**substrate** instead - restrain Zn-O2x, which the user's 3 Å coordination rule
+already licenses, and let Asp92 chelate freely as it did in ¶232 - so the state
+under study is found rather than imposed (¶193: a constraint is not for the
+molecule under study). Which of the two is the design decision still open.
 
 ## Requires
 - [[question-does-restraining-asp92-lower-the-barrier]]

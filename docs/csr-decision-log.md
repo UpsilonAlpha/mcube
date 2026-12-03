@@ -23943,6 +23943,53 @@ prediction. **This is narrow**: the standing instruction *"just don't incorporat
 the kinetics data into your simulation work"* is a separate constraint and is NOT
 lifted by it.
 
+¶375 - a correction to ¶374, written the same day
+================================================================================
+
+¶374 closed by saying that building a Michaelis complex with Asp92 on Zn1 "by
+restraining the carboxylate in is the restraint laundering this project
+refuses". **That is wrong and it is withdrawn.**
+
+**Laundering is a specific failure** - ¶68/¶71, *a chosen restraint in one run
+becoming a detected one in the next* - and §2a's related objection is to
+presenting an arbitrarily shifted structure as the enzyme's resting state.
+Neither covers a **declared counterfactual**. Route 1 of
+`question-does-restraining-asp92-lower-the-barrier` has said *"a barrier
+computed with Asp92 **restrained** off the metal, and again with it on"* since
+it was written; I read my own node's word "restrained" as the thing it forbids.
+
+So the test the user asked for on 2026-12-03 is runnable. Its conditions, which
+are what ¶374 should have said:
+
+    the restraint is DECLARED, SYMMETRIC across both arms, carried with
+    `coordination_redetect: false` so it can never be re-detected, and the
+    result is reported as a counterfactual and not as a populated state
+
+**What the restrained design does cost, with a known sign.** Holding a
+carboxylate on a zinc against the surface stores strain that enters the
+Asp92-on arm's barrier, so "raised by the restraint" and "raised by the
+chemistry" are not separable from one number - the bias inflates the effect the
+claim predicts, which is the wrong direction for a claim we want to test rather
+than confirm.
+
+**The alternative puts the actuator somewhere the rules already allow.**
+Restrain **Zn-O2x** - a coordinating atom inside the user's 3 Å rule, which that
+rule says *should* be restrained - and let Asp92 chelate freely, as it did
+unforced in ¶232 (2.10 Å, 78% occupancy, from 8 ps). Then the state under study
+is **found rather than imposed**, which is ¶193's principle (a constraint is not
+for the molecule under study) and removes the strain term from the arm that
+matters. The cost moves to the substrate instead, and the restraint has to be
+released before the attack scan it would otherwise fight.
+
+Which of the two to run is a design decision for the user, not a calculation,
+and ¶374's framing would have had it look blocked instead.
+
+**The lesson, and it is the same one ¶374 itself names.** A true conclusion from
+an unchecked premise: the conclusion "that obstacle is a decision, not a
+calculation" was right, and the premise it rested on - that the project's rules
+forbid a restrained counterfactual - was never checked against the rule's own
+wording. I wrote it in the same entry that corrected two of someone else's.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

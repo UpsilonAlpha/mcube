@@ -1031,9 +1031,12 @@ published work. It is not. `asp120-mutants-lose-activity-in-b1-and-b3` measures
 the cost of **removing** the aspartate (10 to 10^4-fold in kcat, B1 and B3)
 under the explanation that it positions **Zn2**. No published study puts Asp120
 on Zn1, because every other MBL has a Zn2 holding it. The claim has to be
-demonstrated, and ¶374 records that what blocks the demonstration is a
-structure, not a method: there is no Michaelis complex in this project with
-Asp92 on Zn1 and the substrate still bound.
+demonstrated, and what stands in the way is a second reactant rather than a
+method: there is no Michaelis complex in this project with Asp92 on Zn1 and the
+substrate still bound, so one has to be constructed. **¶374 called constructing
+it "restraint laundering" and ¶375 withdraws that** - laundering is a chosen
+restraint becoming a detected one, and a declared, symmetric counterfactual is
+not one.
 
 **What it cost: nothing yet, and that is the point of catching it now.** The
 edge made the load-bearing conjunct of the thesis look refuted while it was only
