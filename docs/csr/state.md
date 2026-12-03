@@ -29,6 +29,18 @@ substrate. It is the double mutant, so **it contains no Lys226 and is not a
 wild-type reference** — but it confirms in-house that an available Zn2 ligand set
 takes the carboxylate at ~2.1 Å. Accession still pending.
 
+**THE TWO-METAL OCCUPANCY SPLIT, MEASURED 2026-12-03 (¶374).** In
+`dmCSR_2metal.pdb` the **restored D-H-H Zn2 site is 1.00 occupied** (Asp91 OD2
+1.92, His92 NE2 2.23, His225 NE2 2.34 - the Q93H/K226H histidines in our
+numbering) and the **native H-R-H Zn1 site is 0.53** (His163 NE2 2.10, His87 NE2
+2.20); `refine_16` is identical and its one-metal form keeps only the Zn2 metal.
+So the 0.53 at Zn1 is measured against a *full* engineered Zn2, not against a
+vacancy, and **a restored Zn2 outcompetes the native Zn1 for the first
+equivalent of zinc** - evidence that CSR-1's Zn1 site is intrinsically a poor
+binder. In the WT frame the 1.00 metal's only contact under 3 Å is **Lys254 NZ
+at 1.98 Å**, impossible, which re-confirms the pasted pair below. **No occupancy
+figure in these files is a wild-type measurement; cite 6DQH instead.**
+
 **¶277 EXTENDS THIS: that directory holds the WHOLE PANEL, and the two files named here are the LEAST useful of it.** Identified by pairwise sequence alignment of chain A rather than by filename:
 
     CSR_truncated_2metal.pdb            WT CSR-1          46-303   P 32 2 1
@@ -1334,13 +1346,28 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
       GFN2       ridge **+9.72** over the relaxed basin; product **-14.02**;
                  ring-opening-first corner +52.67, which reproduces
                  `ringopen`'s 53.03 to within 0.4 and validates the surface
-      DFT        `rbar11` / `rbar41`, jobs 34111732/33, wb97x-v/def2-svp on the
-                 same region and charge as the `bar` series - PENDING
-      bound      LOWER: the ridge is one grid point at 0.282 Å spacing
+      DFT        **NO BARRIER EXISTS (¶374).** `rbar11`/`rbar41` COMPLETED and
+                 give +1.776 kcal/mol, of which the QM term is **+0.048
+                 (2.7%)** and the MM term **+1.728 (97.3%)**. At def2-SVP the
+                 basin and GFN2's ridge are isoenergetic in the QM region, so
+                 **GFN2's ridge is not a DFT ridge** and this pair locates
+                 nothing. Do not quote 1.776 as a barrier
+      bound      none. The GFN2 ridge is one grid point at 0.282 Å spacing
+      next       score `scan_02_01`/`03_01`/`05_01`/`06_01` at DFT, ~8 core-days
+                 on existing geometries; if that row is flat the maximum is on
+                 the C-N coordinate instead. NOT submitted - the user's order is
+                 `asp92-on-zn1-interferes-with-hydrolysis` first
 
 **The two bounds run in opposite directions and a comparison that does not say
 so is not a comparison.** A conclusion that step 4 is rate-limiting needs a gap
-wider than that combined slack.
+wider than that combined slack. **¶374 sharpens the rule that produced this
+mess: a DFT barrier may only be read from a grid scored at DFT**, whatever the
+cheap surface says about where the maximum is. ¶369 learned that on leg 1 and it
+was written as a fact about leg 1, so leg 2 repeated it. **But the ordering may
+not need free energies at all:** leg 1 is ~30 as an upper bound, and if leg 2's
+true DFT maximum lands anywhere near its GFN2 value the gap is of order 20
+kcal/mol, far wider than the combined slack. Free energy would then be for the
+absolute number against the kinetics, not for the rate-limiting step.
 
 **Leg 2's route is decided on shape, and the alternative is untested rather than
 refuted.** `ringopen_h` (hypothesis iii, the water relay) ran its full grid and
@@ -1362,7 +1389,7 @@ The kinetics exist and are withheld. Therefore: the computed barrier, its level
 of theory, its spread over snapshots, and the mechanism's qualitative claims go
 into the log **before** the numbers are released, and are **not revised
 afterwards**. A barrier that moves once the experiment arrives is a fit.
-**Do not ask for the kinetics.** **¶264, 2026-11-14: THE BLIND IS BROKEN for the assistant that read `CSR_Manuscript-v1_old_gary_comments.docx` — a structure-listing filter suppressed kinetic *headers* but printed the table's bare numeric cells, meropenem row included. That file is KINETICS-BEARING: do not open it, and if a task needs its prose, exclude `<w:tbl>` wholesale rather than filtering on keywords. A blind barrier must now come from a session that has not read it; the structures, configs, log and argument map are uncontaminated and carry over.**
+**Do not ask for the kinetics.** **¶264, 2026-11-14: THE BLIND IS BROKEN for the assistant that read `CSR_Manuscript-v1_old_gary_comments.docx` — a structure-listing filter suppressed kinetic *headers* but printed the table's bare numeric cells, meropenem row included. That file is KINETICS-BEARING: do not open it, and if a task needs its prose, exclude `<w:tbl>` wholesale rather than filtering on keywords. A blind barrier must now come from a session that has not read it; the structures, configs, log and argument map are uncontaminated and carry over.** **¶374, 2026-12-03: THE BLIND PROTOCOL IS DROPPED (the user: "Blind is irrelevant").** A kinetics comparison may be presented as a comparison rather than as a blind prediction, and ¶178/¶264 stay as the record of what was done. **Narrowly:** the standing instruction *"just don't incorporate the kinetics data into your simulation work"* is a separate constraint and is NOT lifted.
 
 **Which constructs they are on — answered by the user 2026-11-06, values still
 withheld (¶230).** Asking for a construct name is not asking for a number, and

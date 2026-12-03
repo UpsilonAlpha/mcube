@@ -23791,6 +23791,158 @@ re-run `dm-config.py --write` so the config is regenerated with the shifted
 selectors, then `preprocess`, then `region_charge.py` on
 `preprocess_results/finalsystem.pdb` **in file numbering** to confirm +3.
 
+¶374 - leg 2's DFT pair is not a barrier, and the thesis is reworded
+================================================================================
+
+Both jobs COMPLETED 2026-12-02 at 16:58/16:59, five minutes after the status
+check in ¶373 found them running. Read 2026-12-03.
+
+## THE PAIR LOCATES NOTHING, AND IT IS ¶369's ERROR A SECOND TIME
+
+    section   structure        total (Eh)        QM (Eh)         MM (Eh)
+    rbar11    scan_01_01    -5317.499602   -5076.279786   -241.219816
+    rbar41    scan_04_01    -5317.496772   -5076.279709   -241.217063
+    ------------------------------------------------------------------
+    difference              **+1.776**       **+0.048**     **+1.728**
+                            kcal/mol          2.7%           97.3%
+
+Pre-registered checks all pass: the `Label:` lines name the intended structures,
+the formula is the `bar` series' O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1,
+`Charge: 2 Mult: 1`, def2-svp, and ¶317's identity is exact to 1e-12 in both.
+The two geometries are genuinely different - nuclear repulsion 11925.06 against
+11934.47 Eh, 9.4 Eh apart - so this is not the same structure computed twice.
+
+**At DFT the basin and GFN2's ridge are isoenergetic in the QM region.** 0.048
+kcal/mol for a proton moved 0.85 Å is SCF noise, and the entire +1.776 is the MM
+environment. So **GFN2's +9.72 ridge is not a ridge at DFT**, this pair does not
+measure leg 2's barrier, and quoting 1.776 as one would be the cleanest-looking
+wrong answer available.
+
+**It is the same error ¶369 caught on leg 1**, committed again: both points were
+chosen off the GFN2 surface, exactly as 22.71 was read at GFN2's maximum rather
+than DFT's. The lesson ¶369 recorded did not generalise because it was written as
+a fact about leg 1 instead of as a rule: **a DFT barrier may only be read from a
+grid scored at DFT, whatever the cheap surface says about where the maximum is.**
+
+A difference that is 97.3% MM is also `scan_15`'s pathology (88.8%) in a worse
+degree - Sun & Ryde's branch, chemistry being carried by MM. That is a second,
+independent reason not to quote it.
+
+**What it would take.** Leg 2's grid is `points: 12` on C4x-N1x by `points2: 6`
+on H03-N1x, and the pair is the two ends of ONE row at C-N 1.605 Å: basin
+`scan_01_01` (-6.267 GFN2) and ridge `scan_04_01` (+3.449), whose difference is
+the +9.72 exactly. Four points in that row have never been scored at DFT -
+`scan_02_01`, `scan_03_01`, `scan_05_01`, `scan_06_01` - about 8 core-days on
+geometries already on disk. If the row is flat at DFT then leg 2's cost is on the
+C-N coordinate and the maximum is elsewhere on the 72-point grid. **Not
+submitted: the user's order (2026-12-03) is to test
+`asp92-on-zn1-interferes-with-hydrolysis` first.**
+
+## THE OCCUPANCY ARGUMENT, MEASURED RATHER THAN QUOTED
+
+Put to me as "0.53 at the H-R-H site against 0 at H-Q-K". The 0.53 is at Zn1, but
+it does not sit beside a zero. Measured directly in the in-house files:
+
+    dmCSR_2metal.pdb  (plain double mutant; file numbering = ours -1)
+      ZN B:1  occ **1.00**  Asp91 OD2 1.92, His92 NE2 2.23, His225 NE2 2.34
+                            -> the RESTORED D-H-H Zn2 site
+      ZN B:2  occ **0.53**  His163 NE2 2.10, His87 NE2 2.20
+                            -> the native H-R-H Zn1 site
+
+    CSR_truncated_2metal.pdb  (the WT frame)
+      ZN B:1  occ 1.00   **Lys254 NZ 1.98 Å and nothing else under 3 Å**
+      ZN B:2  occ 0.53   His192 NE2 2.15, His116 NE2 2.25
+
+`refine_16` (S214D) gives the identical split - B:1 at Asp78/His79/His212, B:2 at
+His74/His150 - and its one-metal form keeps only the Zn2 metal.
+
+Three things follow. **(1)** The His92/His225 holding that full-occupancy zinc
+*are* the Q93H and K226H mutations in our numbering, so the 0.53 at Zn1 is
+measured in a protein whose Zn2 site has been restored to canonical and is
+**fully occupied**; within that crystal Zn1 is the weaker of the two sites.
+**(2)** The wild-type file supplies nothing to pair it with: a zinc whose only
+contact under 3 Å is an ammonium nitrogen at 1.98 Å is chemically impossible, and
+it re-confirms ¶277's pasted pair from the other direction. In the real wild-type
+deposits (6DN4, 6DQ2) there is no metal at **either** site, so "0.53 against 0"
+is not a contrast inside any one structure. **(3)** The better citation for a
+metal at Zn1 with the wild-type Zn2 site empty is **6DQH** - R118H single mutant,
+1.10 Å - with the caveat stated once, that R118H gives Zn1 a canonical third
+histidine and so strengthens the site it occupies.
+
+**And the datum argues something better than it was offered for.** A restored Zn2
+outcompeting the native Zn1 for the first equivalent of zinc is evidence that
+**CSR-1's Zn1 site is intrinsically a poor zinc binder**, which fits Pedroso's
+affinity data and fits the enzyme being a poor lactamase. The modelling choice -
+one zinc at Zn1 - is unaffected and remains right.
+
+## THE THESIS IS REWORDED, AND THAT FIXES A REFUTATION HONESTLY
+
+The user's formulation: **the aspartate's affinity is for Zn2, and the job is to
+park it there, away from Zn1.** Canonical B3 parks it on a metal at ~2.1 Å; CSR-1
+parks it on an ammonium at ~2.8 Å; a metal parks it better *and* does Zn2's own
+catalytic work. Measured in one crystal today: Asp92 is 1.92 Å from Zn2 and
+~4.4 Å from Zn1.
+
+On that wording [[restoring-the-zn2-site-drastically-improves-catalysis]] stops
+being a counter-example and becomes a **bound** - the stand-in is real and
+inferior - which is a better resolution than the one ¶216 reached by weakening
+the thesis. The `refutes` edge is **kept** on the thesis, because what it refutes
+is any claim that the lysine makes CSR-1 a *good* lactamase, and that reading
+must not come back.
+
+**Two corrections to the map came out of being asked to amend it.**
+
+**(a) A category-error edge, removed.** `asp92-on-zn1-interferes-with-hydrolysis`
+carried `refuted by restoring-the-zn2-site-drastically-improves-catalysis`, on the
+reading that the double mutant makes Asp92 "a true bridging ligand" and is better
+anyway. But in that construct Asp92 is **on Zn2 at 1.92 Å and 4.4 Å from Zn1** -
+it is *off* Zn1. A variant with the carboxylate parked away from Zn1 and good
+catalysis is **consistent** with the claim and cannot refute it. The edge treated
+"the aspartate on a metal" and "the aspartate on Zn1" as one state. Removed from
+both ends with the reason recorded on each.
+
+**(b) The literature premise does not exist, in either direction.** Put to me as
+"we already know it inhibits MBL activity from the literature". It is not there.
+`asp120-mutants-lose-activity-in-b1-and-b3` measures the cost of **removing** the
+aspartate - 10 to 10^4-fold in kcat across B1 and B3 - under the published
+explanation that the residue positions **Zn2**. **No published study puts Asp120
+on Zn1**, because in every other MBL a Zn2 is holding it, which is exactly why
+CSR-1 is the only enzyme where the question arises. So the literature says this
+carboxylate's position is worth a large factor in rate - which is why the claim
+matters - and says nothing for or against the claim itself. It has to be
+demonstrated, not cited.
+
+Both (a) and (b) are the error class no gate can catch: a **true conclusion
+resting on a premise nobody checked**. The output is right, so no validator
+fires. The map caught them only because amending it meant reading the premises.
+
+The nine-way conjunction the thesis already requires was **not** changed; it was
+verified. `requires` is AND-semantics and the validator walks it transitively
+from every `supported` node, and `asp92-on-zn1-interferes-with-hydrolysis` was
+already in that list. Validator clean: no findings, 34 notes.
+
+## WHAT IS NOW IN THE WAY, AND IT IS NOT A CALCULATION
+
+The test the user wants is route 1 of
+`question-does-restraining-asp92-lower-the-barrier`: the same barrier with Asp92
+off the metal and with it on, one system, one level. **The instrument now exists**
+- leg 1's attack barrier is computed at wb97x-v/def2-tzvpd - where that node was
+written when no reaction coordinate had ever run. What is missing is a
+**structure**: this project has no Michaelis complex with Asp92 on Zn1 *and* the
+substrate still bound. ¶232's `aspqm2` has the chelate and loses the substrate
+(Zn-O2x 4.32 Å mean, attack coordinate 5.6-6.2 Å, so nothing energetic may be
+taken from it), and manufacturing one by restraining the carboxylate in is the
+restraint laundering §2a refuses. Route 2 does not substitute: in the double
+mutant Asp92 is on Zn2, so its barrier tests whether a metal parks better than an
+ammonium, not what Asp92-on-Zn1 costs.
+
+**The blind-prediction protocol is dropped (the user, 2026-12-03: "Blind is
+irrelevant").** ¶178 and ¶264 stay as the record of what was done and why; a
+kinetics comparison may now be presented as a comparison rather than as a blind
+prediction. **This is narrow**: the standing instruction *"just don't incorporate
+the kinetics data into your simulation work"* is a separate constraint and is NOT
+lifted by it.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

@@ -48,6 +48,12 @@ own contribution, and **no ¶120 mutant of this enzyme or of SPR-1 exists in
 either paper** - the claim that removing the bridging aspartate raises activity
 in this subclass is not in the deposited literature.
 
+**It does NOT refute [[asp92-on-zn1-interferes-with-hydrolysis]], and that edge
+was removed 2026-12-03 (¶374).** In this construct Asp92 is **1.92 Å from Zn2
+and ~4.4 Å from Zn1** - parked away from Zn1, which is the state that claim says
+is the good one. A better enzyme with the carboxylate off Zn1 is consistent with
+it. What this observation refutes is the **thesis's** strong clause, that the
+lysine is what gives CSR-1 its activity.
+
 ## Refutes
 - [[thesis-lys226-restrains-asp92-in-place-of-zn2]]
-- [[asp92-on-zn1-interferes-with-hydrolysis]]

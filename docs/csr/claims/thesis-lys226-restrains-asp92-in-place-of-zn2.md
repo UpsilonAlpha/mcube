@@ -5,7 +5,7 @@ entries: [¶216, ¶22, ¶40, ¶107, ¶178, ¶209, ¶214]
 checked: [¶40, ¶107, ¶178]
 ---
 
-# Lys226 replaces Zn2 in the CSR-1 wild-type mechanism by restraining Asp92, allowing MBL activity
+# Lys226 replaces Zn2's POSITIONING role in CSR-1, holding Asp92 off Zn1 - which is what lets a mono-zinc B3 hydrolyse at all
 
 **Wording, ¶266.** This said "the bridging aspartate" until 2026-11-14.
 Asp92 (BBL **120**) is a **terminal Zn2 ligand** - 2.06 A to Zn2 against 4.42 A
@@ -61,17 +61,36 @@ withheld, and the computed mechanism goes in the log before they are released.
 
 **Standing refutation of the causal clause, 2026-11-06 (¶216).** The structural
 half - the lysine occupies the Zn2 site and holds the carboxylate out of the
-metal's reach - is now measured at 1.10 A resolution in a metal-bound crystal
+metal's reach - is measured at 1.10 Å resolution in a metal-bound crystal
 ([[zinc-bound-crystal-holds-asp92-off-the-metal]]) and is in good shape. The
-clause *"allowing for MBL activity"* is refuted as stated:
-[[restoring-the-zn2-site-drastically-improves-catalysis]] shows that giving Asp92
-a real Zn2 to bridge makes the enzyme **much better**, not worse. The thesis that
-survives the evidence is weaker and should be written that way - **the lysine is
-a structural stand-in that lets a mono-zinc B3 retain some activity at all,
-holding the carboxylate in the second shell where it hydrogen-bonds the
-nucleophilic water (2.64 A in 6DQH) instead of closing the metal's open face.**
-It is not what makes the enzyme good at hydrolysis; on the published mutagenesis
-it is part of what makes it poor.
+clause *"allowing for MBL activity"* was refuted as stated by
+[[restoring-the-zn2-site-drastically-improves-catalysis]]: giving Asp92 a real
+Zn2 to bridge makes the enzyme **much better**, not worse, so the lysine cannot
+be what makes CSR-1 work well. It held the carboxylate in the second shell,
+hydrogen-bonding the nucleophilic water at 2.64 Å in 6DQH.
+
+**THE CLAUSE IS REWORDED 2026-12-03 (¶374, the user's formulation), AND THE
+REWORDING DISSOLVES THAT REFUTATION WITHOUT WEAKENING THE THESIS.** The
+aspartate's affinity is for **Zn2**, and the structural job is to **park it
+there, away from Zn1**. Canonical B3 parks it on a metal at ~2.1 Å; CSR-1 has no
+Zn2 and parks it on an ammonium at ~2.8 Å. Measured in one crystal on 2026-12-03,
+`dmCSR_2metal.pdb`: Asp92 (file Asp91) is **1.92 Å from Zn2 and ~4.4 Å from
+Zn1**. A metal parks it better than an ammonium **and** does Zn2's own catalytic
+work on the leaving nitrogen, so restoring Zn2 improving catalysis is exactly
+what this wording predicts. **The Krco result is therefore a BOUND, not a
+counter-example: the stand-in is real and it is inferior.** The `refutes` edge is
+kept, because what it refutes is any claim that the lysine makes CSR-1 a *good*
+lactamase - on the published mutagenesis it is part of what makes it poor, and
+that reading must not come back.
+
+**What the rewording does NOT fix.** The verb is still untested - nothing
+computed separates the restraint from a correlation - and the conjunct that
+carries the mechanism, [[asp92-on-zn1-interferes-with-hydrolysis]], is still
+`open` and is the user's stated priority (2026-12-03): proving it is what
+justifies the R-Q-K site existing at all. ¶232 is the standing reason not to
+assume it: GFN2 chelated Asp92 onto the zinc at 2.10 Å, 78% occupancy, **while
+the salt bridge held at 2.87 Å mean** - a carboxylate has two oxygens, so the
+bridge does not geometrically exclude coordination.
 
 ## Requires
 - [[canonical-b3-mechanism-is-dizinc-hydroxide]]

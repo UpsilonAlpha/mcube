@@ -42,30 +42,48 @@ flipped, for the reason in part 5, which arrived after the ruling.
    suspicion applies in reverse here: the Asp92 collapse is seen in QM/MM but in
    a lineage that started from an already-collapsed frame and had Lys226
    deprotonated, so one event had already happened at t=0.
-4. **The literature reads the aspartate differently.**
-   [[asp120-mutants-lose-activity-in-b1-and-b3]]: Asp120 mutants lose activity in
-   every subclass tested, and the published explanation is that the residue
-   positions **Zn2**, not that it must be kept off Zn1. For an enzyme with no Zn2
-   that explanation does not transfer, but neither does it support us.
+4. **The literature does not contain this claim in either direction - restated
+   2026-12-03 (¶374) because it was taken to.**
+   [[asp120-mutants-lose-activity-in-b1-and-b3]] measures the cost of
+   **removing** the aspartate - 10- to 10^4-fold in kcat across B1 and B3 - and
+   the published explanation is that the residue positions **Zn2**. **No
+   published study puts Asp120 ON Zn1**, because in every other MBL a Zn2 is
+   holding it; that is precisely why CSR-1 is the only enzyme where the question
+   arises. So the literature establishes that this carboxylate's *position* is
+   worth a large factor in rate, which is why the claim matters, and it supplies
+   no evidence for or against the claim itself. **It has to be demonstrated, not
+   cited.**
 
-5. **The subclass's own mutagenesis runs the other way, and this is the serious
-   one.** The ruling rested in part on CSR enzymes losing activity when the
-   bridging aspartate is given a metal to bridge and gaining it when the
-   aspartate is removed. The published record says the opposite for the first
-   half and is silent on the second:
-   [[restoring-the-zn2-site-drastically-improves-catalysis]] - the Q121H/K226H
-   double mutant, which is exactly the construct where Asp92 becomes a true
-   bridging ligand at 1.95 A, *"drastically improves the catalytic efficiency to
-   a level comparable to that of other B3 MBLs"*. And **no Asp120 mutant of
-   CSR-1 or of SPR-1 appears in either Pedroso et al. or the Krco review**, so
-   the increase-on-removal result is not in the deposited literature. If it is in
-   the withheld dataset it settles this premise outright; if it is a recollection
-   of the B1/B3 work then it has the wrong sign
-   ([[asp120-mutants-lose-activity-in-b1-and-b3]]).
+5. **The subclass mutagenesis does NOT refute this claim, and the `refutes`
+   edge is REMOVED - corrected 2026-12-03 (¶374).** The edge came from
+   [[restoring-the-zn2-site-drastically-improves-catalysis]] on the reading that
+   the Q121H/K226H mutant makes Asp92 a true bridging ligand and is nonetheless
+   better. **Measured in that construct, Asp92 is 1.92 Å from Zn2 and ~4.4 Å
+   from Zn1 - it is OFF Zn1, not on it.** A variant in which the carboxylate is
+   parked away from Zn1 and catalysis is good is *consistent* with this claim
+   and cannot be a counter-example to it. The edge was a category error: it
+   treated "the aspartate on a metal" and "the aspartate on Zn1" as the same
+   state. What the Krco result **does** refute is the recollection the
+   2026-11-06 ruling partly rested on - that CSR enzymes lose activity when the
+   aspartate is given a metal to bridge; the published record says the opposite,
+   and that half stays refuted on the thesis node, where it belongs. And **no
+   Asp120 mutant of CSR-1 or of SPR-1 appears in either Pedroso et al. or the
+   Krco review**, so the gain-on-removal half is not in the deposited
+   literature at all.
 
-**What would settle it:** a barrier computed with Asp92 restrained off the metal
-and again with it on, in the same system at the same level.
-[[question-does-restraining-asp92-lower-the-barrier]].
+**What would settle it, and what changed on 2026-12-03 (¶374).** A barrier
+computed with Asp92 off the metal and again with it on, in the same system at
+the same level ([[question-does-restraining-asp92-lower-the-barrier]], route 1).
+**The instrument now exists**, where that question node was written when no
+reaction coordinate had ever been run: leg 1's attack barrier is computed on
+this system at wb97x-v/def2-tzvpd, ~30 kcal/mol upper-bounded (`state.md` §4z).
+What is missing is no longer a method but a **structure** - there is no
+Michaelis complex in this project with Asp92 on Zn1 **and** the substrate still
+bound. ¶232's `aspqm2` has the chelate but its complex dissociates (Zn-O2x
+4.32 Å mean, attack coordinate 5.6-6.2 Å), so nothing energetic may be taken
+from it, and manufacturing one by restraining the carboxylate in is the
+restraint laundering this project refuses. **That obstacle is a decision, not a
+calculation**, and it is now the nearest thing in the way of the thesis.
 
 ## Requires
 - [[question-does-restraining-asp92-lower-the-barrier]]
@@ -77,5 +95,3 @@ and again with it on, in the same system at the same level.
 - [[a-fifth-zinc-donor-closes-the-attack-angle]]
 - [[our-models-put-asp92-on-the-zinc]]
 
-## Refuted by
-- [[restoring-the-zn2-site-drastically-improves-catalysis]]

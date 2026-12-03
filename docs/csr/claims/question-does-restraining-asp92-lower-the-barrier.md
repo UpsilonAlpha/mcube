@@ -37,6 +37,18 @@ hydrolysis.
 Route 2 is the user's stated priority (2026-11-06): both systems through the
 same pipeline first, barriers after, and the PMFs as additional evidence.
 
+**2026-12-03 (¶374): route 1's blocker has moved from the instrument to the
+structure, and route 2 does not substitute for it.** "No reaction coordinate has
+ever been run" is no longer the obstacle - leg 1's attack barrier is computed at
+wb97x-v/def2-tzvpd (~30 kcal/mol, upper-bounded) and leg 2's surface is mapped,
+so the same protocol can score a second reactant. What route 1 lacks is a
+**Michaelis complex with Asp92 on Zn1 and the substrate still bound**: ¶232's
+chelate frame has lost its substrate, and pulling the carboxylate in by
+restraint is laundering. **And route 2 answers a different question** - in the
+double mutant Asp92 is on **Zn2** at 1.92 Å, not on Zn1, so its barrier tests
+whether a metal parks the aspartate better than an ammonium does, not what
+Asp92-on-Zn1 costs.
+
 ## Required by
 - [[asp92-on-zn1-interferes-with-hydrolysis]]
 - [[thesis-lys226-restrains-asp92-in-place-of-zn2]]

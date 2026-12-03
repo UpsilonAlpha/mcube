@@ -1,8 +1,11 @@
 # CSR-1: the argument map
 
-The claims that bear on **one thesis**: *Lys226 replaces Zn2 in the CSR-1
-wild-type mechanism by restraining Asp92, allowing MBL
-activity* ([[thesis-lys226-restrains-asp92-in-place-of-zn2]]).
+The claims that bear on **one thesis**: *Lys226 replaces Zn2's positioning role
+in CSR-1, holding Asp92 off Zn1 - which is what lets a mono-zinc B3 hydrolyse at
+all* ([[thesis-lys226-restrains-asp92-in-place-of-zn2]]). **Reworded 2026-12-03
+(¶374)** from "... by restraining Asp92, allowing MBL activity", whose last
+clause a published result refuted; the thesis node records what changed and what
+stayed refuted.
 
 **The thesis was sharpened on 2026-11-06** from "CSR-1's wild-type mechanism is
 different from the canonical B3 mechanism", which is kept as a claim

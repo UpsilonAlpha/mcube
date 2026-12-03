@@ -991,3 +991,53 @@ never the only one.
 easy is the one to re-derive before writing it down, and this one was never
 re-read against the script's own output. 28 and 1 do not resemble each other;
 nothing but a transcription would produce it.
+
+## The double mutant's improved catalysis as a refutation of "Asp92 on Zn1 interferes with hydrolysis"
+
+**Retracted ¶374, 2026-12-03, as a category error.** The claim node
+`asp92-on-zn1-interferes-with-hydrolysis` carried a standing `refuted by` edge
+from `restoring-the-zn2-site-drastically-improves-catalysis`, and its part 5
+called it "the serious one": the Q121H/K226H double mutant is *"exactly the
+construct where Asp92 becomes a true bridging ligand at 1.95 Å"* and it
+*"drastically improves the catalytic efficiency to a level comparable to that of
+other B3 MBLs"*, so a carboxylate on a metal was taken to be demonstrably
+harmless.
+
+**Measured in that construct on 2026-12-03 (`dmCSR_2metal.pdb`), Asp92 is
+1.92 Å from Zn2 and ~4.4 Å from Zn1.** It is not on Zn1. The claim is about the
+aspartate occupying a coordination position on the **catalytic** zinc; the mutant
+puts it on the **other** metal, which is the state the claim calls good. A better
+enzyme with the carboxylate parked away from Zn1 is **consistent** with the
+claim and cannot be a counter-example to it.
+
+The error was treating "the aspartate on a metal" and "the aspartate on Zn1" as
+one state, which the word *bridging* made easy - in a two-metal site the
+carboxylate bridges both, but the claim is about a mono-zinc site where there is
+only one metal to be on. The edge is removed from both nodes with the reason
+recorded on each.
+
+**What stays refuted, and where.** The same observation does refute the
+**thesis's** original clause - *"allowing MBL activity"* - because a better
+parker giving a better enzyme means the lysine is not what makes CSR-1 work.
+That edge is kept on `thesis-lys226-restrains-asp92-in-place-of-zn2`, which was
+reworded the same day to the parking formulation (¶374): the aspartate's
+affinity is for Zn2, the job is to park it away from Zn1, and the Krco result is
+a **bound** on how good an ammonium is at that job rather than a counter-example
+to it.
+
+**And a second, separate thing was never in the literature at all.** It was put
+to me on 2026-12-03 that Asp92-on-Zn1 inhibiting activity is known from the
+published work. It is not. `asp120-mutants-lose-activity-in-b1-and-b3` measures
+the cost of **removing** the aspartate (10 to 10^4-fold in kcat, B1 and B3)
+under the explanation that it positions **Zn2**. No published study puts Asp120
+on Zn1, because every other MBL has a Zn2 holding it. The claim has to be
+demonstrated, and ¶374 records that what blocks the demonstration is a
+structure, not a method: there is no Michaelis complex in this project with
+Asp92 on Zn1 and the substrate still bound.
+
+**What it cost: nothing yet, and that is the point of catching it now.** The
+edge made the load-bearing conjunct of the thesis look refuted while it was only
+untested, and the node stayed `open` either way, so no number and no decision
+rests on it. The user's priority (2026-12-03) is to prove this claim because it
+is what justifies the R-Q-K site existing; it would have been argued against a
+refutation that does not apply.
