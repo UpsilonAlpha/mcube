@@ -4698,7 +4698,7 @@ sections:
       charge: 2
       rigid_water: false
 
-  rbar41:                       # the ridge; leg 2's barrier is rbar41 - rbar11
+  rbar41:                       # GFN2's row maximum - NOT the DFT maximum (¶374)
     stage: sp
     submit: *bar_submit
     require:
@@ -4706,6 +4706,92 @@ sections:
     inputs:
       <<: *sp_only
       pdb_file: protdft/scan_ringopen_i/scan_04_01.pdb   # C-N 1.605, H03-N1x 1.3319 Å; +3.449 GFN2
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
+  # ---- The rest of leg 2's C-N 1.605 row, scored at DFT (¶377) ----
+  #
+  # WHY: `rbar11`/`rbar41` came back +1.776 kcal/mol of which the QM term is
+  # +0.048 and the MM term +1.728 (¶374). At def2-SVP the basin and GFN2's
+  # maximum are isoenergetic in the QM region, so **GFN2's ridge is not a DFT
+  # ridge** and that pair locates nothing. The rule ¶374 wrote down from it: a
+  # DFT barrier may only be read from a grid scored at DFT, whatever the cheap
+  # surface says. ¶369 learned the same thing on leg 1, where 22.71 was read at
+  # GFN2's maximum and the def2-SVP maximum turned out to be one point further
+  # along at 24.535.
+  #
+  # THE FILENAME TRAP, measured from the results block 2026-12-03: the scan
+  # writes `scan_<i2>_<i1>.pdb`, so the FIRST index is coordinate 2 (the proton,
+  # `points2: 6`, i2 = 0-5) and the SECOND is coordinate 1 (C4x-N1x,
+  # `points: 12`, i1 = 0-11). `scan_04_01` is therefore the FIFTH proton step at
+  # the SECOND C-N value, not the fourth C-N value. There is no `scan_06_01`.
+  #
+  # THE ROW, all at C-N 1.605 Å (i1 = 1), GFN2 rel_kcal_mol from the scan:
+  #     i2  file          H03-N1x    GFN2      DFT
+  #     0   scan_00_01     2.4596   +2.608     rbar01   <- new
+  #     1   scan_01_01     2.1777   -6.267     rbar11   (the basin)
+  #     2   scan_02_01     1.8957   -6.262     rbar21   <- new
+  #     3   scan_03_01     1.6139   -2.730     rbar31   <- new
+  #     4   scan_04_01     1.3319   +3.449     rbar41   (GFN2's maximum)
+  #     5   scan_05_01     1.0500   -7.128     rbar51   <- new
+  #
+  # So at GFN2 the transfer is nearly thermoneutral (-6.267 -> -7.128) over a
+  # 9.72 barrier, and the two DFT points already run sit at its two ends and
+  # agree to 0.048 kcal/mol in the QM term. These four close the row. If it is
+  # flat at DFT then leg 2's cost is on the C-N coordinate instead and the next
+  # probe is a column, not more of this row - do NOT read a flat row as "no
+  # barrier on leg 2".
+  #
+  # Each is `same_as rbar11 except pdb_file`, so region, charge, basis,
+  # functional and `rigid_water` are pinned to the pair already run and the six
+  # energies are comparable by construction (¶53/¶62: one result key per
+  # section).
+
+  rbar01:                       # i2=0, the pre-basin point
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: rbar11, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_i/scan_00_01.pdb   # C-N 1.605, H03-N1x 2.4596 Å; +2.608 GFN2
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
+  rbar21:                       # i2=2, degenerate with the basin at GFN2
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: rbar11, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_i/scan_02_01.pdb   # C-N 1.605, H03-N1x 1.8957 Å; -6.262 GFN2
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
+  rbar31:                       # i2=3, the rising branch
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: rbar11, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_i/scan_03_01.pdb   # C-N 1.605, H03-N1x 1.6139 Å; -2.730 GFN2
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
+  rbar51:                       # i2=5, the transferred product end of the row
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: rbar11, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_i/scan_05_01.pdb   # C-N 1.605, H03-N1x 1.0500 Å; -7.128 GFN2
       qm_residues: *qmreg_michrks
       charge: 2
       rigid_water: false
