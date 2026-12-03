@@ -10,8 +10,31 @@ checked: [¶197, ¶199]
 The mechanistic half of the thesis: it is what makes restraining the carboxylate
 worth doing, rather than a structural curiosity.
 
-**The argument.** Zn1 must present a hydroxide to the substrate carbonyl at an
-attacking angle. A five-coordinate Zn1 cannot
+**THERE ARE TWO MECHANISMS, NOT ONE - the second added 2026-12-03 (¶376).**
+Until today this node argued only from crowding. But in **6DQH**, the one
+deposit with a metal at Zn1 and the wild-type lysine, the carboxylate
+**hydrogen-bonds the nucleophile**: Asp120 OD1 is **2.64 Å from HOH526**, which
+is itself **2.03 Å from the zinc**
+([[zinc-bound-crystal-holds-asp92-off-the-metal]], point 3). So Asp92 reaches
+Zn1's inner sphere **through exactly one water**, and its second-shell position
+is a functional one rather than a parking space.
+
+That gives the claim a second and independent half. If the carboxylate moves on
+to Zn1 it does not only crowd the metal - **it abandons the hydrogen bond that
+orients the attacking water**, and it cannot do both jobs, because the H-bond
+geometry requires it in the second shell. It also explains the literature
+result that cuts hardest against the simple positional reading: IMP-1 loses
+10^2-10^4-fold in kcat **with both zincs still bound**
+([[asp120-mutants-lose-activity-in-b1-and-b3]]), which a pure
+Zn2-positioning role cannot account for and a lost nucleophile H-bond can.
+
+**And it sharpens the thesis.** Lys226's job is not to park the aspartate
+anywhere off Zn1; it is to park it at **the specific second-shell position where
+it touches the nucleophile**, which is the position 6DQH measures at 1.10 Å
+resolution.
+
+**The argument from crowding.** Zn1 must present a hydroxide to the substrate
+carbonyl at an attacking angle. A five-coordinate Zn1 cannot
 ([[a-fifth-zinc-donor-closes-the-attack-angle]]): across three frames the attack
 angle ran 39/56/68 deg against a 95-120 deg requirement, and the one frame where
 the offending ligand left was rescued by a different fifth donor within the same

@@ -23990,6 +23990,74 @@ calculation" was right, and the premise it rested on - that the project's rules
 forbid a restrained counterfactual - was never checked against the rule's own
 wording. I wrote it in the same entry that corrected two of someone else's.
 
+¶376 - a wrong-sign recollection returns, and Asp92 turns out to touch the nucleophile
+================================================================================
+
+Two things put to me on 2026-12-03, checked against the record. One is backwards
+and has been before; the other is half wrong in a way that **strengthens** the
+claim it was raised about.
+
+## "REMOVING ASP92 MAKES THE ENZYME DRAMATICALLY FASTER" - THE SIGN IS INVERTED
+
+The published record says the opposite, in every subclass tested
+(`asp120-mutants-lose-activity-in-b1-and-b3`, read at ¶215):
+
+    L1    (B3, our comparator)   Asp120 mutants  **10- to 1000-fold DROP** in kcat
+    IMP-1 (B1)                   **10^2-10^4-fold LOSS**, both zincs still bound
+    BcII  (B1)                   Asp120 read as a strong Zn2 ligand
+
+**This is the second appearance of the same recollection.** The 2026-11-06
+ruling on `asp92-on-zn1-interferes-with-hydrolysis` rested in part on "CSR
+enzymes losing activity when the bridging aspartate is given a metal to bridge
+and gaining it when the aspartate is removed". ¶374 recorded that the published
+record contradicts the first half and is silent on the second, and flagged that
+if the second is a recollection of the B1/B3 work **then it has the wrong sign**.
+It is the same claim again, now stated as fact.
+
+**The one thing that would settle it is in-house and I do not have it.** No
+Asp120 mutant of CSR-1 or of SPR-1 appears in Pedroso et al. or in the Krco
+review. If the lab has measured a CSR-1 D92 mutant, that datum settles this
+premise outright and in whichever direction it points - and the blind protocol
+was dropped the same day (¶374), so it can now be stated. **Asked, not assumed.**
+
+## "IT SITS BETWEEN ZN1 AND ZN2" - NO, AND THE RESIDUE THAT DOES IS SER186
+
+Asp92 is a **terminal Zn2 ligand**, not a bridge. Measured across six B3
+structures (`asp92-is-never-a-zn1-ligand-in-b3-structures`; 1SML, 5K0W both
+chains, 7UHI, 5AXO, 6NC5): **Asp->Zn2 1.95-2.27 Å, Asp->Zn1 3.94-4.20 Å**, and a
+Zn-O bond is 1.9-2.2 Å. Our own crystal measured 2026-12-03: 1.92 Å to Zn2 and
+~4.4 Å to Zn1. ¶266 corrected the word "bridging" to "terminal" on 2026-11-14 for
+this reason, and named **Ser186 (BBL 214)** as the residue that *is* between the
+sites - equidistant at 4.06/4.13 Å and the closest non-ligand side chain to the
+Zn-Zn midpoint. That is why the lab's S214D is the **intersite** aspartate and
+Asp92 is not.
+
+## BUT "VIA A WATER" IS RIGHT, AND IT GIVES THE CLAIM A SECOND MECHANISM
+
+In **6DQH** - mono-zinc, the only deposit with a metal at Zn1 *and* the wild-type
+lysine, 1.10 Å, R = 0.179 - the chain is one water long:
+
+    Asp120 OD1 --2.64-- HOH526 --2.03-- Zn1     (HOH526 is the nucleophile's seat)
+
+So the carboxylate is **not merely kept out of the way; it is parked in the
+second shell touching the water that attacks**. That was recorded at ¶216 as the
+third and unexpected finding of that entry and has sat unused since.
+
+**Why it matters more than the correction above.** It gives
+`asp92-on-zn1-interferes-with-hydrolysis` a second, independent half: a
+carboxylate that moves on to Zn1 does not only crowd the metal, **it abandons the
+hydrogen bond that orients the attacking water**, and it cannot do both because
+the H-bond needs it in the second shell. That also accounts for the one
+literature result that a pure Zn2-positioning role cannot - IMP-1 losing
+10^2-10^4-fold **with both zincs still bound**. And it sharpens the thesis: the
+lysine's job is not to hold Asp92 anywhere off Zn1, but at the one second-shell
+position where it touches the nucleophile, which 6DQH measures.
+
+Added to the node. **It also changes what the test should monitor**: the
+Asp92-off arm must keep OD1 within H-bonding range of the nucleophile, not
+merely outside the coordination sphere, or the two arms differ in two ways at
+once (¶323).
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
