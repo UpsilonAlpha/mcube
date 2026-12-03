@@ -24058,6 +24058,97 @@ Asp92-off arm must keep OD1 within H-bonding range of the nucleophile, not
 merely outside the coordination sphere, or the two arms differ in two ways at
 once (¶323).
 
+¶377 - leg 2's C-N 1.605 row is submitted at DFT, and a filename trap measured
+================================================================================
+
+The user's instruction, 2026-12-03: *"get back to working on the energy barriers
+as that will tell us which residues/charges are actually involved in the
+mechanism that we need to care about."* Four `sp` sections written, gated and
+submitted.
+
+## THE FILENAME ORDER IS THE OPPOSITE OF WHAT THE COMMENTS ASSUMED
+
+¶374 named the four unscored points as `scan_02_01`, `scan_03_01`, `scan_05_01`
+and **`scan_06_01`**. That last file does not exist. Measured from the results
+block in `config.yaml` rather than inferred: one entry reads `i1: 1`, `i2: 0`,
+`distance: 1.605`, `distance2: 2.4596`, and its file is **`scan_00_01.pdb`**. So
+the scan writes **`scan_<i2>_<i1>.pdb`** - the FIRST index is coordinate 2 (the
+proton, `points2: 6`, i2 = 0-5) and the SECOND is coordinate 1 (C4x-N1x,
+`points: 12`, i1 = 0-11). `scan_04_01` is therefore the fifth proton step at the
+second C-N value, and i2 never reaches 6.
+
+Had this not been checked, one of the four jobs would have been submitted on a
+nonexistent structure. **The site.yaml comments were right about the distances
+and silent about the convention**, which is what made the wrong reading
+available.
+
+## THE ROW, AND WHAT IS NOW RUNNING
+
+All six at C-N 1.605 Å (i1 = 1), GFN2 `rel_kcal_mol` straight from the scan:
+
+    i2  file          H03-N1x    GFN2       DFT
+    0   scan_00_01     2.4596    +2.608     rbar01  34182271  <- new
+    1   scan_01_01     2.1777    -6.267     rbar11  done, the basin
+    2   scan_02_01     1.8957    -6.262     rbar21  34182272  <- new
+    3   scan_03_01     1.6139    -2.730     rbar31  34182273  <- new
+    4   scan_04_01     1.3319    +3.449     rbar41  done, GFN2's maximum
+    5   scan_05_01     1.0500    -7.128     rbar51  34182274  <- new
+
+So at GFN2 the transfer is nearly thermoneutral - basin -6.267 to product
+-7.128, a drop of 0.861 - over a 9.716 kcal/mol barrier whose top is i2=4. The
+two DFT points already run sit at its two ends and their QM terms agree to
+**0.048 kcal/mol** (¶374), which is why the row has to be filled in rather than
+argued about.
+
+**Grid integrity, checked at the same time:** 72 points, **72 unique filenames,
+zero duplicates, zero unconverged**, i1 spanning 0-11 and i2 spanning 0-5. A
+first parse said 85 entries and 73 unique; that was my own 2000-line window
+running past this section into the next one's results, and bounding the slice at
+the next top-level key gives the clean 72. **Reported only after re-bounding** -
+an integrity problem invented by the parser would have been ¶364's class of
+error.
+
+## THE GATES, AND WHAT WAS DELIBERATELY NOT CHANGED
+
+`sections.py --dry-run` passed all four: each structure resolves and carries
+**47979 atoms**, the same as the pair already run; each is
+`same_as rbar11 except pdb_file` with **5 keys compared, 1 differing**; and all
+five resolved keys print **STATED**, not INHERITED, so ¶356's "an inherited
+selector is never checked" gap does not apply here.
+
+Resources are **unchanged from `*bar_submit`** - 64 cores, 128G, 8 h - and that
+is deliberate. ¶347 argued for ~48 cores and ¶350 withdrew it as unresolved
+(thread units), but ¶323 forbids moving a second variable, and `sp_cores` is an
+*input* that `same_as` compares. The six energies are comparable by construction
+only if nothing but `pdb_file` differs.
+
+All four **PENDING at 14:03 AEST with reason `QOSGrpCpuLimit`** - 4 x 64 = 256
+cores against the account ceiling, with two other projects' jobs holding nodes
+(`aanca-cp` on bun152, `boltzcud` on gpu_cuda). They start as capacity frees;
+rbar11/rbar41 each took 113-114 min, so ~2 h each once running, ~512 core-hours
+for the set.
+
+**Pre-registered checks for when they land**, the same ones ¶374 applied: each
+log's `Label:` must name its own structure, the formula must be
+O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1, `Charge: 2 Mult: 1`, def2-svp, and
+¶317's identity QM + MM - total must be zero. And the reading rule: **if the row
+is flat at DFT, that does NOT mean leg 2 has no barrier** - it means the cost is
+on the C-N coordinate and the next probe is a column, not more of this row.
+
+## ON THE INSTRUCTION ITSELF
+
+The user's reason for the redirect is better than the argument it interrupted:
+¶317's decomposition splits every barrier into QM and MM terms, so the barriers
+**measure** which residues and charges carry the energy, where the crystal
+argument only bounds where the residues sit. ¶374's own result is the example -
+the leg 2 pair's +1.728 MM against +0.048 QM is a statement about what carries
+that energy, and it was obtained from the decomposition and not from any
+structural reasoning.
+
+Two things recorded as deferred, not dropped: the actuator choice for
+`asp92-on-zn1-interferes-with-hydrolysis` (¶375's two designs), and whether the
+lab has CSR-1 D92 kinetics (¶376).
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

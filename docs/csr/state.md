@@ -1353,10 +1353,16 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  **GFN2's ridge is not a DFT ridge** and this pair locates
                  nothing. Do not quote 1.776 as a barrier
       bound      none. The GFN2 ridge is one grid point at 0.282 Å spacing
-      next       score `scan_02_01`/`03_01`/`05_01`/`06_01` at DFT, ~8 core-days
-                 on existing geometries; if that row is flat the maximum is on
-                 the C-N coordinate instead. NOT submitted - the user's order is
-                 `asp92-on-zn1-interferes-with-hydrolysis` first
+      running    **¶377: the rest of the row IS submitted** - `rbar01` 34182271,
+                 `rbar21` 34182272, `rbar31` 34182273, `rbar51` 34182274, all
+                 PENDING on `QOSGrpCpuLimit` from 14:03 on 2026-12-03, ~2 h each
+                 once running. **FILENAME TRAP:** the scan writes
+                 `scan_<i2>_<i1>`, so the first index is the PROTON step (i2,
+                 0-5) and the second is C4x-N1x (i1, 0-11). There is no
+                 `scan_06_01`; ¶374 named it and it does not exist
+      reading     if the row comes back FLAT at DFT that is **not** "leg 2 has no
+                 barrier" - it means the cost is on the C-N coordinate and the
+                 next probe is a column, not more of this row
 
 **The two bounds run in opposite directions and a comparison that does not say
 so is not a comparison.** A conclusion that step 4 is rate-limiting needs a gap
