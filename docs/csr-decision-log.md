@@ -24149,6 +24149,99 @@ Two things recorded as deferred, not dropped: the actuator choice for
 `asp92-on-zn1-interferes-with-hydrolysis` (¶375's two designs), and whether the
 lab has CSR-1 D92 kinetics (¶376).
 
+¶378 - leg 2's proton transfer is downhill, and ¶374's MM pathology was a reference error
+================================================================================
+
+`rbar01` 34182271, `rbar21` 34182272, `rbar31` 34182273 and `rbar51` 34182274 all
+returned `[DONE]`. **Every pre-registered check passes**: each log's `Label:`
+names its own structure (`scan_00_01`, `scan_02_01`, `scan_03_01`, `scan_05_01`),
+each formula is a permutation of O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1, each
+reports `Charge: 2 Mult: 1` and `Basis set: def2-svp`, and ¶317's identity
+`qm_energy + mm_energy - sp_energy` is zero to the printed precision in all four.
+
+## THE ROW, COMPLETE, RELATIVE TO `rbar11` IN kcal/mol
+
+    i2  file         H03-N1x   GFN2     total       QM        MM
+    0   scan_00_01    2.4596   +2.608   +8.608   + 7.485    +1.123
+    1   scan_01_01    2.1777   -6.267    0.000     0.000     0.000
+    2   scan_02_01    1.8957   -6.262   -2.049   - 2.693    +0.644
+    3   scan_03_01    1.6139   -2.730   -1.408   - 1.821    +0.413
+    4   scan_04_01    1.3319   +3.449   +1.776   + 0.048    +1.728
+    5   scan_05_01    1.0500   -7.128   -9.609   -10.955    +1.345
+
+## ANSWER 1: THE ROW IS NOT FLAT, AND THE FLAT TERM IS THE MM ONE
+
+The **QM term spans 18.44 kcal/mol** and the **MM term 1.73**. The question
+state.md §4z posed was whether the row is flat in the QM term; it is the
+opposite of flat, and the MM contribution is small and nearly constant at every
+point.
+
+**That corrects ¶374's reading of its own number.** ¶374 found `rbar41` -
+`rbar11` to be 97.3% MM and called it *"scan_15's pathology in worse degree"*.
+With the row in hand that fraction is an artefact of the **reference**: `rbar11`
+is not the row's minimum, `rbar21` is, and `rbar41` happens to sit at the one
+place where the QM term crosses back through `rbar11`'s value. Measured from the
+actual minimum, i2=2 → i2=4 is **+3.825 kcal/mol, of which +2.741 is QM (71.7%)
+and +1.084 MM (28.3%)**. There is no MM pathology on this row. A ratio taken
+against an arbitrary point is not a decomposition.
+
+## ANSWER 2: THE DFT MAXIMUM IS THE REACTANT WALL, NOT A TRANSITION STATE
+
+The highest point in the row is **i2=0 at +8.608** - the longest H03-N1x
+distance, 2.4596 Å. That is the far end of the transfer coordinate, so in the
+forward direction it is where the proton starts, not a saddle. Forward the row
+reads
+
+    +8.608  →  0  →  -2.049  →  -1.408  →  +1.776  →  **-9.609**
+
+**downhill overall, exothermic by 9.609 kcal/mol, over a ripple of +3.825 from
+its own minimum.** And this is at **C4x-N1x = 1.605 Å**, i1=1, with the ring
+still nearly intact: protonation of the leaving nitrogen is favourable *before*
+the C-N bond breaks. **¶374's headline conclusion survives and its reasoning
+does not** - there is no barrier worth the name on this coordinate, but that was
+not knowable from two points chosen off the cheap surface.
+
+## SO THE COST IS ON THE C-N COORDINATE, AND THE NEXT PROBE IS A COLUMN
+
+This is exactly the branch state.md §4z pre-registered, and it is now the live
+one. **The existing measurement that fails to answer it** (¶342): the GFN2 grid
+has all 72 points and places leg 2's ring-opening corner at +52.67, but GFN2 is
+measurably wrong on this very row - it overstates the ripple (9.72 against
+3.825) and understates the product by **8.7 kcal/mol** (-0.861 against -9.609),
+while agreeing with DFT at i2=0 to 0.27. A surface that is right at one end of a
+six-point row and 8.7 out at the other cannot be trusted to locate a maximum
+along a twelve-point one.
+
+The column that follows is **i1 = 0-11 at fixed i2 = 5**, the proton state the
+row ends in; `scan_05_01` is i1=1 and already scored. A sparse bracket at
+i1 = 0, 3, 6, 9, 11 is **four new `sp` jobs, ~8 core-days**, the same shape and
+cost as this row. **Not submitted** - the user's standing rule is that every job
+is justified first, and the full column would be ten.
+
+## THE GEOMETRIES CHECK OUT, AND THIS WAS NOT PRE-REGISTERED
+
+Nuclear repulsion across the row: **11902.9, 11925.1, 11935.1, 11936.1, 11934.5,
+11921.4 Eh** (i2=1 and i2=4 from ¶374). It rises then falls, peaking at i2=3
+where H03 is 1.61 Å from N1x, roughly midway between donor and acceptor - which
+is what a proton genuinely moving between two heavy atoms does, since repulsion
+is highest when it is close to both. Six unrelated frames would not do that.
+**Recorded as an internal consistency check and labelled as one**, because it was
+devised after seeing the numbers.
+
+## WHAT THIS STILL CANNOT SAY
+
+These six energies are on `rbar11`'s scale; leg 1's def2-SVP numbers are on
+`scan_01`'s. **The two legs have no common DFT point**, so the ordering of leg 1
+(~24.5 at def2-SVP, ~30 at def2-TZVPD, both upper bounds) against anything on
+leg 2 is still not a DFT comparison - it is a GFN2 comparison with DFT numbers
+attached to different origins. The grid origin `scan_00_00` would be one `sp`
+and would tie the row to the chain `attackmin` → `ringopen` point 0, which ¶336
+established and which matched at GFN2 to 0.065 kcal/mol. Named here, not
+proposed.
+
+**No claim node changes.** This is a measurement on leg 2's surface, and no node
+asserts anything about the proton coordinate's barrier.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

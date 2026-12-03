@@ -1346,23 +1346,52 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
       GFN2       ridge **+9.72** over the relaxed basin; product **-14.02**;
                  ring-opening-first corner +52.67, which reproduces
                  `ringopen`'s 53.03 to within 0.4 and validates the surface
-      DFT        **NO BARRIER EXISTS (¶374).** `rbar11`/`rbar41` COMPLETED and
-                 give +1.776 kcal/mol, of which the QM term is **+0.048
-                 (2.7%)** and the MM term **+1.728 (97.3%)**. At def2-SVP the
-                 basin and GFN2's ridge are isoenergetic in the QM region, so
-                 **GFN2's ridge is not a DFT ridge** and this pair locates
-                 nothing. Do not quote 1.776 as a barrier
-      bound      none. The GFN2 ridge is one grid point at 0.282 Å spacing
-      running    **¶377: the rest of the row IS submitted** - `rbar01` 34182271,
-                 `rbar21` 34182272, `rbar31` 34182273, `rbar51` 34182274, all
-                 PENDING on `QOSGrpCpuLimit` from 14:03 on 2026-12-03, ~2 h each
-                 once running. **FILENAME TRAP:** the scan writes
-                 `scan_<i2>_<i1>`, so the first index is the PROTON step (i2,
-                 0-5) and the second is C4x-N1x (i1, 0-11). There is no
-                 `scan_06_01`; ¶374 named it and it does not exist
-      reading     if the row comes back FLAT at DFT that is **not** "leg 2 has no
-                 barrier" - it means the cost is on the C-N coordinate and the
-                 next probe is a column, not more of this row
+      DFT        **THE WHOLE C-N 1.605 Å ROW IS SCORED (¶378), all six points,
+                 relative to `rbar11`, kcal/mol:**
+
+                   i2  file        H03-N1x   GFN2    total     QM       MM
+                   0   scan_00_01   2.4596  +2.608   +8.608  + 7.485  +1.123
+                   1   scan_01_01   2.1777  -6.267    0.000    0.000   0.000
+                   2   scan_02_01   1.8957  -6.262   -2.049  - 2.693  +0.644
+                   3   scan_03_01   1.6139  -2.730   -1.408  - 1.821  +0.413
+                   4   scan_04_01   1.3319  +3.449   +1.776  + 0.048  +1.728
+                   5   scan_05_01   1.0500  -7.128   -9.609  -10.955  +1.345
+
+                 **The row is NOT flat, and what is flat is the MM term**: the
+                 QM term spans **18.44** kcal/mol and the MM term **1.73**. So
+                 ¶374's "97.3% MM" was an artefact of its REFERENCE, not a
+                 pathology: `rbar11` is not the row minimum, `rbar21` is, and
+                 measured from the actual minimum the i2=2 → i2=4 rise is
+                 **+3.825, 71.7% QM / 28.3% MM**
+      conclusion **the proton transfer is not leg 2's barrier.** Forward
+                 (i2 0→5) the row runs +8.608 → 0 → -2.049 → -1.408 → +1.776
+                 → **-9.609**: downhill overall, exothermic by 9.6, over a
+                 ripple of **+3.825** from its own minimum. With the C-N bond
+                 still nearly intact (1.605 Å) protonation of N1x is already
+                 favourable, so **¶374's conclusion survives and its reasoning
+                 does not**
+      next       **the cost is on the C-N coordinate, so the next probe is a
+                 COLUMN** - i1 = 0-11 at fixed i2 = 5, the proton state the row
+                 ends in, of which `scan_05_01` (i1=1) is already scored. A
+                 sparse bracket (i1 = 0, 3, 6, 9, 11) is 4 new jobs / ~8
+                 core-days and mirrors what this row cost. NOT submitted
+      bound      UPPER on each point, same as leg 1: DFT energies on GFN2
+                 geometries. **GFN2 is wrong here in both directions** - it
+                 overstates the ripple (9.72 from its own minimum against
+                 3.825) and understates the product by **8.7** (-0.861 against
+                 -9.609), while agreeing at i2=0 to 0.27. A cheap surface that
+                 is right at one end and 8.7 out at the other cannot locate a
+                 maximum
+      geometry   internal check, not pre-registered: nuclear repulsion over the
+                 row is 11902.9 / 11925.1 / 11935.1 / 11936.1 / 11934.5 /
+                 11921.4 Eh - rising then falling with a peak at i2=3 (H-N
+                 1.61 Å, roughly midway), which is what a proton genuinely
+                 transferring between two heavy atoms does. The geometries are
+                 a transfer path, not six unrelated frames
+      UNTIED     these six are on `rbar11`'s scale and leg 1's are on
+                 `scan_01`'s. **The legs cannot yet be compared at DFT**: the
+                 grid origin `scan_00_00` has no DFT energy, so there is no
+                 common point. One `sp` would give one
 
 **The two bounds run in opposite directions and a comparison that does not say
 so is not a comparison.** A conclusion that step 4 is rate-limiting needs a gap
@@ -1372,7 +1401,10 @@ cheap surface says about where the maximum is. ¶369 learned that on leg 1 and i
 was written as a fact about leg 1, so leg 2 repeated it. **But the ordering may
 not need free energies at all:** leg 1 is ~30 as an upper bound, and if leg 2's
 true DFT maximum lands anywhere near its GFN2 value the gap is of order 20
-kcal/mol, far wider than the combined slack. Free energy would then be for the
+kcal/mol, far wider than the combined slack. **¶378 weakens the antecedent**:
+on the one row now scored at DFT, GFN2 is 8.7 kcal/mol out at the product end,
+so "anywhere near its GFN2 value" is not an assumption this project is entitled
+to make about the ring-opening corner either. Free energy would then be for the
 absolute number against the kinetics, not for the rate-limiting step.
 
 **Leg 2's route is decided on shape, and the alternative is untested rather than
