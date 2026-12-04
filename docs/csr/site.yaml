@@ -4900,6 +4900,105 @@ sections:
       opt_maxiter: 300
       resume: true
 
+  # ---- ¶381: LEG 2's REAL BARRIER, ON THE ROW THAT CONTAINS THE MECHANISM ----
+  #
+  # WHY THIS ROW AND NOT `ringopen_i`'s. ¶380 measured the structures and the two
+  # grids do not compute what their names say. `ringopen_i` relays H03 through
+  # meropenem's own C3 carboxylate (O4x) and never transfers it to N1x at any of
+  # its 72 points. `ringopen_h`'s **i2=0 row** - the one ¶369 discarded - is the
+  # ring opening with the proton FREE, and at C-N 2.6806 Å H03 transfers
+  # **directly from O01 to N1x**, unforced, with the water coordinate untouched.
+  # That is Kalita's hypothesis ii on L1, the published route in our own
+  # subclass, occurring in this project's own files.
+  #
+  # THE ROW AT GFN2, kcal/mol against its own point 0:
+  #     i1    0      1      2      3      4      5      6      7      8     9
+  #     C-N  1.486  1.606  1.725  1.844  1.964  2.083  2.203  2.322  2.442 2.561
+  #     rel  0      2.693  8.589 15.818 23.195 30.053 36.580 42.493 45.897 47.881
+  #     then i1=10 (2.681) **-22.739** and i1=11 (2.800) -22.777, after the transfer
+  #
+  # The increments flatten - 5.91, 3.40, **1.98** - so the row approaches a
+  # plateau and the proton transfer caps it rather than a maximum being passed.
+  #
+  # WHY THESE FIVE POINTS. ¶378's rule: **a DFT barrier may only be read from a
+  # grid scored at DFT**, because GFN2 misplaces the maximum - ¶369 found that on
+  # leg 1 (22.71 at GFN2's top, 24.535 one point further along) and ¶380 found
+  # GFN2 is 0.3-14.5 kcal/mol out on this system. On a flattening plateau the DFT
+  # maximum could sit at i1=8, 9 or 10, so a single point decides nothing and the
+  # bracket has to span it: **i1 = 8, 9, 10, 11 with i1 = 0 as the reference.**
+  # Two points would be ¶374's error a third time.
+  #
+  # `hbar00` is the series reference and states `equals` only, exactly as
+  # `rbar11` does for its series; the other four are `same_as hbar00 except
+  # pdb_file`, so region, charge, basis, functional and `rigid_water` are pinned
+  # and the five energies are comparable by construction (¶53/¶62).
+  #
+  # NOT comparable with the `rbar` series: this surface carries **HOH D:2550 in
+  # the QM region** (`*qmreg_michrks_w`, 132 atoms against 129), which is a
+  # different Hamiltonian. ¶357's claim that `ringopen_i`'s energies are
+  # comparable with `ringopen`'s 53.03 is already retracted for this reason, and
+  # the same bar applies here. These five speak to each other and to nothing else.
+
+  hbar00:                       # the series reference: i1=0, the tetrahedral intermediate
+    stage: sp
+    submit: *bar_submit
+    require:
+      equals: {charge: 2, rigid_water: false}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_h/scan_00_00.pdb   # C-N 1.4861, H03 on O01 0.970 Å; 0.0 GFN2
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false
+
+  hbar08:                       # C-N 2.4415, the plateau's near edge
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: hbar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_h/scan_00_08.pdb   # C-N 2.4415, H03 still on O01; +45.897 GFN2
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false
+
+  hbar09:                       # C-N 2.5612, GFN2's maximum - the last point before the transfer
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: hbar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_h/scan_00_09.pdb   # C-N 2.5612, H03 on O01 0.971 Å; +47.881 GFN2
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false
+
+  hbar10:                       # C-N 2.6806, the first point AFTER the proton arrives
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: hbar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_h/scan_00_10.pdb   # C-N 2.6806, H03 on N1x 1.007 Å; -22.739 GFN2
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false
+
+  hbar11:                       # C-N 2.8002, the opened product
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: hbar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_h/scan_00_11.pdb   # C-N 2.8002, H03 on N1x 1.008 Å; -22.777 GFN2
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false
+
   # ---- The GFN2-vs-DFT cluster benchmark (P1, open since ¶9; built ¶188) ----
   #
   # The question: does GFN2-xTB hold meropenem's 6-(1-hydroxyethyl) oxygen O1x
