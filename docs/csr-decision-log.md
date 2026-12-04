@@ -24509,6 +24509,110 @@ md5 606be8546604ecbc7b8deaf2f54e7e72, byte-identical to the local file**, 5367
 lines, `git diff --stat` showing exactly 102 insertions. Also noted, not acted
 on: Bunya's `origin` is `UpsilonAlpha/m3bl.git`, not `mcube`.
 
+¶381 - the cleavage row's geometry, and the DFT bracket that will score it
+================================================================================
+
+¶380 established that `ringopen_h`'s i2=0 row is the only profile in this
+project that opens the amide with the proton free and lets it transfer. This
+entry reads that row's **monitors** - sixteen of them, recorded by the run itself
+- and writes the `sp` sections to score it.
+
+## WHAT THE ROW DOES, MEASURED AND NOT ARGUED
+
+C4x-N1x driven 1.486 → 2.800 Å, GFN2 rel in kcal/mol, Å throughout:
+
+    i1        0      3      5      7      8      9      10     11
+    C-N      1.486  1.844  2.083  2.322  2.442  2.561  2.681  2.800
+    rel      0      15.818 30.053 42.493 45.897 47.881 -22.739 -22.777
+    **Zn-N1x  3.901  4.145  4.347  4.567  4.776  4.832  4.596  4.763**
+    Zn-O2x   1.851  1.871  1.897  1.928  2.208  2.305  2.007  2.018
+    O01-C4x  1.446  1.412  1.398  1.386  1.350  1.346  1.255  1.256
+    Lys226-N1x 5.405 5.425 5.433 5.446 5.413 5.451 5.387  5.518
+    Asp92-N1x  5.137 5.154 5.179 5.205 5.143 5.166 5.122  5.213
+    Ser186-N1x 4.876 5.113 5.281 5.463 5.586 5.551 5.414  5.635
+    HOH1902 H1-N1x 3.272 2.951 2.740 2.573 2.583 2.650 3.132 2.855
+
+**The single zinc RETREATS from the leaving nitrogen as the bond breaks** -
+3.901 → **4.832 Å**, 0.93 Å away - and loosens its hold on the oxyanion at the
+same time, Zn-O2x 1.851 → **2.305**. Both recover only after the proton lands.
+There is a visible coordination rearrangement between i1=7 and i1=8 (C-N 2.44
+Å): Zn-O2x jumps 1.928 → 2.208, HOH D:2550 closes on the metal 4.836 → 4.461,
+and Asp92 OD2-HOH2550 opens 2.799 → 3.081. It coincides with the increments
+flattening, 5.91 → 3.40 → 1.98.
+
+**And nothing substitutes for the metal.** Lys226 NZ sits at **5.39-5.52 Å from
+N1x at every point** and never moves - ¶107's exclusion reproduced on a third
+coordinate - Asp92 OD2 holds 5.12-5.21, and Ser186 **recedes** 4.876 → 5.635.
+The only approach is HOH D:1902, which closes to 2.573 Å at i1=7 and then backs
+off again without transferring, exactly the "only improving candidate" ¶352
+named.
+
+**O01-C4x shortens monotonically 1.446 → 1.255 Å**, so the nucleophile-derived
+oxygen is becoming a carbonyl throughout - the product acid forming as the amide
+goes - with no discontinuity anywhere. That is the one coordinate that behaves
+smoothly across the proton transfer, which is a useful internal check that the
+transfer is a proton event and not a wholesale rearrangement.
+
+## WHAT THIS SAYS, AND IT IS THE THESIS'S OWN CLAIM
+
+In L1 the second zinc **moves toward** the amide nitrogen to assist cleavage
+(`state.md` §4z, Kalita's CV7/CV9). Here the only zinc **moves away from it**,
+and the subsite that would hold the assisting metal holds Lys226, which stays
+5.4 Å off. So the ~48 kcal/mol climb is the cost of separating charge with
+nothing to stabilise it, relieved only when the substrate's own newly formed acid
+donates its proton at 2.68 Å.
+
+**That is a mechanism statement for the WT arm with numbers attached**, and it
+makes the mutant arm's prediction sharp rather than rhetorical: restore a real
+Zn2 and the retreat should not happen. **The comparison is the paper**, and it is
+still blocked on `dmcsr_mich_metal.pdb` reaching Bunya.
+
+**It also bears on `the-metal-can-both-carry-the-nucleophile-and-stabilise-the-
+leaving-nitrogen`** (¶283, status `open`), which says one zinc can do both jobs
+so neither cation is needed. On this surface it does not: it keeps the
+nucleophile-derived oxygen and gives up the nitrogen. Recorded as a `refutes`
+edge with its scope stated - this is the `attackmin_w` lineage, not ¶283's
+crystal-derived pose, which remains unequilibrated and untested.
+
+## THE DFT BRACKET
+
+`hbar00` (i1=0, the reference), `hbar08`, `hbar09`, `hbar10`, `hbar11` -
+`wb97x-v/def2-svp` on `*qmreg_michrks_w`, which carries **HOH D:2550 in the QM
+region, 132 atoms against the `rbar` series' 129**. Five points and not two
+because the row is flattening toward a plateau and ¶378's rule is that a DFT
+barrier may only be read from a DFT-scored grid: GFN2 is 0.3-14.5 kcal/mol out
+here and misplaced leg 1's maximum by one point, so the DFT top could sit at
+i1=8, 9 or 10. A pair would be ¶374's error a third time.
+
+**All five passed `sections.py --dry-run`**: `hbar00` states `equals` only, as
+`rbar11` does for its series, and the other four are `same_as hbar00 except
+pdb_file` with 5 keys compared, 1 differing, every resolved key STATED. They are
+**not** comparable with the `rbar` series - different QM region, different
+Hamiltonian - and ¶357's analogous claim is already retracted for that reason.
+
+## THE OPERATIONAL STATE, WHICH IS WHY NOTHING HAS RUN
+
+**The Bunya Slurm controller is unreachable** -
+`slurm_load_jobs error: Unable to contact slurm controller (connect failure)`,
+and `sinfo` blocks until it times out. `sbatch` is installed (/usr/bin/sbatch,
+slurm 25.11.8) and returns no job id. So `rbar00`, `hop` and the five `hbar`
+points are **gated and waiting, not running**.
+
+A watcher is armed at `/scratch/user/uquadhik/cc_out/autosub.sh`, started 16:55
+AEST: it polls `sinfo` every 5 minutes for 7 hours and, on the first answer,
+submits all seven and writes the job ids to `cc_out/auto.log`. **It submits only
+what has already passed the gates** - the two `sbatch` lines `sections.py`
+printed for sections already written to `config.yaml`, and
+`sections.py --submit` for the five that are not.
+
+**And Bunya cannot pull.** The compute node has no DNS, so `site.yaml` was
+brought up to date twice today by transferring the additions as base64 through
+the terminal and inserting them at the same anchors, each time **verified by
+checksum against the local file** - md5 606be854... after ¶380's 102 lines, then
+613c5118... after the sign correction, then **78a51e0f8a7cd6482e404763f56de9b2**
+after this entry's 99. Bunya's `origin` is also `UpsilonAlpha/m3bl.git` rather
+than `mcube`; noted, not acted on.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

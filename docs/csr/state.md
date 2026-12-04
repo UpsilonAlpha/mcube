@@ -1391,7 +1391,32 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
       so         leg 2's cost is the **C-N cleavage**, ~48 kcal/mol at GFN2
                  against `ringopen`'s independently measured 53.03, and the
                  proton transfer is the cheap part. ¶378's reading rule called
-                 this branch correctly. NOT scored at DFT
+                 this branch correctly
+      geometry   ¶381, the same row's monitors, Å: **Zn-N1x 3.901 -> 4.832** at
+                 the top (0.93 Å AWAY, where L1's Zn2 moves TOWARD the
+                 nitrogen), Zn-O2x 1.851 -> 2.305, O01-C4x 1.446 -> 1.255
+                 smoothly, and **nothing substitutes** - Lys226 NZ-N1x
+                 5.39-5.52 at every point (¶107 on a third coordinate), Asp92
+                 OD2-N1x 5.12-5.21, Ser186 recedes 4.876 -> 5.635, HOH D:1902
+                 closes to 2.573 at i1=7 and backs off. So the climb is charge
+                 separation with nothing holding it, and the mutant arm's
+                 prediction is that restoring Zn2 removes the retreat
+      DFT bracket **GATED, NOT RUNNING.** `hbar00` (i1=0, the reference, states
+                 `equals` only), `hbar08`, `hbar09`, `hbar10`, `hbar11` - five
+                 and not two because the row is flattening and ¶378's rule
+                 needs the DFT maximum bracketed. All five passed
+                 `--dry-run`. On `*qmreg_michrks_w`, **132 QM atoms against the
+                 `rbar` series' 129, so NOT comparable with it**
+      blocker    **the Bunya Slurm controller is unreachable** (2026-12-04):
+                 `Unable to contact slurm controller (connect failure)`, `sinfo`
+                 blocks, `sbatch` returns no job id. `rbar00`, `hop` and the five
+                 `hbar` points are all gated and waiting. A watcher armed 16:55
+                 AEST at `/scratch/user/uquadhik/cc_out/autosub.sh` polls every
+                 5 min for 7 h and submits all seven on the first answer, job
+                 ids to `cc_out/auto.log`. **Bunya also cannot `git pull`** - no
+                 DNS on the compute node - so `site.yaml` is kept in step by
+                 base64 through the terminal, verified by md5 each time
+                 (currently **78a51e0f8a7cd6482e404763f56de9b2**)
 **The two bounds run in opposite directions and a comparison that does not say
 so is not a comparison.** A conclusion that step 4 is rate-limiting needs a gap
 wider than that combined slack. **¶374 sharpens the rule that produced this

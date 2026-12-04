@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶380]
-checked: [¶380]
+entries: [¶380, ¶381]
+checked: [¶380, ¶381]
 ---
 
 # The formed acid protonates N1x by itself, once C4x-N1x opens past ~2.6 Å
@@ -58,5 +58,36 @@ a second zinc that CSR-1 does not have.
 `ringopen_h` drives a water. A surface in C4x-N1x against O01-H03 is what would
 settle it.
 
+## ¶381: AND THE METAL RETREATS WHILE IT HAPPENS
+
+The same row's monitors, C-N 1.486 → 2.800 Å:
+
+    Zn-N1x      3.901 → **4.832** Å at the top, then 4.596 after the transfer
+    Zn-O2x      1.851 → **2.305**, recovering to 2.007
+    Lys226-N1x  5.405 → 5.451 → 5.387   never moves
+    Asp92-N1x   5.137 → 5.166 → 5.122   never moves
+    Ser186-N1x  4.876 → 5.551 → 5.635   recedes
+    O01-C4x     1.446 → 1.346 → 1.255   the product acid forming, smoothly
+
+**The single zinc moves 0.93 Å away from the leaving nitrogen as the bond
+breaks**, and loosens its grip on the oxyanion as it goes. In L1 the *second*
+zinc moves toward the nitrogen to assist. Nothing here substitutes: the Zn2
+subsite holds Lys226, which stays 5.4 Å off at every point, reproducing ¶107 on
+a third coordinate.
+
+So the ~48 kcal/mol climb is the cost of separating charge with nothing to
+stabilise it, and it is relieved only by the substrate's own proton arriving.
+**That is the thesis's structural claim, measured** - and it makes the mutant
+arm's prediction falsifiable: with a real Zn2 the retreat should not happen.
+
 ## Supports
 - [[question-what-protonates-the-leaving-nitrogen]]
+
+## Refutes
+- [[the-metal-can-both-carry-the-nucleophile-and-stabilise-the-leaving-nitrogen]]
+
+**Scope of that refutation.** It is measured on the `attackmin_w` lineage, where
+the zinc keeps the nucleophile-derived oxygen and gives up the nitrogen rather
+than holding both. ¶283's claim was made for the **crystal-derived pose**, which
+has never been equilibrated, so this does not close that route - it shows the
+dual role failing on the one surface where it has been driven.
