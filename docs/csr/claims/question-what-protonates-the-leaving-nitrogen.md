@@ -1,11 +1,60 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379]
 checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
+
+## ¶379: THE ROUTE AGREES WITH L1 AND THE **ORDER** DOES NOT
+
+¶378 scored the whole of `ringopen_i`'s C4x-N1x 1.605 Å row at def2-SVP and the
+transfer is **downhill by 9.609 kcal/mol over a ripple of 3.825** - essentially
+free. Set against the one precedent that is the same chemistry in the same
+subclass:
+
+    Kalita 2026, L1 (B3)   intramolecular acid -> N4   ΔG‡ **14.7 ± 0.4**
+                           **AFTER amide cleavage**, O-C-N angle free
+    Das & Nair 2017, mero  bulk water W2 -> N          **after ring opening**
+    Ackerman & Gatti, CphA Wat2 -> N                   **after ring opening**
+    `ringopen_i` i1=1      H03 -> N1x, **ring intact**  downhill, ripple 3.8
+
+**The route is literature-backed; the order is ours alone.** Every published
+version of this step waits for the amide to break. ¶378's row is at C4x-N1x
+1.605 Å with the ring still closed, which is the geometry this section's own
+monitor calls *"the 1,3 geometry, 2.474 Å at the start"*.
+
+**And the thesis predicts exactly that difference.** The published order exists
+because the anionic intermediate is stabilised and accumulates, and what
+stabilises it is **Zn2** - whose decay is rate-determining (Lisa 2017, Das &
+Nair 2017). **CSR-1 has no Zn2.** With nothing to hold the anion, the proton has
+no reason to wait, so "protonate first, then open downhill" is what a mono-zinc
+B3 with an empty Zn2 subsite should do. That is this question's thesis link
+turning into a prediction rather than a worry, and it is **kinetically
+observable**: no accumulating anionic intermediate means no burst phase.
+
+**The competing explanation is equally live and is not excluded.** A
+GFN2-relaxed geometry on a 0.282 Å grid with no sampling can flatten a 1,3-shift
+that is not flat, and ¶378's own numbers show GFN2 is **8.7 kcal/mol out** at
+this row's product end.
+
+**¶378 also puts a tension inside our own record.** ¶357 retracted ¶352's
+exclusion of H03 on two grounds, and the second was that *"the four-membered
+ring is what coordinate 1 breaks"* - i.e. the bad 79.6° angle fixes itself once
+the ring opens. ¶378 finds the transfer already favourable at i1=1, **where the
+ring has not opened**. So either the angle never gated this route, or the
+i2=5 geometry is not the transfer it is being read as. ¶357's first ground - that
+the angle was measured along a coordinate forbidding the proton to move - is
+untouched either way.
+
+**The discriminator is a geometry read and not a job.** This section already
+monitors `C:2:O01 - C:1:N1x` and `B:1:ZN - C:1:N1x` at every grid point. If
+O01···N1x stays near 2.47 Å across the row, the proton crosses a short strong
+hydrogen bond and a low barrier is physical; if **O01-H03 has not lengthened
+past ~1.6 Å by i2=5**, what was scored is not a completed transfer and the
+-9.609 belongs to something else. **Blocked only on a live Bunya session** - the
+code-server session that read the logs has since expired.
 
 ## ¶369: HYPOTHESIS ii IS NOW COMPUTED, AND IT IS THE ONE THAT RUNS
 

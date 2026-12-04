@@ -24242,6 +24242,126 @@ proposed.
 **No claim node changes.** This is a measurement on leg 2's surface, and no node
 asserts anything about the proton coordinate's barrier.
 
+¶379 - ¶378 against the literature, and P1 answered as a by-product
+================================================================================
+
+Two questions put on 2026-12-04: whether ¶378 is consistent with the literature,
+and what else a kinetics-connectable number needs. The first has a sharp answer
+and the second has a list whose first item is now settled.
+
+## THE ROUTE AGREES WITH THE BEST PRECEDENT; THE ORDER DOES NOT
+
+    Kalita 2026, ACS Catal 16, 21177   L1, a **B3**   intramolecular acid -> N4
+                                       ΔG‡ **14.7 ± 0.4**, **AFTER cleavage**
+    Das & Nair 2017, meropenem         bulk water W2  **after ring opening**
+    Ackerman & Gatti 2013, CphA (B2)   Wat2           **after ring opening**
+    ¶378, `ringopen_i` i1=1            H03, **ring intact**, downhill, ripple 3.8
+
+¶357 adopted this route *because* Kalita run it on L1, our own comparator
+subclass. What ¶357 did not carry across is that **in L1 the transfer happens
+after the amide breaks, with the O-C-N angle free**. ¶378's row sits at C4x-N1x
+**1.605 Å**, ring closed - `ringopen_i`'s own monitor calls it *"the 1,3
+geometry, 2.474 Å at the start"*. So the chemistry is the published chemistry
+and the **sequence is ours alone**.
+
+**The thesis predicts that difference, which is why it is worth more than a
+discrepancy.** The published order exists because the anionic intermediate is
+stabilised, accumulates, and decays rate-determiningly (Lisa 2017, Das & Nair
+2017) - and the thing stabilising it is **Zn2**. CSR-1 has none. With nothing
+holding the anion the proton need not wait, so *protonate first, open downhill*
+is what a mono-zinc B3 with an empty Zn2 subsite should do. **This is the
+`rqk-cations-replace-zn2-electrostatically` prediction arriving on the step where
+that node always said it would be largest.** It is also kinetically observable:
+no accumulating anion means **no burst phase**, which is a measurement the lab
+can make and the simulation cannot.
+
+**And the competing explanation is not excluded.** A GFN2-relaxed geometry on a
+0.282 Å grid with no sampling can flatten a 1,3-shift that is not flat, and
+¶378's own numbers have GFN2 **8.7 kcal/mol out** at this row's product end. I
+am not entitled to the thesis-friendly reading over the instrument-failure
+reading on present evidence.
+
+## A TENSION ¶378 CREATES INSIDE OUR OWN RECORD
+
+¶357 retracted ¶352's exclusion of H03 on two grounds. The second was that *"the
+four-membered ring is what coordinate 1 breaks"* - the 79.6° angle fixes itself
+once the ring opens. **¶378 finds the transfer already favourable at i1=1, where
+the ring has not opened.** So either the angle never gated this route, or the
+i2=5 geometry is not the transfer it is being read as. ¶357's first ground - the
+angle was measured along a coordinate that forbids the proton to move - stands
+either way.
+
+**The discriminator is a geometry read, not a job**, and `ringopen_i` already
+records it: `C:2:O01 - C:1:N1x` and `B:1:ZN - C:1:N1x` at every point. If
+O01···N1x holds near 2.47 Å the proton crosses a short strong hydrogen bond and a
+low barrier is physical; **if O01-H03 has not lengthened past ~1.6 Å by i2=5,
+the -9.609 is not a transfer energy.** Blocked only on a live Bunya session.
+
+## P1 IS ANSWERED, BY ACCIDENT, AND THE ANSWER IS NO
+
+state.md §4z states the chain: *"free energies need sampling, sampling needs a
+cheap Hamiltonian, and that needs P1 - designed at ¶188 and never run. P1 is the
+gate."* **The ten DFT single points now on GFN2 geometries are P1's
+measurement**: leg 1's four give 8.18-14.45 kcal/mol of GFN2 error (¶369), and
+leg 2's six give **0.27 at i2=0 rising to 8.7 at i2=5** (¶378). The error is
+position-dependent and spans roughly **0.3 to 14.5 kcal/mol** along the paths we
+care about.
+
+**That rules out the cheap Hamiltonian for free energy here**, and it does so
+without P1 ever being run as designed. It was obtained from jobs submitted for
+an entirely different purpose, which is worth recording as a method point: the
+benchmark was a by-product of scoring the barriers, not a prerequisite to them.
+
+## WHY THE ERROR BUDGET IS THE WHOLE PROBLEM
+
+Eyring at 298.15 K, ΔG‡ = RT ln(k_B T / h k), RT = 0.59248 kcal/mol:
+
+    kcat (s⁻¹)    0.01   0.1    1      10     43.7   100    1000   10000
+    ΔG‡          20.18  18.82  17.45  16.09  15.22  14.72  13.36  12.00
+
+43.7 s⁻¹ → 15.22 reproduces Kalita's own quoted ceiling of 15.2, so the
+conversion is theirs and not a construction of mine. **Four orders of magnitude
+in rate span 5.46 kcal/mol, and 1 kcal/mol is a factor of 5.4.** Our present
+slack is wider than the entire window: def2-SVP → def2-TZVPD alone moved leg 1 by
+**5.6 kcal/mol**, a factor of 1.3 x 10⁴. Kalita's **±0.4** is the precision the
+comparison actually needs.
+
+## WHAT A KINETICS-CONNECTABLE NUMBER STILL NEEDS
+
+Ordered, with what exists:
+
+    1  free energy, not potential energy      NOTHING. every number is ΔE
+    2  a cheap Hamiltonian to sample with     RULED OUT above. needs a
+                                              reference-potential scheme or
+                                              DFT-level sampling. undesigned
+    3  one energy scale across all steps      MISSING. legs untied; `scan_00_00`
+                                              would be one `sp` (¶378)
+    4  geometries at the level of the energy   MISSING. all DFT numbers are
+                                              single points on GFN2 geometries,
+                                              and ¶369 showed GFN2 misplaces the
+                                              maximum itself
+    5  basis / functional convergence         PARTIAL. svp->tzvpd is +5.6 on leg
+                                              1; no second functional
+    6  protonation states settled             OPEN. `question-what-is-lys226-pka`;
+                                              Ackerman & Gatti tested fourteen
+    7  an experiment-anchored reactant        OPEN. `question-is-the-reactant-
+                                              pose-experiment-anchored`
+    8  conformational sampling of the         NOTHING. one frame per leg; Ryde's
+       reactant                               local-minima problem, ¶341/¶344
+    9  QM-region convergence                  never tested
+    10 the rate-determining step identified   leg 2 is the candidate (the anion's
+                                              decay is rate-determining in the
+                                              literature), but ¶378 says the
+                                              proton coordinate is not it
+    11 the right experimental comparator      kcat only if ONE step is
+                                              turnover-limiting; otherwise
+                                              kcat/K_M. In-house, and the
+                                              standing rule keeps it out of the
+                                              simulation work until the end
+
+**Items 1-4 are the ones that make the number quotable at all**; 5-9 set its
+error bar. None of this is proposed here.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

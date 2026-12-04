@@ -985,7 +985,17 @@ measured on leg 1 only.] Both it and `attackmin_w` pass both gates at 763bce8.
 at different points, so a ratio of their maxima is not a ratio of anything.]
 **The dependency chain is now explicit: free energies need sampling, sampling
 needs a cheap Hamiltonian, and that needs P1 - designed at ¶188 and never run.
-P1 is the gate**, and ¶234's "long QM/MM is only practical at xTB" is Kalita's
+P1 is the gate**, **and ¶379 reports that P1 has now been answered as a
+by-product and the answer is NO.** Ten DFT single points on GFN2 geometries
+exist - leg 1's four and leg 2's six - and between them they measure what P1 was
+designed to measure: GFN2's error against def2-SVP on this system is
+**position-dependent and spans ~0.3 to ~14.5 kcal/mol** (8.18-14.45 along leg 1,
+¶369; 0.27 at leg 2's i2=0 rising to 8.7 at i2=5, ¶378). A GFN2 free-energy
+surface cannot carry a barrier to better than that spread, and the whole
+enzymatic rate range 0.1-1000 s⁻¹ is only **5.46 kcal/mol** wide. **So the cheap
+Hamiltonian is ruled out by our own data, and sampling at GFN2 is not the route
+to a quotable ΔG‡.** What remains is a reference-potential correction (sample
+cheap, correct with DFT) or DFT-level sampling, and neither is designed, and ¶234's "long QM/MM is only practical at xTB" is Kalita's
 own conclusion with DFTB3. **And the one place we cannot follow them is the
 thesis:** in L1 the donor water coordinates a zinc and **Zn2 moves toward the
 amide nitrogen** (their CV7, CV9) - CSR-1 has no Zn2, its subsite holds Lys226,
