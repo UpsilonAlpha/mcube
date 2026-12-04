@@ -4796,6 +4796,108 @@ sections:
       charge: 2
       rigid_water: false
 
+  # ---- ¶380: THE GRID ORIGIN, WHICH IS THE ONLY TRUE LEG-2 REACTANT ----
+  #
+  # WHY THIS IS THE MOST VALUABLE SINGLE `sp` AVAILABLE. The geometry read of
+  # 2026-12-04 found that H03 does NOT go from O01 to N1x anywhere on
+  # `ringopen_i`. It leaves O01 at the first step of coordinate 2 and lands on
+  # **O4x, one oxygen of meropenem's own C3 carboxylate** (C6x-O3x 1.247,
+  # C6x-O4x 1.248 Å - a delocalised carboxylate), rides there for i2 = 1, 2, 3,
+  # is in flight at i2=4 (O4x 1.244 / N1x 1.332) and arrives on N1x at i2=5.
+  # Checked at 14 grid points spanning i1 = 0, 1, 3, 6, 9, 11 and every i2: the
+  # pattern is identical everywhere.
+  #
+  # So `rbar11` - the reference every leg-2 number is quoted against - is the
+  # **O4x-protonated species**, not the reactant. `scan_00_00` (i1=0, i2=0) is
+  # the one point on the whole grid that is the intended reactant: the
+  # tetrahedral intermediate at C4x-N1x 1.4855 Å with the proton still on O01
+  # (O01-H03 0.970 Å, measured). Scoring it does two things at once:
+  #
+  #   1. gives the row a reference that is a real species, so an energy can be
+  #      quoted for O01-H -> N1x-H instead of against an O4x intermediate;
+  #   2. **ties leg 2 to leg 1.** ¶336 established `attackmin` as `ringopen`'s
+  #      input and `ringopen` point 0 reproduced `attackmin` to 0.065 kcal/mol
+  #      at GFN2, so this is the common point the two legs have lacked (¶378).
+  #
+  # Same `same_as rbar11 except pdb_file` as the rest of the series, so it is
+  # comparable to all six row points by construction.
+
+  rbar00:                       # i1=0, i2=0: the tetrahedral intermediate itself
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: rbar11, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_i/scan_00_00.pdb   # C-N 1.4855, O01-H03 0.970, H03-N1x 2.4596 Å; 0.0 GFN2
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+
+  # ---- ¶380: THE HOP THE GRID STEPPED OVER ----
+  #
+  # `ringopen_i`'s coordinate 2 moves H03-N1x in 0.282 Å steps, and the proton
+  # changes owner INSIDE the first of them: O01-H03 is 0.970 Å at i2=0 and
+  # 3.297 Å at i2=1. A proton cannot travel 2.3 Å while its restraint moves
+  # 0.28 Å unless the state changed, so **the first step's barrier is not
+  # bounded by any measurement this project holds** - which is ¶342's test for
+  # proposing a job, and it is met.
+  #
+  # **And the energy fell across it** (+2.608 -> -6.267 GFN2, +8.608 -> 0.000
+  # DFT), which is why no gate caught it. ¶369 disqualified hypothesis iii
+  # because two adjacent `ringopen_h` points 0.12 Å apart differed by 70.6
+  # kcal/mol - a state change that RAISES the energy. This is the same class of
+  # event with the opposite sign, and an energy-continuity check cannot see it.
+  #
+  # This scan drives **O01-H03 itself**, the coordinate the hop actually runs
+  # along, from the same QM/MM-equilibrated input `ringopen_i` uses, with C4x-N1x
+  # left alone. It asks the question ¶352 and ¶357 disagree about, in the one
+  # form that can answer it: **given freedom to move, where does this proton go,
+  # and what does leaving O01 cost?** ¶352 said the 1,3 geometry is intrinsic and
+  # excluded H03; ¶357 retracted that because the angle had been read on a
+  # coordinate that forbade the proton to move. On a coordinate that permits it,
+  # the proton went to the carboxylate - so this measures the cost of the step
+  # that actually happens.
+  #
+  # Monitors are the three destinations plus the heavy-atom frame, so the
+  # products of each point are identified from the run itself and not by a
+  # later read: if H03-O4x closes while O01-H03 opens, the hop is real and its
+  # top is somewhere in this profile.
+
+  hop:                          # where does H03 go when simply pulled off O01
+    stage: scan
+    submit: {partition: general, cores: 8, mem: 32G, time: "08:00:00"}
+    require:
+      unset: [restraints, constraints, opt_constraints]
+      equals: {charge: 2, rigid_water: false}
+      same_as:
+        section: ringopen_i
+        except: [atoms, end, points, atoms2, end2, points2, monitor]
+    inputs:
+      pdb_file: protdft/qmmm_attackmin/QM_MM_optimized.pdb
+      qm_residues: *qmreg_michrks
+      charge: 2
+      rigid_water: false
+      atoms: [C:2:O01, C:2:H03]
+      end: 1.70                # `start` defaults to what attackmin holds, 0.97
+      points: 8                # ~0.104 Å spacing, against the grid's 0.282
+      monitor:
+        - [C:2:H03, C:1:O4x]   # destination 1, the carboxylate the grid chose
+        - [C:2:H03, C:1:O3x]   # its other oxygen
+        - [C:2:H03, C:1:N1x]   # destination 2, the one the route was meant to use
+        - [C:2:O01, C:1:N1x]   # the 1,3 frame, 2.474 Å at the grid's start
+        - [C:2:O01, C:1:C4x]   # leg 1's bond: if it breaks this is not a hop
+        - [C:1:C4x, C:1:N1x]   # left free here; the grid held it
+        - [B:1:ZN, C:1:O2x]    # does the oxyanion stay on the metal
+        - [B:1:ZN, C:1:N1x]
+        - [A:226:NZ, C:1:O4x]  # Lys226 holds the carboxylate that takes the
+                               # proton - 3.418 Å NZ-O4x at the grid's start,
+                               # with HE3 2.234 and HD3 2.457. If the relay is
+                               # real this contact is part of the mechanism
+        - [A:92:OD1, C:2:H03]  # the aspartate, excluded by Kalita on L1
+      opt_maxiter: 300
+      resume: true
+
   # ---- The GFN2-vs-DFT cluster benchmark (P1, open since ¶9; built ¶188) ----
   #
   # The question: does GFN2-xTB hold meropenem's 6-(1-hydroxyethyl) oxygen O1x
