@@ -1440,10 +1440,20 @@ error of asserting what the instrument's own failure hid.
 
 **What this does NOT change.** No saddle optimisation, no frequencies, no IRC,
 on either leg - that limitation is unchanged and stated. GFN2 energies remain
-unquotable here. The mutant arm has still not started: it waits on
-`dmcsr_mich_metal.pdb` reaching `/scratch/user/uquadhik/`, which cannot travel
-by git because `mcube` is public and the file derives from an unpublished
-crystal structure (¶368).
+unquotable here. The mutant arm has **not started, and ¶382 corrects why.** The input reached
+`/scratch/user/uquadhik/CSR/CSR_dm/` on 2026-12-02 and `preprocess` was
+submitted and **FAILED the same hour** (job 34112578): mcube's own
+`check_residue_numbering` refuses it because **chain A starts at SER 16**
+while the WT's `finalsystem.pdb` starts at ALA 1 - so this is not the clean
++15 offset the record assumed, and ASH's renumbering to 1..N would point every
+selector 15 residues off. Two further input problems: atom names are
+**left-justified** with **CRLF** line endings, and OpenMM reports **86
+duplicate atoms** (ARG A 120 HH12 twice, 5.9 Å apart). The file is also **not
+the one recorded** - 322636 bytes / md5 fb0de589cdd955fe1751e1378e6e89eb
+against the recorded 319480 / cd1c7f73b0bffaad78226d0c6a4b0cf1. **All four are
+for the user**: renumbering and resolving duplicates changes what every
+selector in the comparison arm means, and the gate only checks that numbering
+starts at 1, not that it is the right 1.
 
 ### The blind-prediction protocol (¶178)
 

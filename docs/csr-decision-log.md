@@ -24613,6 +24613,72 @@ checksum against the local file** - md5 606be854... after ¶380's 102 lines, the
 after this entry's 99. Bunya's `origin` is also `UpsilonAlpha/m3bl.git` rather
 than `mcube`; noted, not acted on.
 
+¶382 - the mutant arm's blocker is not the file transfer, and it is three input problems
+================================================================================
+
+Checked while the Slurm controller was down, because it costs nothing. **The
+record has this blocker wrong.** `state.md` has said the mutant arm "waits on
+`dmcsr_mich_metal.pdb` reaching `/scratch/user/uquadhik/CSR/CSR_dm/`". It
+arrived on **2026-12-02 at 15:45**, `dm-config.py` wrote its `config.yaml` at
+15:53, and **`preprocess` was submitted and FAILED the same hour** - job
+**34112578**, `preprocess_results/` empty, a 20 KB `.err`.
+
+## WHY IT FAILED, WHICH IS mcube'S OWN GATE WORKING
+
+    ValueError: Residues in .../dmcsr_mich_metal.pdb are not numbered 1..N
+    within each chain: A (starts at 16, 259 residues). ASH renumbers them that
+    way, so residue_variants / extra_qm_residues / exclusions would refer to
+    different residues. Renumber the input (and the config) first.
+
+`preprocess.py:1492`, reached from `check_residue_numbering` at line 1592. The
+gate is right and it is the reason this has not silently produced a wrong
+answer: ASH renumbers to 1..N, so every selector in the mutant config would
+have pointed 15 residues off.
+
+## AND THE FILE IS NOT THE ONE THIS PROJECT RECORDED
+
+    recorded:  319480 bytes, md5 cd1c7f73b0bffaad78226d0c6a4b0cf1
+    on Bunya:  322636 bytes, md5 **fb0de589cdd955fe1751e1378e6e89eb**
+
+Different file. Not necessarily the wrong one - it may be a later version - but
+nothing in the record accounts for the change, so **it cannot be assumed to be
+the structure the mutant arm was designed around** until the user says which it
+is.
+
+## THREE PROBLEMS, NOT ONE
+
+    1  numbering   chain A starts at **SER A 16**; the WT's
+                   `CSR_mich/preprocess_results/finalsystem.pdb` starts at
+                   **ALA A 1**. The offset is NOT a clean +15 of one sequence -
+                   WT 1 is ALA and DM 16 is SER, so the correspondence has to be
+                   established and not inferred
+    2  format      atom names are **left-justified** (`CA  ` where the WT has
+                   ` CA  `) and the file has **CRLF** line endings. Both are
+                   outside the PDB column convention every parser here assumes
+    3  duplicates  **86 OpenMM `duplicate atom` warnings**, e.g. ARG A 120 HH12
+                   appearing twice at (-12.846, 18.380, -22.515) and (-12.172,
+                   20.939, -26.674) - 5.9 Å apart. Unresolved alternate
+                   conformations, or two copies merged
+
+## WHY I HAVE NOT FIXED ANY OF IT
+
+Renumbering the input and rewriting the config's selectors changes **what every
+selector in the comparison arm means**, and the standing rule is that our
+numbering is primary and selectors are always ours. WT 1 = ALA against DM 16 =
+SER means the mapping is not the arithmetic the record assumed, so a renumbering
+done on that assumption would point the mutant's Asp91/His92/His225/Lys226
+somewhere else and the gate would not catch it a second time - it only checks
+that numbering starts at 1, not that it is the *right* 1.
+
+Resolving 86 duplicated atoms is also a structural decision about an unpublished
+in-house crystal structure, not a mechanical one.
+
+**So this is handed back with the diagnosis rather than guessed at.** The mutant
+arm is the paper's comparison and ¶381 just gave it a sharp prediction to test -
+that restoring Zn2 removes the 0.93 Å retreat of the metal from the leaving
+nitrogen - which makes getting its input right worth more than getting it
+started.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
