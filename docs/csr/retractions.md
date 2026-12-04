@@ -1044,3 +1044,70 @@ untested, and the node stayed `open` either way, so no number and no decision
 rests on it. The user's priority (2026-12-03) is to prove this claim because it
 is what justifies the R-Q-K site existing; it would have been argued against a
 refutation that does not apply.
+
+## ¶369 - "hypothesis iii's coordinate FAILED: two adjacent `ringopen_h` points 0.12 Å apart differ by 70.6 kcal/mol, so the system dropped into another state"
+
+**Retracted ¶380, 2026-12-04, by reading the two structures.** The step is real
+and its interpretation was exactly backwards. At i2=0 the points are i1=9
+(C4x-N1x 2.5612 Å, +47.881) and i1=10 (2.6806 Å, **-22.739**), and the water
+coordinate is untouched at 2.5956 Å throughout. What changed is that **H03
+transferred from O01 to N1x**: O01-H03 goes 0.971 -> 3.606 Å and N1x-H03 arrives
+at 1.007 Å.
+
+**That is not an instrument failure. It is the reaction** - and specifically it is
+**Kalita's hypothesis ii on L1**, *"the formed C6-carboxylic acid transfers its
+proton intramolecularly to N4"*, occurring unforced, after cleavage, with the
+O-C-N angle free, in our own system. ¶369 called it a dropped state and threw the
+surface away.
+
+**And the surface ¶369 kept does not contain that transfer at all.** ¶380 measured
+`ringopen_i` at 14 grid points: H03 leaves O01 at the first step of coordinate 2
+and goes to **O4x, meropenem's own C3 carboxylate**, never to N1x until i2=5. So
+¶369's two conclusions are both inverted - *"the construction is sound and the
+failure is specific to the relay coordinate"* has it the wrong way round.
+
+**The rule this earns, and it is a general one for mcube.** `ringopen_i` had *all
+72 points converged and no energy step anywhere*, and that is exactly how the
+carboxylate hop passed unseen: **a state change that LOWERS the energy is
+invisible to an energy-continuity check.** ¶369's own 70.6 was also a drop, so
+the two events differ in size and not in kind. A scan's points must be checked
+for *what the driven atom is bonded to*, not only for convergence and continuity.
+Nothing in the pipeline does that today.
+
+## ¶374 / ¶378 - "`rbar11` is leg 2's relaxed basin", and every leg-2 energy quoted against it
+
+**Retracted ¶380.** `rbar11` is `scan_01_01`, where H03 sits on **O4x** at
+0.971 Å - the substrate's carboxylate - not on O01 and not on N1x. ¶374 named it
+"the basin", ¶378 referenced all six row energies to it, and both were comparing
+real species against an intermediate nobody had identified.
+
+**The energies themselves are untouched** - the four `[DONE]` jobs passed every
+pre-registered check and ¶317's identity - so this is a relabelling, not a
+recomputation. What survives is stated in `state.md` §4z: ΔE(O01-H -> N1x-H) =
+**-18.217** at C-N 1.605 Å, and the O4x -> N1x step at **+3.825**. What does not
+survive is "the proton transfer is downhill by 9.609", which measured O4x-H
+against N1x-H.
+
+**What it cost:** ¶378 and ¶379 were both written on it, and ¶379 built a thesis
+argument on top ("the published order exists because Zn2 stabilises the anion;
+we have no Zn2, so the proton need not wait"). That argument was about a
+transfer the grid never performed.
+
+## ¶379 - "the route agrees with the literature and the ORDER is ours alone, which the thesis predicts"
+
+**Retracted ¶380, the next day.** Both halves fail on the geometry read.
+
+The **route** our grid computed is not Kalita's: it is a relay through the
+substrate's C3 carboxylate, which no source proposes. And the **order** is not
+ours alone - `ringopen_h` performs the published order (cleave, then protonate)
+unforced at C-N 2.6806 Å, in this project's own files, and had done so since
+2026-12-01.
+
+**The "no Zn2, so the proton need not wait" inference is withdrawn with it.** It
+was reasoning from a computed result to a mechanism, where the computed result
+was a mislabelled reference. The thesis may still predict something here, but
+not from this.
+
+**The rule this earns:** ¶379 answered "is this consistent with the literature?"
+by comparing *numbers and orderings* without checking *what species the numbers
+belonged to*. A consistency argument needs the structures, not the profile.

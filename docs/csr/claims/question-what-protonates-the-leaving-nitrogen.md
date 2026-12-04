@@ -1,13 +1,49 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379]
-checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380]
+checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
 
+## ¶380: THE ANSWER IS THE FORMED ACID, DIRECTLY, ONCE THE RING IS OPEN
+
+**And it was already computed.** ¶369 read a 70.6 kcal/mol step on
+`ringopen_h` as a failed coordinate and discarded the surface. The two
+structures either side of it say otherwise: at i1=9 (C-N 2.5612 Å) H03 is on
+O01 at 0.971 Å, at i1=10 (C-N 2.6806 Å) it is on **N1x at 1.007 Å** with
+O01-H03 out at 3.606, and the water coordinate never moves. **The step is the
+proton transfer**, unforced, exothermic, at the moment the amide opens - which
+is Kalita's hypothesis ii on L1 exactly, including its requirement that
+cleavage come first ([[the-formed-acid-protonates-n1x-once-the-ring-opens]]).
+
+**The route this question's own `ringopen_i` computes is a different one.** H03
+leaves O01 at the first step of coordinate 2 and lands on **O4x, meropenem's own
+C3 carboxylate** (C6x-O3x 1.247, C6x-O4x 1.248 Å), where it stays for i2 = 1-3
+before reaching N1x at i2=5. Fourteen grid points over i1 = 0, 1, 3, 6, 9, 11:
+identical everywhere. So ¶369's preference between the two hypotheses is
+inverted - see `retractions.md`.
+
+**Neither grid tested its own hypothesis past row 0,** because the rows
+propagate: `ringopen_h` at (i1=0, i2=1) already has H03 on N1x at C-N 1.486 Å.
+Every row after the first drives a water proton at an already-protonated
+nitrogen.
+
+**What is still open, and it is now a sharper question.** The direct transfer
+needs C-N ~2.68 Å, and reaching that with the proton still on O01 costs
+**47.881 kcal/mol at GFN2** on an increment series that is flattening (5.91,
+3.40, 1.98). So the donor is settled and **the cost is the cleavage, not the
+protonation**. Whether a concerted route - proton leaving as the bond breaks -
+is cheaper is unsampled: the rectangular grids drive either arrival at N1x
+(which finds the carboxylate) or a water, never O01-H03 itself.
+
 ## ¶379: THE ROUTE AGREES WITH L1 AND THE **ORDER** DOES NOT
+
+**[RETRACTED ¶380 - both halves. The route our grid computed is the carboxylate
+relay, which no source proposes, and the published order is performed unforced
+in our own `ringopen_h`. The "no Zn2, so the proton need not wait" inference
+goes with it. Kept here because ¶380's correction is only legible beside it.]**
 
 ¶378 scored the whole of `ringopen_i`'s C4x-N1x 1.605 Å row at def2-SVP and the
 transfer is **downhill by 9.609 kcal/mol over a ripple of 3.825** - essentially

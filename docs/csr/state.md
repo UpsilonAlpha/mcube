@@ -1356,53 +1356,42 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
       GFN2       ridge **+9.72** over the relaxed basin; product **-14.02**;
                  ring-opening-first corner +52.67, which reproduces
                  `ringopen`'s 53.03 to within 0.4 and validates the surface
-      DFT        **THE WHOLE C-N 1.605 Å ROW IS SCORED (¶378), all six points,
-                 relative to `rbar11`, kcal/mol:**
+      DFT        **THE SIX ENERGIES ARE SOUND AND THEIR INTERPRETATION WAS
+                 WRONG (¶380).** Relative to `rbar11`, kcal/mol:
 
-                   i2  file        H03-N1x   GFN2    total     QM       MM
-                   0   scan_00_01   2.4596  +2.608   +8.608  + 7.485  +1.123
-                   1   scan_01_01   2.1777  -6.267    0.000    0.000   0.000
-                   2   scan_02_01   1.8957  -6.262   -2.049  - 2.693  +0.644
-                   3   scan_03_01   1.6139  -2.730   -1.408  - 1.821  +0.413
-                   4   scan_04_01   1.3319  +3.449   +1.776  + 0.048  +1.728
-                   5   scan_05_01   1.0500  -7.128   -9.609  -10.955  +1.345
+                   i2  file        H03 on      GFN2    total     QM       MM
+                   0   scan_00_01  **O01**    +2.608   +8.608  + 7.485  +1.123
+                   1   scan_01_01  **O4x**    -6.267    0.000    0.000   0.000
+                   2   scan_02_01  **O4x**    -6.262   -2.049  - 2.693  +0.644
+                   3   scan_03_01  **O4x**    -2.730   -1.408  - 1.821  +0.413
+                   4   scan_04_01  in flight  +3.449   +1.776  + 0.048  +1.728
+                   5   scan_05_01  **N1x**    -7.128   -9.609  -10.955  +1.345
 
-                 **The row is NOT flat, and what is flat is the MM term**: the
-                 QM term spans **18.44** kcal/mol and the MM term **1.73**. So
-                 ¶374's "97.3% MM" was an artefact of its REFERENCE, not a
-                 pathology: `rbar11` is not the row minimum, `rbar21` is, and
-                 measured from the actual minimum the i2=2 → i2=4 rise is
-                 **+3.825, 71.7% QM / 28.3% MM**
-      conclusion **the proton transfer is not leg 2's barrier.** Forward
-                 (i2 0→5) the row runs +8.608 → 0 → -2.049 → -1.408 → +1.776
-                 → **-9.609**: downhill overall, exothermic by 9.6, over a
-                 ripple of **+3.825** from its own minimum. With the C-N bond
-                 still nearly intact (1.605 Å) protonation of N1x is already
-                 favourable, so **¶374's conclusion survives and its reasoning
-                 does not**
-      next       **the cost is on the C-N coordinate, so the next probe is a
-                 COLUMN** - i1 = 0-11 at fixed i2 = 5, the proton state the row
-                 ends in, of which `scan_05_01` (i1=1) is already scored. A
-                 sparse bracket (i1 = 0, 3, 6, 9, 11) is 4 new jobs / ~8
-                 core-days and mirrors what this row cost. NOT submitted
-      bound      UPPER on each point, same as leg 1: DFT energies on GFN2
-                 geometries. **GFN2 is wrong here in both directions** - it
-                 overstates the ripple (9.72 from its own minimum against
-                 3.825) and understates the product by **8.7** (-0.861 against
-                 -9.609), while agreeing at i2=0 to 0.27. A cheap surface that
-                 is right at one end and 8.7 out at the other cannot locate a
-                 maximum
-      geometry   internal check, not pre-registered: nuclear repulsion over the
-                 row is 11902.9 / 11925.1 / 11935.1 / 11936.1 / 11934.5 /
-                 11921.4 Eh - rising then falling with a peak at i2=3 (H-N
-                 1.61 Å, roughly midway), which is what a proton genuinely
-                 transferring between two heavy atoms does. The geometries are
-                 a transfer path, not six unrelated frames
-      UNTIED     these six are on `rbar11`'s scale and leg 1's are on
-                 `scan_01`'s. **The legs cannot yet be compared at DFT**: the
-                 grid origin `scan_00_00` has no DFT energy, so there is no
-                 common point. One `sp` would give one
-
+                 H03 is **not** transferring from O01 to N1x. It leaves O01 at
+                 the first step of coordinate 2 and lands on **O4x, one oxygen
+                 of meropenem's own C3 carboxylate** (C6x-O3x 1.247, C6x-O4x
+                 1.248 Å), rides there for i2 = 1-3, and reaches N1x only at
+                 i2=5. Measured at 14 grid points over i1 = 0, 1, 3, 6, 9, 11:
+                 identical everywhere. **So `rbar11` is the O4x species and not
+                 the reactant**, and every relative number above is quoted
+                 against it
+      quotable   TWO things only. (1) **ΔE(O01-H -> N1x-H) = -18.217 kcal/mol**
+                 at C-N 1.605 Å, i2=0 against i2=5, both of which ARE the
+                 intended species. (2) the **O4x -> N1x step = +3.825** from the
+                 O4x minimum at i2=2, 71.7% QM. The O01 -> O4x hop's barrier is
+                 **unmeasured**: it happens inside one 0.282 Å step
+      WHERE THE BARRIER IS  **on C-N, and `ringopen_h` already measured it.**
+                 Its i2=0 row is the ring opening with the proton FREE, and at
+                 GFN2 it climbs 0 / 2.693 / 8.589 / 15.818 / 23.195 / 30.053 /
+                 36.580 / 42.493 / 45.897 / **47.881** (C-N 2.5612) and then
+                 **drops to -22.739** at C-N 2.6806, where H03 transfers
+                 **directly from O01 to N1x** unforced (O01-H03 0.971 -> 3.606,
+                 N1x-H03 1.007). The increments flatten 5.91 / 3.40 / 1.98, so
+                 47.9 is near a plateau and the transfer caps it
+      so         leg 2's cost is the **C-N cleavage**, ~48 kcal/mol at GFN2
+                 against `ringopen`'s independently measured 53.03, and the
+                 proton transfer is the cheap part. ¶378's reading rule called
+                 this branch correctly. NOT scored at DFT
 **The two bounds run in opposite directions and a comparison that does not say
 so is not a comparison.** A conclusion that step 4 is rate-limiting needs a gap
 wider than that combined slack. **¶374 sharpens the rule that produced this

@@ -4844,10 +4844,12 @@ sections:
   # proposing a job, and it is met.
   #
   # **And the energy fell across it** (+2.608 -> -6.267 GFN2, +8.608 -> 0.000
-  # DFT), which is why no gate caught it. ¶369 disqualified hypothesis iii
-  # because two adjacent `ringopen_h` points 0.12 Å apart differed by 70.6
-  # kcal/mol - a state change that RAISES the energy. This is the same class of
-  # event with the opposite sign, and an energy-continuity check cannot see it.
+  # DFT), which is why no gate caught it. **CORRECTED the same day:** this
+  # comment first said ¶369's 70.6 kcal/mol step on `ringopen_h` was a state
+  # change that RAISED the energy and that this hop was "the same class of event
+  # with the opposite sign". Measured, ¶369's step is a **DROP** - i1=9 +47.881
+  # to i1=10 -22.739 - so both are state changes that LOWER the energy and the
+  # two differ only in size. An energy-continuity check sees neither.
   #
   # This scan drives **O01-H03 itself**, the coordinate the hop actually runs
   # along, from the same QM/MM-equilibrated input `ringopen_i` uses, with C4x-N1x

@@ -24362,6 +24362,153 @@ Ordered, with what exists:
 **Items 1-4 are the ones that make the number quotable at all**; 5-9 set its
 error bar. None of this is proposed here.
 
+¶380 - the proton was never where we said it was, and ¶369's "failed coordinate" is the reaction
+================================================================================
+
+The user cleared the Bunya session for 8 hours on 2026-12-04 and asked for the
+geometry read ¶379 named as the discriminator. It was meant to settle whether
+¶378's -9.609 is a real transfer energy. It is not, and the read overturns four
+entries including two of yesterday's.
+
+## WHAT WAS MEASURED
+
+`config.yaml`'s monitor keys give the atom map directly - O01 4255, H03 4256,
+C4x 4208, O2x 4209, N1x 4210, O3x 4213, O4x 4214, ZN 4203 - and `sections.py`
+independently resolved the same indices from the selectors later, so the map is
+confirmed twice. The parser was validated before use: on `scan_00_01` it returns
+O01-N1x **2.538 Å** against the monitor's 2.538 and H03-N1x **2.4592** against
+the driven 2.4596.
+
+## `ringopen_i` RELAYS THROUGH MEROPENEM'S OWN CARBOXYLATE
+
+    i2   H03 is bonded to          distance
+    0    **O01**  the nucleophile    0.970 Å
+    1    **O4x**                     0.971
+    2    **O4x**                     0.985
+    3    **O4x**                     1.025
+    4    in flight, O4x 1.244 / N1x 1.332
+    5    **N1x**                     1.051
+
+**O4x is not a stray water.** C6x-O3x is 1.247 Å and C6x-O4x 1.248 Å - two
+equivalent C-O bonds, a delocalised **carboxylate**, meropenem's own C3 group.
+It accepts hydrogen bonds from HOH D:2550 (1.774 Å) and HOH D:A2C7 (1.723 Å)
+and sits with **Lys226 NZ 3.418 Å away**, HE3 at 2.234 and HD3 at 2.457 - in the
+vacant Zn2 subsite, which is where canonical MBLs put the metal that holds this
+carboxylate.
+
+Checked at **14 grid points** spanning i1 = 0, 1, 3, 6, 9, 11 and every i2. The
+pattern is identical at every one. So this is the whole surface and not one row.
+
+**O01-H03 goes 0.970 Å at i2=0 to 3.297 Å at i2=1** - 2.3 Å while the restraint
+moves 0.282 - and the O01-H03···N1x angle is **83.4°** at i2=0, reproducing ¶352's
+79.6°. The 1,3 geometry is so poor that the proton escapes sideways rather than
+crossing it.
+
+## WHAT SURVIVES OF ¶378, AND WHAT DOES NOT
+
+The six energies are sound: four `[DONE]` jobs, every pre-registered check
+passed, ¶317's identity zero. It is the labels that were wrong. `rbar11` -
+the reference for all six - is the **O4x-protonated species**. Surviving:
+
+    ΔE(O01-H -> N1x-H) = **-18.217 kcal/mol**   i2=0 vs i2=5, both intended
+    the O4x -> N1x step  = **+3.825**             from the O4x minimum, 71.7% QM
+    the O01 -> O4x hop   = **unmeasured**         it happens inside one step
+
+Withdrawn: "the proton transfer is downhill by 9.609" (that is O4x-H against
+N1x-H) and everything ¶379 built on it. See `retractions.md`.
+
+## AND ¶369'S DISCARDED SURFACE CONTAINS THE PUBLISHED ROUTE
+
+¶369 disqualified hypothesis iii because two adjacent `ringopen_h` points
+differed by 70.6 kcal/mol. Reading those two structures:
+
+    i1=9   C-N 2.5612   +47.881   H03 on **O01** (0.971), water untouched
+    i1=10  C-N 2.6806   **-22.739**   H03 on **N1x** (1.007), O01-H03 3.606
+
+The water coordinate never moves. **The 70.6 is H03 transferring directly from
+O01 to N1x, by itself, once the amide has opened to 2.68 Å** - which is
+*precisely* Kalita's hypothesis ii on L1, *"the formed C6-carboxylic acid
+transfers its proton intramolecularly to N4"*, after cleavage with the O-C-N
+angle free, at 14.7 ± 0.4 kcal/mol. It has been sitting in this project's files
+since 2026-12-01, read as an instrument failure.
+
+**So ¶369 is inverted twice over:** the surface it rejected performs the
+published transfer, and the surface it adopted never performs it anywhere.
+
+## BOTH GRIDS PROPAGATE STATE ACROSS ROWS, SO NEITHER TESTED ITS HYPOTHESIS
+
+`ringopen_h` at (i1=0, i2=1) has H03 **already on N1x at C-N 1.486 Å**. The rows
+do not restart from the reactant - row i2=1 begins where row i2=0 ended. So
+every point of rows i2>=1 drives a water proton at a nitrogen that is **already
+protonated**, and by i2=5 the grid is shuttling H03 onto the water's oxygen
+instead. Hypothesis iii was never tested, which is the verdict ¶369 reached for
+entirely the wrong reason. The same propagation is why `ringopen_i`'s carboxylate
+state covers all 72 of its points.
+
+## WHERE LEG 2'S BARRIER ACTUALLY IS
+
+`ringopen_h`'s i2=0 row is the ring opening with the proton free, and it is the
+most mechanistically meaningful profile this project owns. GFN2, kcal/mol:
+
+    C-N   1.486  1.606  1.725  1.844  1.964  2.083  2.203  2.322  2.442  2.561
+    rel   0      2.693  8.589  15.818 23.195 30.053 36.580 42.493 45.897 47.881
+                                                           then 2.681 -> **-22.739**
+
+The increments flatten - 5.91, 3.40, **1.98** - so 47.9 is approaching a plateau,
+and the transfer caps it rather than a maximum being passed. Against `ringopen`'s
+independently measured **53.03** for the same chemistry from a different input
+(`attackmin` rather than `attackmin_w`), the two agree to ~5 kcal/mol.
+
+**So leg 2's cost is the C-N cleavage and the proton transfer is the cheap part**
+- the branch ¶378's reading rule named, confirmed. And ~48-53 at GFN2 is far
+above the ~15 kcal/mol that a kcat in the usual enzymatic range implies (¶379),
+so **no path computed on either grid is kinetically viable as it stands.**
+
+## WHAT THAT MEANS FOR THE THESIS, STATED AS A HYPOTHESIS AND NOT A RESULT
+
+The expensive thing is cleaving C-N with nothing to stabilise the developing
+anion, and **the species that stabilises it in canonical B3 is Zn2, which CSR-1
+lacks**. That is the thesis's own difference, and it now has a number attached to
+it rather than an argument: ~48-53 kcal/mol at GFN2 for the unassisted cleavage.
+**The test is the mutant arm** - the double mutant restores a real Zn2 - and the
+prediction is that the same coordinate costs dramatically less there. That is the
+paper's comparison, and it is still blocked on `dmcsr_mich_metal.pdb` reaching
+Bunya.
+
+**Not claimed:** that 48 is the enzyme's barrier. It is a rectangular-coordinate
+path at a cheap Hamiltonian, and a concerted route the grid does not sample could
+be much lower.
+
+## A CORRECTION INSIDE THIS ENTRY'S OWN WORK
+
+The `hop` section's comment, written an hour earlier today, said ¶369's 70.6 step
+was "a state change that RAISES the energy" and that the carboxylate hop was "the
+same class of event with the opposite sign". **Both are wrong: ¶369's step is a
+drop.** Corrected in `site.yaml` before this was committed. The two events differ
+in size, not in direction, which makes the methodological point stronger rather
+than weaker: **an energy-continuity check cannot see either.**
+
+## SUBMITTED, GATED, AND BLOCKED
+
+`rbar00` (the grid origin `scan_00_00` - the one point on either grid that is the
+intended reactant, and the tie to leg 1) and `hop` (driving O01-H03 itself, to
+bound the hop the grid stepped over) both passed `sections.py` and are **WRITTEN
+to config.yaml**: rbar00 5 keys compared 1 differing all STATED, hop 10 selectors
+all resolved and exactly its 7 declared differences from `ringopen_i`.
+
+**Neither could be submitted: the Slurm controller is down** -
+`slurm_load_jobs error: Unable to contact slurm controller (connect failure)` -
+and `sbatch` returns no job id. `sbatch` itself is present (/usr/bin/sbatch,
+slurm 25.11.8). The two `sbatch` lines are in `state.md` to run when it returns.
+
+**Bunya's checkout cannot pull** either: the compute node has no DNS
+(`Could not resolve host: github.com`), so `site.yaml` was brought up to date by
+transferring the 102-line addition as base64 through the terminal and inserting
+it at the same anchor. **Verified by checksum: Bunya's `docs/csr/site.yaml` is
+md5 606be8546604ecbc7b8deaf2f54e7e72, byte-identical to the local file**, 5367
+lines, `git diff --stat` showing exactly 102 insertions. Also noted, not acted
+on: Bunya's `origin` is `UpsilonAlpha/m3bl.git`, not `mcube`.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

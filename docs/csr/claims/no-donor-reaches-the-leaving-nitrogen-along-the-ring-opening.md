@@ -2,7 +2,7 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶352, ¶369]
+entries: [¶352, ¶369, ¶380]
 checked: [¶352, ¶369]
 ---
 
@@ -18,6 +18,10 @@ against ¶281's recorded Ser186 OG-HG···O01 of 1.696 Å, which it returns at 
     HOH D:2550 H1      2.654 → 2.460 Å, 120.6 → 120.5°   nearest, never orients
     HOH D:1902 H1      3.243 → 2.502 Å, 111.6 → 127.7°   only one improving
     OH  O01   H03      2.460 → 3.090 Å,  79.5 →  93.9°   geminal, recedes
+                       **¶380: "recedes" is the frozen proton. On
+                       `ringopen_h`, where it is free, this proton
+                       transfers to N1x unforced at C-N 2.6806 Å -
+                       see [[the-formed-acid-protonates-n1x-once-the-ring-opens]]**
     mer O1x   H5x      3.449 → 4.024 Å, 107.5 → 104.1°   recedes
     SER A:186 HG       4.016 Å at 150.8°, then leaves      right angle, too far
     LYS A:226 NZ       never within 6 Å                    excluded
