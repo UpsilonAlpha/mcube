@@ -4912,6 +4912,151 @@ sections:
       opt_maxiter: 300
       resume: true
 
+  # ---- ¶387: THE CONCERTED SURFACE. Is the proton COUPLED to the cleavage? ----
+  #
+  # THE QUESTION, and why nothing in hand answers it. ¶384 scored the cleavage
+  # row at def2-SVP and it climbs to **+48.129 at C-N 2.4415** and **+60.318 at
+  # 2.5612**, of which **59.428 is QM and 0.890 is MM**. That is the price of
+  # breaking C4x-N1x while the leaving nitrogen stays an ANION - the protein
+  # outside the region pays for almost none of it, so the cost is electronic.
+  # Every surface we hold is stepwise by construction and none can price a
+  # concerted path:
+  #
+  #   `ringopen`     C-N only, no proton coordinate at all
+  #   `ringopen_i`   C-N x H03->N1x, and ¶380 measured the driven proton
+  #                  relaying onto meropenem's own C3 carboxylate (O4x) at every
+  #                  one of 72 points, never reaching N1x until i2=5. The
+  #                  restraint chose the product
+  #   `ringopen_h`   C-N x the DONOR WATER's proton. H03 is undriven, and at
+  #                  i1=10 it crosses to N1x UNFORCED (¶380) - which is the
+  #                  event, but it happens inside one 0.1194 Å column step and
+  #                  nothing on this grid controls when
+  #   `hop`          O01-H03 at FIXED pre-cleavage C-N 1.486. Pulling the proton
+  #                  off does NOT open the ring (C-N 1.486 -> 1.530), so the
+  #                  coupling is absent in THAT direction - but the grid above
+  #                  shows it present in the other. One direction at one C-N is
+  #                  not the coupling
+  #
+  # So the coupling has been seen in one direction and not the other, both at
+  # GFN2, and never with both coordinates free to move together. ¶342 is
+  # satisfied: the measurement that fails is `hop`, because it fixes C-N.
+  #
+  # THE LITERATURE PRECEDENT, and it is the method as well as the mechanism.
+  # **Ackerman & Gatti 2013**, PLoS One 8 e55136: CphA, subclass B2, **mono-zinc,
+  # with a carbapenem**, and the method verbatim is *"a series of 2-dimensional
+  # QM/MM scans to generate the potential energy surfaces"* with one axis the
+  # nucleophile and **the other the proton arriving at the leaving nitrogen**.
+  # Their largest barrier is that protonation, dG+ 28.73. **Xu, Xie & Guo 2006**
+  # (JBC 281:8740) have the same enzyme going **concerted, no tetrahedral
+  # intermediate, dG+ ~14 by PMF**. **Kalita on L1** gives the donor we use here:
+  # the formed C6-carboxylic acid transferring its own proton intramolecularly
+  # to N4. See `claims/a-2d-relaxed-scan-with-a-proton-coordinate-is-the-published-method.md`.
+  #
+  # THE DESIGN, and the one decision in it. This sits on **`ringopen_h`'s
+  # surface**, not `ringopen_i`'s, and that is deliberate. ¶207's two-surfaces
+  # rule forbids subtracting across regions, and the DFT row we want to beat -
+  # the +48.129 / +60.318 one - was measured on the **132-atom** region with the
+  # donor water. Declaring `same_as ringopen_h` puts this grid on that same
+  # surface with **identical columns**, so:
+  #
+  #   * its **i2=0 row IS `ringopen_h`'s i2=0 row** - the proton at its native
+  #     position, the ring forced open - which is the stepwise path, and seven of
+  #     its points already carry def2-SVP energies (`hbar00`, `hbar08`..`hbar11`)
+  #   * every other row is the same cleavage with the proton pushed off O01, on
+  #     the same surface, so **row maxima may be compared directly**
+  #
+  # That makes the test self-contained: if any row with the proton moving tops
+  # out BELOW row 0, the route is concerted and cheaper, and the DFT comparator
+  # is already paid for. The donor water stays in QM and undriven - irrelevant
+  # to this route but harmless, and it is what keeps the surface comparable.
+  #
+  # **`charge: 2` holds at every grid point, and that is a check.** H03 leaves a
+  # neutral O01-H (making it anionic) and arrives on an anionic N1x (making it a
+  # neutral amine): -1 + 0 before, 0 + -1 after. Had the charge moved along either
+  # axis a single 2D scan would be the wrong instrument outright.
+  #
+  # PRE-REGISTERED, before any point runs:
+  #   1. **The i2=0 control.** Row 0 must reproduce `ringopen_h`'s i2=0 row. Both
+  #      hold H03 essentially where `attackmin_w` puts it, so the restraints
+  #      differ in form and not in state. A LARGE disagreement means the O-H
+  #      restraint is doing work the H-N restraint did not, and the surface is
+  #      not comparable - stop and do not read the rest.
+  #   2. **Read the monitors for the ACCEPTOR, not just convergence** (¶380's
+  #      rule, earned when 72 converged points hid the O4x relay). H03-N1x,
+  #      H03-O4x and H03-O3x are all monitored; if H03 goes to O4x again then
+  #      this coordinate has the same defect as `ringopen_i` and the surface
+  #      answers a different question than its name.
+  #   3. **Rows propagate state** (snake order, each point starts from an
+  #      adjacent one), so row i2=1 begins where row i2=0 ended. A row does not
+  #      test its own hypothesis independently past row 0 - ¶384's caveat, and
+  #      it applies here unchanged.
+  #   4. **Nothing from this grid is a quotable barrier.** It is GFN2. It
+  #      answers SHAPE - concerted or stepwise, and which row is cheapest - and
+  #      the row it nominates then needs def2-SVP `sp` points like `hbar*`, and
+  #      a saddle with frequencies before any number is a barrier (¶381).
+  #   5. **DO NOT CHANGE `points` OR `points2` ON A RESUME.** Resume is purely
+  #      positional (`scan.py:265,277-279`), so changing either count silently
+  #      mixes two grids in one CSV.
+  #
+  # Cost: 12 x 8 = **96 points**. `ringopen_h`'s comment measures ~8 min/point at
+  # this size and region, so ~13 h against a 24 h wall, 8 cores - and
+  # `resume: true` covers an overrun. NOT SUBMITTED by this entry.
+
+  ringopen_d:                  # the ring opening with the ACID's proton coupled
+    stage: scan
+    submit: {partition: general, cores: 8, mem: 32G, time: "24:00:00"}
+    require:
+      unset: [restraints, constraints, opt_constraints]
+      equals: {charge: 2, rigid_water: false}
+      same_as:
+        # `atoms`/`end`/`points` are INHERITED, not restated, and that is the
+        # point: identical columns to `ringopen_h` are what make row 0 a control
+        # and the row maxima comparable. Only the second coordinate and the
+        # monitors differ. NOTHING ELSE may.
+        section: ringopen_h
+        except: [atoms2, end2, points2, monitor]
+    inputs:
+      pdb_file: protdft/qmmm_attackmin_w/QM_MM_optimized.pdb
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false       # the donor must stay free to reorient
+      atoms: [C:1:C4x, C:1:N1x]    # columns: `ringopen_h`'s own coordinate,
+      end: 2.80                    # unchanged, so the columns coincide
+      points: 12
+      atoms2: [C:2:O01, C:2:H03]   # rows: the ACID's own proton leaving its
+      end2: 2.10                   # oxygen. `start2` omitted - `attackmin_w`
+      points2: 8                   # holds ~0.97. ~0.162 Å steps
+                                   # **2.10, not `hop`'s 1.70:** ¶384 measured
+                                   # that window ENDING BEFORE the transfer
+                                   # (H03-N1x only reached 1.953 Å, an H-bond).
+                                   # The acceptor is ~2.46 Å away, so the proton
+                                   # needs room to actually arrive
+      monitor:
+        - [C:2:H03, C:1:N1x]   # THE READING: does the proton arrive, and where
+                               # on the C-N axis. Driven in `ringopen_i`, free
+                               # here, which is ¶386's rule applied - the
+                               # arrival is measured, not imposed
+        - [C:2:H03, C:1:O4x]   # ¶380's relay: the carboxylate `ringopen_i` chose
+        - [C:2:H03, C:1:O3x]   # its other oxygen
+        - [A:92:OD1, C:2:H03]  # the aspartate, excluded by Kalita on L1 and ~7 Å
+        - [A:92:OD2, C:2:H03]  # away and receding through all of `hop` (¶384)
+        - [D:2550:H1, C:1:N1x] # hypothesis iii arriving uninvited - this region
+                               # carries the donor water, so it CAN
+        - [C:2:O01, C:1:C4x]   # leg 1's bond. If it breaks this is the attack
+                               # running backwards, not a coupled cleavage
+        - [C:2:O01, C:1:N1x]   # the 1,3 frame the transfer has to cross
+        - [B:1:ZN, C:1:O2x]    # does the oxyanion stay on the metal
+        - [B:1:ZN, C:1:N1x]    # ¶352 measured the metal ABANDONING the nitrogen.
+                               # In L1 Zn2 moves TOWARD N4 to help cleave; we
+                               # have no Zn2, which is the thesis's own
+                               # difference and the standing explanation for why
+                               # the anionic route costs 48-60 here
+        - [A:226:NZ, C:1:O4x]  # Lys226 holding the carboxylate. If it lets go,
+                               # O4x is free to take the proton instead (¶384)
+        - [A:186:OG, C:1:N1x]  # Ser186, the best angle near the nitrogen (¶352)
+      opt_maxiter: 300
+      resume: true
+
   # ---- ¶381: LEG 2's REAL BARRIER, ON THE ROW THAT CONTAINS THE MECHANISM ----
   #
   # WHY THIS ROW AND NOT `ringopen_i`'s. ¶380 measured the structures and the two

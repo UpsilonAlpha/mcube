@@ -25517,6 +25517,166 @@ log's own anchor line references it; Bunya's `origin` is `m3bl.git`, not
 exist (guarded by `|| true`); `state.md` and `retractions.md` both want
 compaction.
 
+¶387 - the concerted surface is written, and an honest answer on why we are not sampling
+================================================================================
+
+The user, 2026-12-07: *"is there literature precedent for this? if so then write
+the concerted surface. However I don't like this approach of judgement based
+scans. I'd prefer a global approach like metadynamics, umbrella sampling or neb.
+That should make things less prone to error yeah? Why aren't we doing that?"*
+
+Precedent: **yes**, and it is the method as well as the mechanism. The surface is
+written. On the second question **the user is right, the record says so more
+strongly than I had**, and one word in it is wrong.
+
+## THE PRECEDENT, ALREADY IN OUR OWN CLAIM NODES
+
+From `claims/a-2d-relaxed-scan-with-a-proton-coordinate-is-the-published-method.md`
+(status `supported`, evidence `literature`):
+
+  - **Ackerman & Gatti 2013**, PLoS One 8 e55136. **CphA, subclass B2 -
+    mono-zinc - with biapenem, a carbapenem.** Method verbatim: *"a series of
+    2-dimensional QM/MM scans to generate the potential energy surfaces"*; the
+    coordinates, verbatim, are the nucleophile approaching the carbonyl carbon
+    and **the proton arriving at the leaving nitrogen**. Their LARGEST barrier is
+    that protonation, **dG+ 28.73**. Three things match at once - mono-zinc,
+    carbapenem, and a method this repository implements - and the node records
+    that no other paper we hold matches more than one.
+  - **Xu, Xie & Guo 2006**, JBC 281:8740. Same enzyme, **concerted, no
+    tetrahedral intermediate, dG+ ~14 by PMF.**
+  - **Kalita on L1** supplies the donor this surface uses: the formed
+    C6-carboxylic acid transferring its own proton **intramolecularly** to N4 -
+    which ¶380 then observed happening unforced in our own files.
+
+So a concerted route in a mono-zinc MBL carbapenemase is published, and so is
+the 2-D-scan instrument for the protonation step.
+
+## THE SECTION
+
+`ringopen_d`, written after `hop`. C4x-N1x x **O01-H03**, 12 x 8 = 96 points,
+GFN2, `resume: true`, 8 cores / 24 h. The one design decision, and it is the
+whole value of the section: it declares `same_as ringopen_h except [atoms2,
+end2, points2, monitor]`, which puts it on the **132-atom surface** rather than
+`ringopen_i`'s 129. ¶207 forbids subtracting across regions, and the DFT row we
+want to beat - **+48.129 at C-N 2.4415, +60.318 at 2.5612** - was measured on
+that 132-atom surface. So:
+
+  * the columns coincide with `ringopen_h`'s by construction, not by intention
+  * **row i2=0 IS the stepwise path**, and `hbar00`/`hbar08`-`hbar11` already
+    carry its def2-SVP energies - a seven-point control that is already paid for
+  * any row whose maximum falls BELOW row 0's is a cheaper, concerted route, and
+    the comparison is within one surface
+
+`charge: 2` holds at every point and that is a check, not bookkeeping: H03
+leaves a neutral O01-H (-1) and lands on an anionic N1x (0), so -1 + 0 before
+and 0 + -1 after. Five things are pre-registered in the section: the i2=0
+control, ¶380's read-the-acceptor rule (H03-N1x, H03-O4x and H03-O3x all
+monitored, because `ringopen_i` hid the O4x relay behind 72 converged points),
+¶384's row-propagation caveat, that nothing from a GFN2 grid is a quotable
+barrier, and the resume trap. **Written, NOT gated, NOT submitted.** Every
+selector in it already appears in a section that has passed `--dry-run`, so the
+residual risk is the `same_as` comparison and not the atom names - and
+**site.yaml's Bunya copy is now stale with a KEY changed**, so the gate needs
+the section carried across first.
+
+## "A GLOBAL APPROACH ... LESS PRONE TO ERROR, YEAH?" - SUBSTANTIALLY YES
+
+**And our own record makes the case better than I did.** Three things in it:
+
+  - **Das & Nair 2017** (10.1039/C6CP08769H) did CPMD plane-wave
+    **metadynamics** on **meropenem itself**, with the donor binding **Zn1, the
+    site we have**. The claim node calls it, in its own words, *"the better
+    physics and the stronger claim"*. The ONLY stated reason it is not our
+    template is that its collective variables sit in **SI section 8, which the
+    arXiv posting does not carry** - a document-access problem, not a scientific
+    objection.
+  - **Xu, Xie & Guo** got the mono-zinc concerted barrier by **PMF** - umbrella
+    sampling - not by scanning.
+  - **Ackerman & Gatti declare the limitation themselves**: *"there was no
+    extensive sampling of the degrees of freedom perpendicular to the reaction
+    coordinates"*, and their free energies are endpoint values, explicitly *"not
+    ... a free-energy perturbation"*. Their dG+ 28.73 implies k ~ 5e-9 1/s,
+    **nine orders of magnitude below CphA's real turnover.** The published
+    record therefore contains a QUANTIFIED demonstration that this method's bias
+    is large, and in the direction the user suspects.
+
+## BUT "GLOBAL" IS THE WRONG WORD FOR ALL THREE
+
+None of them removes judgement; they **relocate** it, and only one relocates it
+somewhere we have independent evidence about.
+
+    scan            you choose the coordinate AND restrain it. Most judgement,
+                    least cost. The failure mode is ¶380's: the restraint
+                    chooses the product
+    NEB / nebts     you choose the two ENDPOINTS; the path then relaxes in all
+                    3N dimensions with no imposed coordinate. A real gain - but
+                    it converges near its initial interpolation and cannot find
+                    an intermediate nobody anticipated
+    umbrella        you choose the CV and the windows - **the same judgement as
+                    a scan**, plus the sampling cost. A PMF along a poorly chosen
+                    CV is WORSE than a scan, because it arrives with error bars
+                    and looks statistically respectable
+    metadynamics    you choose the CV SET. Best claim to exploring, but an
+                    incomplete set gives a converged-looking FES with hidden
+                    barriers
+
+Endpoints are structures we can open and measure. A CV is an assertion about
+what the slow degrees of freedom are. That is why NEB is the one worth reaching
+for here and umbrella sampling is not an improvement on a scan by itself.
+
+## WHY WE ARE NOT SAMPLING, AND IT IS ONE NUMBER
+
+¶236 measured **110-118 minutes per optimiser step** at wB97X-V/def2-SVP on a
+**124**-atom QM region - the SCF alone 87 min of it at 1,211 basis functions.
+Metadynamics and umbrella sampling need 1e4-1e6 force evaluations. **DFT
+sampling of this system is not reachable**, not on Bunya and not before
+2026-12-31. So sampling is available to us only at **GFN2** - and ¶384 measured
+GFN2 getting the SHAPE of this very row wrong: GFN2's increments flattened to
+**+1.984** where def2-SVP gives **+12.188**. A GFN2 PMF would be a precise free
+energy on a surface we have already measured to be qualitatively wrong.
+
+And the usual rescue is specifically unavailable here. A delta-correction from
+GFN2 to DFT assumes the two surfaces share a topology; **¶384 falsified that
+assumption for this system**, on this row, which is why ¶381 was retracted. Das
+& Nair escaped the cost a different way - PBE plane-wave CPMD, another code and
+another cost model, with PBE's own barrier problems.
+
+**The user's hard rule points the same way and independently:** *"we don't use
+classical MD for coordination - that's a hard rule."* So the sampling cannot be
+classical either. Sampling here means QM/MM sampling, which means GFN2, which
+means not quotable.
+
+## WHERE THE CRITICISM LANDS SQUARELY: NEB
+
+mcube has `neb` and `nebts` (`method: nebts` runs a loose NEB-CI then a
+geomeTRIC TS optimisation with a **partial Hessian**, i.e. frequencies).
+**Four `neb` sections and four `ts` sections already exist in site.yaml.**
+`scan.py`'s docstring says a scan exists partly to *"build intermediates and
+products inside the reactant's box (identical atoms for NEB)"*. And
+**`docs/csr-neb-plan.md` is a whole plan document** that already says it:
+*"Climbing-image NEB between optimised minima: R->TI, TI->EI-, EI->P (or R->EI-
+if step 4a shows a concerted path)"*, with step 4a being exactly the
+concerted/stepwise test.
+
+**Leg 2 never got its NEB.** That is a fair criticism of the work and not of the
+method, and ¶386's option 2 is where it sits.
+
+## THE SEQUENCE, WHICH IS ALSO WHAT THE PLAN SAID
+
+The 2-D surface is **reconnaissance, not the answer**:
+
+    1. `ringopen_d` at GFN2 - locate the topology, the cheapest row and the
+       MINIMA on either side of the transfer. Shape only; nothing quotable
+    2. `neb`/`nebts` between the located minima - path in full dimensionality,
+       no imposed coordinate, a saddle with a frequency
+    3. def2-SVP on that saddle and its endpoints - the barrier
+
+You cannot NEB to a product you have not located, and ¶380's unforced H03
+crossing was **found by a scan**. So the surface is step one of the route the
+user is asking for, not an alternative to it. What would change the calculus:
+any cheap test showing the GFN2 and def2-SVP topologies agree on this system
+would make GFN2 metadynamics defensible. ¶384 is evidence against, on one row.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

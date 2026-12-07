@@ -1454,6 +1454,21 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  denser row relocates the jump instead of resolving it. The rule:
                  refine the coordinate the event RUNS ALONG, not the one it was
                  FOUND IN
+      written    **¶387: `ringopen_d` IS WRITTEN** (site.yaml, after `hop`) -
+                 C4x-N1x x **O01-H03**, 12 x 8 = 96 points, GFN2, on
+                 **`ringopen_h`'s 132-atom surface** so ¶207's two-surfaces rule
+                 is satisfied and **its i2=0 row IS the stepwise path whose
+                 points `hbar00`/`hbar08`-`hbar11` already carry def2-SVP
+                 energies**. `same_as ringopen_h except [atoms2, end2, points2,
+                 monitor]`, so the columns coincide by construction. Every
+                 selector in it already appears in a section that has passed
+                 `--dry-run`. **NOT GATED and NOT SUBMITTED**
+      bunya      **site.yaml's Bunya copy is now STALE AND A KEY CHANGED** (new
+                 md5 `c8a37f3146842b2a2f01ab1de69c81e1`, 304,766 bytes). ¶384's
+                 "no re-upload needed" applied to comment-only edits; this one
+                 adds a section, so **the gate and any submission need the file
+                 carried across first** - and at 304 kB the base64-into-the-
+                 terminal route needs the SECTION alone, not the whole file
       the list   ¶386 lists the WT arm's remaining options with what each one
                  answers, the measurement that fails without it (¶342) and its
                  cost. **None is proposed.** The prior question it opens with:

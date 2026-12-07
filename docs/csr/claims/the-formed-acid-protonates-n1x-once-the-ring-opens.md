@@ -53,7 +53,7 @@ different input. So the donor question is answered and the **cost has moved
 entirely onto the cleavage**, which is the step canonical B3 enzymes assist with
 a second zinc that CSR-1 does not have.
 
-**Whether a concerted route is cheaper is unsampled.** Neither grid drives
+**¶387: a surface for it is now WRITTEN - `ringopen_d`, C4x-N1x x O01-H03 on `ringopen_h`'s 132-atom surface, so its i2=0 row is the stepwise path and seven of that row's points already carry def2-SVP energies. Written and not yet gated; nothing submitted.** **Whether a concerted route is cheaper is unsampled.** Neither grid drives
 `O01-H03` itself: `ringopen_i` drives arrival at N1x and finds the carboxylate,
 `ringopen_h` drives a water. A surface in C4x-N1x against O01-H03 is what would
 settle it.
