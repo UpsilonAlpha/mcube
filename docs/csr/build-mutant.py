@@ -185,12 +185,80 @@ def rmsd(a, b):
     return float(np.sqrt(((a - b) ** 2).sum(axis=1).mean()))
 
 
+def name_field(name, elem):
+    """Columns 13-16 for an atom name, the way the PDB standard writes them.
+
+    The element symbol is right-justified in 13-14 and the rest of the name runs
+    on from 15, so a one-letter element gives `" CA "`, a two-letter element
+    `"ZN  "`, and a four-character name fills the field.
+
+    **The first build left-justified everything** (`%-4s`), which is harmless to
+    mcube's own parsing - `preprocess.py` reads `line[12:16].strip()` throughout
+    - but it is not what any other input in this pipeline carries, and the one
+    place a reader has to fall back on the name is element inference. An arm
+    whose input is formatted differently from the other arm's is a difference
+    for no reason, which is the shape of confound 323 is about even when it
+    happens to be inert.
+
+    Validated by reproducing columns 13-16 of `relax10_nowat.pdb`,
+    `aspxtb8_nowat.pdb`, `prodpull_nowat.pdb` and `aspdft_final_nowat.pdb`
+    exactly - 17294 atoms, zero differences (D383).
+    """
+    name, elem = name.strip(), elem.strip()
+    if len(name) >= 4:
+        return name[:4]
+    if len(elem) == 2 and name.upper().startswith(elem.upper()):
+        return name.ljust(4)
+    return (" " + name).ljust(4)
+
+
+def carry_conect(wt_path, cmap):
+    """The transferred chain's CONECT records, renumbered to the output's serials.
+
+    **OpenMM builds a non-standard residue's bonds from CONECT, not from the
+    ligand XML.** The XML supplies parameters for a template whose atoms it can
+    match; with no bonds in the topology it reports `No template found for
+    residue N (mer). The set of atoms matches MER, but the residue has no bonds
+    between its atoms` and stops. The first build wrote none, so the mutant
+    arm's `preprocess` failed on the ligand the moment it got past the
+    numbering gate - the two failures were stacked and only the first was ever
+    visible (D383).
+
+    The bonds are **not re-derived here**, which would be a chemical claim.
+    Chain C is transferred atom for atom in file order, so the wild-type
+    complex's own records are the same bonds between the same atoms and only
+    the serials change. `cmap` is {wt serial: output serial}, built while that
+    chain is written.
+    """
+    out = []
+    for line in open(wt_path):
+        if not line.startswith("CONECT"):
+            continue
+        text = line.rstrip("\n")
+        ids = [int(text[i:i + 5]) for i in range(6, len(text), 5)
+               if text[i:i + 5].strip()]
+        missing = [i for i in ids if i not in cmap]
+        if missing:
+            raise SystemExit(
+                "a CONECT record in %s bonds the transferred chain to atoms "
+                "outside it (serials %s). That is a covalent link to the "
+                "protein, and carrying it would be a chemical claim about the "
+                "mutant rather than a renumbering." % (wt_path, missing))
+        out.append("CONECT" + "".join("%5d" % cmap[i] for i in ids))
+    if not out:
+        raise SystemExit(
+            "%s carries no CONECT records, so the transferred ligand would "
+            "reach OpenMM with the right atoms and no bonds. Supply a complex "
+            "that has them." % wt_path)
+    return out
+
+
 def pdb_line(template, name, res, chain, resid, xyz, serial):
     rec = "HETATM" if res not in AA3 else "ATOM  "
     elem = template[76:78] if len(template) >= 78 else " " + name[0]
-    return ("%s%5d %-4s %3s %s%4d    %8.3f%8.3f%8.3f%6.2f%6.2f          %2s"
-            % (rec, serial % 100000, name[:4].ljust(4), res[:3].rjust(3), chain,
-               resid, xyz[0], xyz[1], xyz[2], 1.00, 0.00, elem))
+    return ("%s%5d %4s %3s %s%4d    %8.3f%8.3f%8.3f%6.2f%6.2f          %2s"
+            % (rec, serial % 100000, name_field(name, elem), res[:3].rjust(3),
+               chain, resid, xyz[0], xyz[1], xyz[2], 1.00, 0.00, elem))
 
 
 def near(atoms, centre, cut, skip_chain=None, shifts=None):
@@ -376,7 +444,7 @@ def main(wt_path, mut_path, out_path, basis="metal"):
     for num, z, _ in tagged:
         out.append(pdb_line(z["line"], "ZN", "ZN", "B", num, z["xyz"], serial))
         serial += 1
-    moved = []
+    moved, cmap = [], {}
     for a in wt:
         if a["chain"] != TRANSFER_CHAIN:
             continue
@@ -384,6 +452,9 @@ def main(wt_path, mut_path, out_path, basis="metal"):
         moved.append(dict(a, xyz=xyz, chain="C"))
         out.append(pdb_line(a["line"], a["name"], a["res"], "C",
                             a["resid"], xyz, serial))
+        # {wt serial: ours}, for `carry_conect`. Read from the source line
+        # rather than counted, so a gap in the input's serials cannot shift it.
+        cmap[int(a["line"][6:11])] = serial
         serial += 1
     if not moved:
         raise SystemExit("no chain %s atoms in %s to transfer" % (TRANSFER_CHAIN, wt_path))
@@ -400,7 +471,10 @@ def main(wt_path, mut_path, out_path, basis="metal"):
     # offset is applied HERE and written into the file as REMARK lines, which is
     # what `dm-config.py` reads to shift the config. Nobody types the number.
     out, shifts = renumber_chains(out)
-    with open(out_path, "w") as fh:
+    conect = carry_conect(wt_path, cmap)
+    print("Carried %d CONECT records for chain %s, so the transferred ligand "
+          "reaches OpenMM with its bonds." % (len(conect), TRANSFER_CHAIN))
+    with open(out_path, "w", newline="\n") as fh:
         fh.write("REMARK   1 mutant Michaelis complex, WT pose transferred by "
                  "build-mutant.py\n")
         fh.write("REMARK   1 B:1 = Zn1 (2 His), B:2 = Zn2 (Asp/His/His)\n")
@@ -409,7 +483,7 @@ def main(wt_path, mut_path, out_path, basis="metal"):
         for chain, off in sorted(shifts.items()):
             fh.write("REMARK   1 OFFSET %s %d   (ours = file + %d; "
                      "file = ours - %d)\n" % (chain, off, off, off))
-        fh.write("\n".join(out) + "\nEND\n")
+        fh.write("\n".join(out + conect) + "\nEND\n")
     print("\nWrote %s: %d protein atoms, 2 Zn, %d transferred (chain C)"
           % (out_path, serial - 3 - len(moved), len(moved)))
 

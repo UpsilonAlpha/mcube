@@ -24679,6 +24679,294 @@ that restoring Zn2 removes the 0.93 Å retreat of the metal from the leaving
 nitrogen - which makes getting its input right worth more than getting it
 started.
 
+¶383 - the mutant arm's input is repaired, and its numbering was never unknown
+================================================================================
+
+The user, 2026-12-07, choosing between sending a corrected mutant PDB and having
+it renumbered here: *"Renumber it here."* Done, and the first thing the work
+found is that ¶382 had the diagnosis half wrong.
+
+## THE MUTANT CRYSTAL IS ALREADY IN OUR NUMBERING
+
+Measured against `relax10_nowat.pdb`, number against number, with no shift:
+
+    residues compared                      259
+    residue types identical                **257**
+    the two that differ      ours **93 GLN -> HIS**, ours **226 LYS -> HIS**
+
+Those two are the mutations. A scan of every offset from -30 to +30 puts shift
+**0 at 257/259** and the next best, -8, at 28/259, so the alignment is not a
+judgement call. The mutant simply **lacks residues 1-15 and 275**, which a
+crystal that does not resolve its N-terminus will.
+
+**¶382's inference is retracted.** It compared the *first residue of each file* -
+WT 1 ALA against DM 16 SER - and concluded "the offset is NOT a clean +15 of one
+sequence, so the correspondence has to be established and not inferred". The
+premise is true and the conclusion does not follow: DM 16 is not WT 1's
+counterpart, DM 16 is WT 16's. Comparing the first row of two tables says
+nothing about whether the tables are aligned. **The rule: compare the same
+residue number in both files, never the first residue of each.**
+
+So the **+15 is the shift AWAY from our numbering** that `check_residue_numbering`
+forces, not a shift towards it that had to be discovered.
+
+## AND THE DECISION ¶382 HANDED BACK HAD ALREADY BEEN TAKEN
+
+¶382 held the arm because "renumbering the input and rewriting the config's
+selectors changes what every selector in the comparison arm means". That is
+right, and it is why the user decided it on **2026-12-02** - renumber, and shift
+the selectors - and why both halves were already implemented that day:
+
+  * `build-mutant.py` gained `renumber_chains`, which renumbers each chain 1..N
+    and writes the map into the structure as `REMARK   1 OFFSET <chain> <n>`.
+  * `dm-config.py` gained `read_offsets`, which reads those lines, shifts
+    `residue_variants` and `extra_qm_residues`, prints every `ours -> file`, and
+    **refuses** a structure that carries no map rather than assuming zero.
+
+Both are quoted in their own docstrings. ¶382 did not read them, so it reported
+a settled decision as an open one. **Checking whether the thing is already done
+is part of diagnosing why it has not happened.**
+
+## WHAT WAS ACTUALLY WRONG: THREE MECHANICAL THINGS
+
+**1. Bunya held the wrong generation of the file, and this says which.** The
+copy at `CSR/CSR_dm/` was 322636 bytes, md5 `fb0de589cdd955fe1751e1378e6e89eb`.
+Identified by **reconstructing it locally from the two local builds** - chain A
+and B from `dmcsr_mich_pocket.pdb`, chain C's coordinates from
+`dmcsr_mich_metal.pdb` - and the reconstruction came out at 322636 bytes with
+**exactly that md5**. The splice works because the two fit bases differ only in
+where the transferred chemistry lands: `build-mutant.py` writes the mutant's own
+protein coordinates and transforms chain C alone, so chain A is identical under
+either basis. Confirmed by per-chain coordinate hashes before the splice was
+attempted.
+
+So the Bunya file was the **metal-basis build before renumbering and before
+alternate-conformer resolution**. Its renumbered successor, md5 `cd1c7f73`, was
+written locally at 16:14 on 2026-12-02 - 29 minutes after the upload - and never
+went up. ¶382's "the file is not the one recorded" was correct; it could not say
+which was which, and the reconstruction can.
+
+A third confirmation, unlooked for: the repaired file's **Zn1-O01 is 2.237 Å**,
+which is ¶364's own recorded value for the metal basis (and one of the numbers
+¶373 reproduced when it retracted ¶364's clash count). The file is the build of
+record.
+
+**2. `dm-config.py` could never have shifted anything.** `read_offsets` calls
+`os.path.exists` on its first line and the module imports `copy`, `sys`,
+`pathlib` and `yaml` - **not `os`**. Every call raised `NameError` before
+reading a byte. So the `config.yaml` written at 15:53 on 2026-12-02 carries
+`residue_variants.A` in **our** numbering - 53, 88, 112, 150, 164, 93, 226 -
+against a structure that is now `1..259`.
+
+Worth being precise about what that would have cost: with
+`require_his_variants: true` it is a **refusal**, not a wrong answer, because
+none of those seven numbers names a histidine in the renumbered file. The
+dangerous version of this bug is the one where the numbers happen to resolve.
+
+**3. The atom-name field.** All 4031 names were left-justified in columns 13-16,
+from `%-4s` in `pdb_line`. Every other input this pipeline has consumed is
+standard. Measured, by deriving the convention and testing it on files the
+pipeline has already accepted:
+
+    relax10_nowat.pdb        4323 atoms   reproduced exactly, 0 differences
+    aspxtb8_nowat.pdb        4320 atoms   reproduced exactly, 0 differences
+    prodpull_nowat.pdb       4331 atoms   reproduced exactly, 0 differences
+    aspdft_final_nowat.pdb   4320 atoms   reproduced exactly, 0 differences
+    dmcsr_mich_metal.pdb     3988 atoms   **3481 off-convention**
+
+17294 atoms of validation before one byte was rewritten. The rule: the element
+symbol right-justified in 13-14 with the rest of the name running on, so ` N  `,
+` CA `, `ZN  `, `HH11`. It is **harmless to mcube's own parsing**, which reads
+`line[12:16].strip()` throughout and takes the element from columns 77-78 -
+present on every line here. It is not harmless as a difference between the two
+arms' inputs for no reason, which is ¶323's shape even when it is inert.
+
+## THE ALTERNATE CONFORMERS WERE ALREADY DECIDED CORRECTLY
+
+43 atoms across Arg82 and Arg120 appeared twice with the altloc indicator
+stripped and occupancy written as 1.00 - the 86 OpenMM warnings ¶382 counted.
+`build-mutant.py` resolves them by highest occupancy with the altloc letter as
+tie-break, and the crystal supplies the occupancies:
+
+    ours 82  (crystal Arg81)   altloc A **0.83**   altloc B 0.17   -> A
+    ours 120 (crystal Arg119)  altloc A 0.45   altloc B **0.55**   -> B
+
+The renumbered build keeps A for 82 and B for 120. Both are the higher-occupancy
+conformer, so **the tie-break never ran** and the choice is the crystal's rather
+than the code's. It is a real choice and not a rounding one: the side-chain tips
+are 5.14 and 5.67 Å apart.
+
+¶382 called resolving them "a structural decision about an unpublished in-house
+crystal structure, not a mechanical one". With no rule that would be true; with
+a stated rule and the deposited occupancies it is mechanical, and the rule was
+written down on 2026-12-02 in `read_pdb`'s docstring.
+
+## WHAT WAS DONE, AND HOW EACH STEP WAS PROVED
+
+**The local build's atom-name field**, columns 13-16 and nothing else: 3481
+atoms rewritten, and before writing, every line asserted identical in columns
+1-12 and 17-80 and in the stripped name. Written with LF, since the file is read
+on Linux. 319480 -> **315484 bytes, md5 f2b72a142967d01964ba53d5778af721**.
+
+**The generator, so a rebuild reproduces it.** `build-mutant.py` gained
+`name_field` (the validated rule, with the validation recorded in its
+docstring), `pdb_line` now uses it, and the output file is opened with
+`newline="\n"` - it was being written in text mode on Windows, which is where
+the CRLF came from. `pdb_line` now round-trips a real input line byte-for-byte.
+`dm-config.py` gained `import os`; `read_offsets` returns `{A: 15, B: 0, C: 0}`
+and still refuses a map-less structure and a missing file.
+
+**The Bunya copy was repaired in place, not transferred.** 315 KB cannot be
+typed through a terminal in base64 chunks, and there is no SSH key on this
+machine. Instead a 1713-byte script was **proved locally against the byte-exact
+reconstruction of the Bunya file** - output md5 `f2b72a14`, `cmp`-identical to
+the local build - then typed up as base64 and checked by md5 (`23c37ac5`) before
+it ran. After it ran, `CSR/CSR_dm/dmcsr_mich_metal.pdb` is **315484 bytes, md5
+f2b72a142967d01964ba53d5778af721**: the same file, byte for byte, as the local
+one. The pre-repair copy is kept at `cc_out/dm_prefix.bak` (`fb0de589`).
+
+**The config's selectors**, by a second small script that reads the offset from
+the structure's own REMARK lines and refuses without them:
+
+    ours  53 -> file  38 HIE      ours 164 -> file 149 HID
+    ours  88 -> file  73 HID      ours  93 -> file  78 HID
+    ours 112 -> file  97 HID      ours 226 -> file 211 HID
+    ours 150 -> file 135 HIE
+
+`diff` against the backup changes **exactly those seven lines**.
+`extra_qm_residues` is `C: [1]` and chain C's offset is 0, so it is correctly
+left alone.
+
+## THE CROSS-CHECK THAT MAKES THE SHIFT TRUSTWORTHY
+
+Two independent routes to the same seven numbers. The **structure's own
+histidine census**, read atom by atom from the repaired file: chain A file
+numbers **38, 73, 78, 97, 135, 149, 211**. The **config shifted** from our
+numbering: 38, 73, 97, 135, 149, 78, 211. Identical sets.
+
+This is the check worth having, not `require_his_variants` passing. That gate
+would also pass a *consistently wrong* offset if the census happened to agree,
+and would fail the *right* offset if the census disagreed; it tests the config
+against the file, which is what agreement here establishes directly.
+
+## THE SITE THE REPAIRED INPUT HOLDS
+
+Measured on the file now in `CSR_dm`, labelled in our numbering with the file's
+beside it:
+
+    Zn1 (B:1)   His88 NE2  2.199    His164 NE2 2.097    OH O01 2.237
+    Zn2 (B:2)   **Asp92 OD2 1.916**    His93 NE2  2.231    His226 NE2 2.338
+                OH O01     2.653
+    Zn1-Zn2     3.234 Å
+
+So the two substituted residues **build the second metal site**, the hydroxide
+**bridges both metals**, and **Asp92 is a Zn2 ligand at 1.92 Å**. Three things
+follow. The zinc convention is ours and not the crystal's, which has the two
+labels inverted - `assign_zincs` decides them by the aspartate contact, and
+`B:1:ZN` means a different metal in the input and the output. ¶214's WT caveat
+about `coordination_redetect` adding its own `Zn-OD2` restraint must **not** be
+carried across: on the WT it held Asp92 at both ends and spoiled the test of
+whether the carboxylate would approach the metal, while here it describes the
+crystal. And this arm is the one that tests ¶381's prediction from the other
+side - ¶381 measured the WT zinc **retreating 0.93 Å from the leaving nitrogen**
+across the cleavage, with nothing to stabilise the developing charge; this
+structure has a second metal 3.234 Å away and a bridging hydroxide.
+
+## SUBMITTED
+
+    dm_pre     34300450   preprocess on the repaired input, 2 cores / 8G
+    rbar00     34300452   the grid origin, the tie between the two legs
+    hop        34300453   the 1-D proton-departure scan
+    hbar00     34300454   the cleavage row's DFT bracket
+    hbar08     34300455
+    hbar09     34300456
+    hbar10     34300457
+    hbar11     34300458
+
+All eight PENDING with reason `(None)` at 12:11 AEST on 2026-12-07.
+
+**The seven after the first were already gated and should have run on 2026-12-04.**
+The watcher armed that afternoon polled `sinfo` three times over eleven minutes
+and **died with the code-server session** - `auto.log` holds 153 bytes, "armed"
+and three "down", and no job ids. The script itself was correct: re-run today it
+submitted all seven in 2.5 seconds, and `sections.py` re-passed every gate
+(`sp_hbar11 WRITTEN ... every check above passed`). The lesson is about the
+mechanism, not the script: **a background poller started from a code-server
+terminal cannot outlive the session**, so it is not a way to wait for a cluster.
+`sbatch` dependencies or simply resubmitting are.
+
+## THE NUMBERING GATE WAS HIDING A SECOND FAILURE: THE LIGAND HAD NO BONDS
+
+With the input renumbered, `dm_pre` (34300450) got **past**
+`check_residue_numbering`, past `check_his_variants` - the shifted histidines
+resolved - wrote `preprocess_results/system_afterfixes.pdb`, and then stopped on
+the ligand:
+
+    No template found for residue 261 (mer). The set of atoms matches MER, but
+    the residue has no bonds between its atoms. If the topology was read from a
+    PDB, it may contain non-standard residues/names and/or be missing CONECT
+    records.
+
+**OpenMM builds a non-standard residue's bonds from CONECT, not from the ligand
+XML.** The XML supplies parameters for a template whose atoms it can match, and
+it did match - the message says so - but with no bonds in the topology there is
+nothing to parameterise. Measured: the WT input
+`CSR_mich/csr_crystal_restrained_end.pdb` carries **53 CONECT records** covering
+its 53 chain-C atoms from serial 4207. `build-mutant.py`'s output carried
+**none**, because `pdb_line` writes atom records and nothing else.
+
+So this arm had **two stacked input failures and only the first was ever
+visible.** ¶382 diagnosed the numbering, which was real, and could not see this
+one behind it. That is the shape worth keeping: **a gate that fires first
+conceals every later one, so "the input is fixed" is a prediction about the next
+run, not a property of the fix.** The same applies to what is written below - it
+is checked as far as `preprocess` has got.
+
+**Carried, not re-derived.** Chain C is transferred atom for atom in file order,
+so the wild-type complex's own records are the same bonds between the same atoms
+and only the serials change. Re-deriving bonds from distances would be a
+chemical claim; copying them is a renumbering. `build-mutant.py` gained
+`carry_conect`, which builds `{wt serial: output serial}` while that chain is
+written - read from the source line rather than counted, so a gap in the input's
+serials cannot shift it - and **refuses** two things instead of guessing: a
+donor with no CONECT at all, and a record reaching an atom outside the
+transferred chain, which would be a covalent link to the protein. Both refusals
+tested.
+
+Applied the way the rest was: proved locally first - 53 records, every
+referenced serial inside chain C's own range 3936-3988, all 53 atoms covered,
+**54 bonds** (50 acyclic, plus meropenem's three rings, plus the hydroxide) -
+then run on Bunya against the real WT donor. The result is **316660 bytes, md5
+6a584f60b6829384a0aff151db8f9ed5**, byte-identical to the local copy again.
+`dm_pre` resubmitted as **34301779** at 12:21:58, with the 53 records counted
+in the input first.
+
+## AN OPERATIONAL FACT, BECAUSE IT NEARLY CAUSED A WRONG CONCLUSION
+
+Twice today a file written on Bunya returned **404 through the code-server read
+route and 200 a few minutes later**. On the second occasion I read that as a
+hung terminal and sent `ctrl+c` into it; nothing was running, so it cost
+nothing, but the inference was wrong - `cc_out/ac.txt` was serving 404 while
+already holding the result of the command I had concluded never ran. **A 404
+from `vscode-remote-resource` is not evidence that a command did not run**, even
+with a cache-buster and `cache: 'no-store'`. Re-read before concluding anything
+about the shell. (A real second terminal did get opened chasing this, which is
+why `cc_out/probe.txt` is from Terminal 2.)
+
+## WHAT THIS DOES NOT SETTLE
+
+The **QM-region charge for the mutant arm is still underived**, and it is not
+the WT's +2: the region gains a second Zn(2+) and loses Lys226's ammonium.
+`dm-config.py`'s closing note says it must be counted atom by atom, and nothing
+here counts it. No mutant `qmmm`, `scan` or `sp` section may be written until it
+is.
+
+The arm also still has to pass the **equilibration gate** (state.md §4 item 3),
+and the absolute barriers it produces inherit the WT's pose limitation - the
+transferred pose sits 6.11 Å from 7UHI's experimental mode (¶247). The
+*difference* between the arms does not, which is the whole reason the pose was
+transferred rather than docked.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

@@ -40,10 +40,26 @@ the tool. A **data repo** - binder-physics or one like it - is where a structure
 that needs to travel goes, and anything derived from unpublished crystal
 coordinates needs that repo to be private, or the code-server upload instead.
 
-`dmcsr_mich_metal.pdb` went up by code-server upload on 2026-12-02 and now lives
-at `/scratch/user/uquadhik/CSR/CSR_dm/dmcsr_mich_metal.pdb`, verified
-byte-identical to the local copy by md5 (`fb0de589...`). It stays gitignored
+`dmcsr_mich_metal.pdb` went up by code-server upload on 2026-12-02 and lives at
+`/scratch/user/uquadhik/CSR/CSR_dm/dmcsr_mich_metal.pdb`. It stays gitignored
 here.
+
+**Three generations of this file exist and the md5 is the only way to tell them
+apart** (¶383, 2026-12-07):
+
+| md5 | bytes | what it is |
+| --- | --- | --- |
+| `fb0de589` | 322636 | the metal-basis build **before** renumbering and altloc resolution. What the 2026-12-02 upload put on Bunya. Kept there as `cc_out/dm_prefix.bak` |
+| `cd1c7f73` | 319480 | the same build renumbered 1..N with the `REMARK   1 OFFSET` map and the 43 duplicate atoms resolved. Written locally 16:14 on 2026-12-02, never uploaded |
+| `f2b72a14` | 315484 | `cd1c7f73` with atom names in the standard columns 13-16 and LF line endings |
+| **`6a584f60`** | **316660** | **the current input, here and on Bunya.** `f2b72a14` plus the 53 **CONECT** records carried over from the WT complex, without which OpenMM has the ligand’s atoms and none of its bonds |
+
+The line above this table used to say the upload was "verified byte-identical to
+the local copy by md5 (`fb0de589...`)". It was, **at 15:45**; the local copy was
+then rebuilt 29 minutes later and the two diverged with nothing recording it,
+which is how ¶382 came to find a file it could not account for. **A structure
+that is edited after it is uploaded needs its md5 re-recorded in the same
+commit, or the note becomes a claim about a file that no longer exists.**
 
 ## What is here, pulled through the code-server read route
 

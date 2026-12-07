@@ -1111,3 +1111,35 @@ not from this.
 **The rule this earns:** ¶379 answered "is this consistent with the literature?"
 by comparing *numbers and orderings* without checking *what species the numbers
 belonged to*. A consistency argument needs the structures, not the profile.
+
+## ¶382 - "WT 1 is ALA and DM 16 is SER, so the correspondence has to be established and not inferred"
+
+**Retracted ¶383, 2026-12-07, by comparing the two chains properly.** The
+premise is true and the conclusion does not follow. ¶382 compared the **first
+residue of each file** - WT position 1 against DM position 16 - and read their
+disagreement as evidence that the mapping was unknown. DM 16 is not WT 1's
+counterpart; it is WT 16's. Compared number against number, the mutant crystal
+is **already in our numbering**: 257 of 259 residue types identical at shift 0,
+the two differences being the mutations themselves (ours 93 GLN->HIS, ours 226
+LYS->HIS), and the next-best offset -8 at 28/259. The mutant lacks residues 1-15
+and 275, which is what a crystal that does not resolve its N-terminus looks
+like.
+
+**What it cost:** five days. ¶382 handed the arm back for a user decision on the
+strength of this, and the decision had already been taken on 2026-12-02 and
+implemented in `build-mutant.py` and `dm-config.py`. What was actually wrong was
+three mechanical things - a stale upload, a missing `import os`, and a
+left-justified atom-name field.
+
+**The rule this earns:** compare the same residue number in both files, never
+the first residue of each. And before reporting a decision as outstanding, read
+the code that would implement it - ¶382's own two scripts already carried it.
+
+## ¶382 - "resolving 86 duplicated atoms is a structural decision, not a mechanical one"
+
+**Retracted ¶383.** It would be, with no rule. `build-mutant.py`'s `read_pdb`
+docstring already states one - highest occupancy, altloc letter as tie-break -
+and `dmCSR_2metal.pdb` supplies the occupancies: ours 82 (crystal Arg81) altloc
+A 0.83 against B 0.17, ours 120 (crystal Arg119) A 0.45 against **B 0.55**. The
+build keeps the higher-occupancy conformer in both, so the tie-break never ran
+and the choice is the crystal's. Mechanical, and already made.

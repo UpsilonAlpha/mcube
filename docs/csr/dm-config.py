@@ -88,6 +88,7 @@ ammonium. Deriving it is a separate job and guessing it is how a run converges o
 the wrong electronic state.
 """
 import copy
+import os
 import sys
 from pathlib import Path
 

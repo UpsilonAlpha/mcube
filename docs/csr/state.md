@@ -1440,20 +1440,72 @@ error of asserting what the instrument's own failure hid.
 
 **What this does NOT change.** No saddle optimisation, no frequencies, no IRC,
 on either leg - that limitation is unchanged and stated. GFN2 energies remain
-unquotable here. The mutant arm has **not started, and ¶382 corrects why.** The input reached
-`/scratch/user/uquadhik/CSR/CSR_dm/` on 2026-12-02 and `preprocess` was
-submitted and **FAILED the same hour** (job 34112578): mcube's own
-`check_residue_numbering` refuses it because **chain A starts at SER 16**
-while the WT's `finalsystem.pdb` starts at ALA 1 - so this is not the clean
-+15 offset the record assumed, and ASH's renumbering to 1..N would point every
-selector 15 residues off. Two further input problems: atom names are
-**left-justified** with **CRLF** line endings, and OpenMM reports **86
-duplicate atoms** (ARG A 120 HH12 twice, 5.9 Å apart). The file is also **not
-the one recorded** - 322636 bytes / md5 fb0de589cdd955fe1751e1378e6e89eb
-against the recorded 319480 / cd1c7f73b0bffaad78226d0c6a4b0cf1. **All four are
-for the user**: renumbering and resolving duplicates changes what every
-selector in the comparison arm means, and the gate only checks that numbering
-starts at 1, not that it is the right 1.
+unquotable here. The mutant arm's **input is repaired and `preprocess` is queued** - job
+**34300450**, submitted 12:11 AEST 2026-12-07 (¶383). ¶382 held this arm on a
+decision the user had in fact already taken on 2026-12-02, and on a numbering
+question that was never open.
+
+**The mutant crystal is already in OUR numbering.** Read number against number
+against `relax10_nowat.pdb`: **257 of 259 residue types identical at shift 0**,
+and the two that differ are the mutations, ours **93 GLN->HIS** and ours **226
+LYS->HIS**. Next-best shift is -8 at 28/259. The mutant simply lacks residues
+1-15 and 275. ¶382 compared the first residue of each file - WT 1 ALA against DM
+16 SER - and read that as an unknown correspondence; **retracted**.
+
+**So the +15 is the shift AWAY from our numbering that mcube's gate forces**, not
+one that had to be found. `build-mutant.py` renumbers 1..N and records the map in
+the structure as `REMARK   1 OFFSET A 15`; `dm-config.py` reads those lines and
+shifts the config. In the FILE: our His88 is **73**, Asp92 **77**, His93 **78**,
+His164 **149**, Ser186 **171**, His226 **211**. **Anything written against this
+arm needs that shift, and the structure's REMARK lines are the only place it may
+come from.**
+
+Fixed 2026-12-07, each step checked rather than asserted:
+
+    structure   `CSR/CSR_dm/dmcsr_mich_metal.pdb` is now 316660 bytes, **md5
+                6a584f60b6829384a0aff151db8f9ed5**, byte-identical to the local
+                copy (315484 / `f2b72a14` before the CONECT records below): chain A 1..259, 3988 atoms, no duplicate atom names,
+                standard atom-name columns, LF. It was repaired in place by a
+                script first proved against a byte-exact reconstruction of the
+                stale file; that file (`fb0de589`, the pre-renumber build) is
+                kept at `cc_out/dm_prefix.bak`
+    config      `residue_variants.A` shifted to 38/73/78/97/135/149/211. `diff`
+                against the backup changes **exactly those seven lines**, and
+                the set matches the structure's own histidine census read atom
+                by atom - two independent routes, same seven
+    duplicates  43 atoms across Arg82 and Arg120, resolved by the crystal's
+                occupancies (Arg81 A **0.83**/B 0.17 -> A; Arg119 A 0.45/B
+                **0.55** -> B). Higher occupancy both times, so the tie-break
+                never ran. Tips 5.14 and 5.67 Å apart, so it is a real choice
+    bonds       **the renumbering gate was hiding a second failure.** Past it,
+                `preprocess` stopped on `the set of atoms matches MER, but the
+                residue has no bonds between its atoms`: OpenMM builds a
+                non-standard residue's bonds from **CONECT**, not from the
+                ligand XML, and `build-mutant.py` wrote none. The WT input's 53
+                records are carried across with the serials remapped - the same
+                bonds between the same atoms, not re-derived. Input now 316660
+                bytes, **md5 6a584f60b6829384a0aff151db8f9ed5**, and `dm_pre`
+                resubmitted. **Only checked as far as `preprocess` has got**
+    three bugs  `dm-config.py`'s `read_offsets` called `os.path.exists` with no
+                `import os`, so the selector shift could never have run;
+                `pdb_line` left-justified every atom name and wrote CRLF; and
+                nothing wrote CONECT for the transferred chain (`carry_conect`
+                now does, and refuses a donor without them)
+
+**The site the repaired input holds**, measured on it: Zn1 His88 NE2 2.199 /
+His164 NE2 2.097 / OH O01 2.237; Zn2 **Asp92 OD2 1.916** / His93 NE2 2.231 /
+His226 NE2 2.338 / OH O01 2.653; **Zn1-Zn2 3.234 Å**. The two substituted
+residues build the second site and the hydroxide bridges both metals. Two
+consequences: ¶214's WT caveat about `coordination_redetect` restraining Asp92
+must **not** be carried across - here that restraint describes the crystal - and
+this is the arm that tests ¶381's prediction from the other side, since ¶381
+measured the WT zinc retreating **0.93 Å from the leaving nitrogen** with nothing
+to stabilise the charge.
+
+**Still underived, and blocking every mutant QM section**: the QM-region charge.
+It is **not** the WT's +2 - the region gains a second Zn(2+) and loses Lys226's
+ammonium - and it must be counted atom by atom. The arm also still has to pass
+the equilibration gate (§4 item 3).
 
 ### The blind-prediction protocol (¶178)
 
