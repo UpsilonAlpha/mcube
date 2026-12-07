@@ -1217,3 +1217,53 @@ them - and wrote a next step without re-reading its own grid's `atoms2`.
 **What survives of ¶384's paragraph.** "+60.318 is a lower bound on the row's
 maximum and nothing here is the top" stands, and so does the reason: no
 structure exists between the two points. Only the prescription is withdrawn.
+
+## ¶387 - "Leg 2 never got its NEB. That is a fair criticism of the work and not of the method"
+
+**Retracted ¶388, 2026-12-07, from `site.yaml` and `state.md`.** Both halves are
+false. **`step2` IS leg 2's NEB** (`site.yaml:2443`, `stage: neb`, 12 images,
+idpp, `actradius: 9`, `maxiter: 300`) with **`saddle2`** (`stage: ts`, `tsopt` +
+`freq` + `irc_method: mode`) behind it, so leg 2 has the whole chain written -
+NEB, TS, frequencies, IRC. And it has not run for **three recorded reasons**, the
+strongest of which ¶387 then went on to propose as if it were a new idea:
+
+  1. **¶341: there is no product to NEB to.** `ringopen` climbs MONOTONICALLY
+     0 → 53.03 kcal/mol over C4x-N1x 1.4855 → 2.80 Å and is **still rising at
+     the last point**. No interior maximum, so no product basin.
+     `scan_SET_FROM_CSV.pdb` stays unset and `saddle2` is blocked on the same
+     fact.
+  2. **¶311/¶314: the product endpoint is a CONSTRAINED scan point**
+     (`scan_ringopen/scan_11.pdb`), not a free minimum, so the restraint's own
+     energy would enter the barrier.
+  3. **¶317's artefact: that file was made at `actradius` 8 and `step2` is a 9 Å
+     path.** `region_check.py --strict` still FAILS it, and `state.md` says the
+     FAIL is *"moot rather than fixed. Do not relax the check to hide it."*
+
+Nor was NEB untried. **`step1` was submitted twice and failed twice** - 33319693
+hit ASH's `maxiter=100` at iteration 99 with dE still falling (¶330), and
+33404655 at `maxiter: 300` was **CANCELLED at iteration 163** (¶335). *"Endpoints
+were proven to 0.051/0.063 kcal/mol - the endpoints were never the problem."*
+
+(¶311 carries its own retraction in this file, on the unrelated code-server-pane
+claim. The tetrahedral-intermediate and scan-point findings cited here are live.)
+
+**Rule earned: a concession is a claim, and takes the same checking.** ¶387
+conceded a criticism of the work without grepping `site.yaml` for the stage or
+`state.md` for its status row - the one place that would have shown the sections
+exist, the jobs were submitted, and the blockers were measured. Conceding
+flatters the person correcting you, which is exactly why it slips past the check
+an assertion would get.
+
+**Second rule, and ¶337 earned it first:** *"Reading a section's config proves
+nothing about whether its code runs."* ¶387 read four `neb` and four `ts`
+sections and inferred from their existence that the capability was available and
+merely unused. `ts` had in fact **never run at all** before 2026-11-24, because
+`ts.py` used its `result` dict eighteen lines before creating it and every
+submission died in under a second with `UnboundLocalError` (¶337, fixed in
+a2fb1dd).
+
+**What survives of ¶387.** The sequence - scan for the topology and the minima,
+then NEB, then DFT on the saddle - stands, and ¶341 is a better argument for it
+than the one ¶387 gave. So does everything about the precedent, `ringopen_d`
+itself, and the scan-versus-sampling cost argument. Only the claim that leg 2's
+NEB was never written, and the concession built on it, are withdrawn.

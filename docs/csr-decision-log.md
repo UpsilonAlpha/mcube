@@ -25677,6 +25677,124 @@ user is asking for, not an alternative to it. What would change the calculus:
 any cheap test showing the GFN2 and def2-SVP topologies agree on this system
 would make GFN2 metadynamics defensible. ¶384 is evidence against, on one row.
 
+¶388 - the user is right: the NEB was written AND tried, and ¶387's concession was made on an unchecked premise
+================================================================================
+
+The user, 2026-12-07: *"I thought neb was already written but that there was good
+reason not to do it"*.
+
+**Correct on both halves, and the record is harder on ¶387 than the user was.**
+Retracted in `retractions.md`.
+
+## WHAT IS ACTUALLY WRITTEN
+
+Not four `neb` sections in the abstract - the whole chain, twice over:
+
+    step1 / saddle1      leg 1, the attack.      neb -> ts (tsopt, freq, IRC)
+    step2 / saddle2      leg 2, the ring opening. neb -> ts (tsopt, freq, IRC)
+    pstep1 / psaddle1    product arm, Michaelis <-> intermediate
+    pstep2 / psaddle2    product arm, intermediate <-> product
+
+`step2` is at `site.yaml:2443`: `stage: neb`, `*qmreg_michrks`, `charge: 2`,
+12 images, `interpolation: idpp`, **`actradius: 9`**, `numfreq: false`,
+`maxiter: 300`, reactant `qmmm_attackmin9/QM_MM_optimized.pdb`. `saddle2` at
+2631 does the TS optimisation, the frequencies and an IRC in each direction. So
+**leg 2 has a written route to a saddle with a frequency**, and ¶387's
+"leg 2 never got its NEB" is simply false.
+
+## AND NEB WAS TRIED. IT FAILED TWICE.
+
+`state.md`'s own status row:
+
+    step1   FAILED twice. 33319693 hit ASH's maxiter=100 (¶330); 33404655 was
+            given maxiter 300 and CANCELLED at iteration 163 (¶335). Endpoints
+            were proven to 0.051/0.063 kcal/mol - the endpoints were never the
+            problem
+
+**That is the measured cost of the global method on this system, and it is the
+answer ¶387 should have given.** A scan always returns a profile - possibly along
+the wrong coordinate, which is its known failure. **A NEB that does not converge
+returns NOTHING**: no path, no saddle, no number, two 48 h allocations spent.
+¶330's run was still improving when it hit the iteration cap (dE 9.713 -> 4.845,
+path length dS 6.74 -> 11.13) and returned no saddlepoint at all. NEB is not
+"less prone to error"; it is prone to a DIFFERENT error, and this project has
+already paid for it twice.
+
+## WHY `step2` HAS NEVER RUN: THREE REASONS, IN ORDER OF STRENGTH
+
+  1. **¶341 - THERE IS NO PRODUCT TO NEB TO.** `ringopen` ran (33573971,
+     completed 2026-11-25, all 12 points converged, point-0 handoff clean to
+     0.065 kcal/mol) and it climbs **MONOTONICALLY 0 -> 53.03 kcal/mol** over
+     C4x-N1x 1.4855 -> 2.80 Å, **still rising at the last point**. The highest
+     point is the terminal endpoint, not an interior maximum. There is no
+     product basin on that surface, `scan_SET_FROM_CSV.pdb` stays unset, and
+     `saddle2` is blocked on the identical fact. **You cannot interpolate a path
+     to a minimum that has not been located.**
+  2. **¶311/¶314 - the product endpoint is a CONSTRAINED scan point.**
+     `step2`'s own comment says so: *"The PRODUCT is still a constrained scan
+     point and is still wrong... leg 2 needs its own free minimum at 9 Å from
+     `ringopen`'s last point, which does not exist and is not written here."* A
+     NEB from a free reactant to a restrained geometry puts the restraint's
+     energy in the barrier.
+  3. **¶317's artefact, one stage up.** `scan_ringopen` ran at `actradius` 8
+     and `step2` is a **9 Å** path. `region_check.py --strict`'s one standing
+     FAIL in this run directory is exactly that pair, and `state.md` records it
+     as *"moot rather than fixed. Do not relax the check to hide it."* ¶317
+     measured what this costs from the other side: **112 kcal/mol.** The rule is
+     re-minimise the structure at the CONSUMER's region, never widen the
+     consumer to match.
+
+And a fourth, which is general and still open: **what `actradius` a NEB takes
+has never been settled** (¶252). `actradius: 0` makes the two endpoints' active
+regions identical by construction but freezes two DIFFERENT MM environments,
+whose energies differ by a constant that does not cancel in a barrier. ¶235
+settled it for optimisations, where there is one structure. Gating it was
+deliberately not done so the decision could not be smuggled in - *"Settle it
+before these run."*
+
+## HOW I GOT IT WRONG, AND IT IS A PATTERN WITH A NAME HERE
+
+Two rules, one new and one already earned:
+
+**A concession is a claim, and takes the same checking.** I conceded a criticism
+of the work - *"that is a fair criticism of the work and not of the method"* -
+without grepping `site.yaml` for the stage or `state.md` for its status row,
+either of which answers it in one line. An assertion gets checked because it
+might be challenged. A concession gets waved through because it flatters the
+person correcting you, and that is precisely why it needs the same grep.
+
+**And ¶337's rule, which I had read:** *"Reading a section's config proves
+nothing about whether its code runs."* ¶387 read eight sections and concluded
+the capability was sitting unused. In fact `ts` had **never run at all** before
+2026-11-24 - `ts.py` used its `result` dict eighteen lines before creating it,
+so every submission died in under a second with `UnboundLocalError` (¶337,
+fixed in a2fb1dd with `tests/test_result_binding.py`). The existence of a
+section is evidence of intent and of nothing else.
+
+## WHAT THIS CHANGES, AND WHAT IT DOES NOT
+
+Not the plan. **¶341 is a better argument for ¶387's sequence than ¶387's own
+was.** The reason to run a 2-D surface before a NEB is not that NEB was
+forgotten - it is that `ringopen`'s profile never turns over, so leg 2 has no
+second minimum, and a NEB needs two. Everything about the precedent,
+`ringopen_d` itself, and the DFT-sampling cost argument stands.
+
+What it sharpens is `ringopen_d`'s job. **It is not reconnaissance in general:
+it is the search for `step2`'s missing product basin, outstanding since ¶341.**
+If any row turns over, that row's minimum - re-minimised free - is the endpoint
+`step2` has been waiting for, and leg 2 gets the route the user is asking for.
+If no row turns over, that is a result too: the anionic product is not a minimum
+on this surface at all, and the 48-60 kcal/mol is not a barrier to anything.
+
+**OPEN, recorded here rather than decided:** `ringopen_d` is on
+`*qmreg_michrks_w` (**132 atoms**) and `step2` on `*qmreg_michrks` (**129**). A
+product lifted straight from one into the other is ¶316's lineage mismatch
+again. Either the product is re-minimised at 129 QM atoms and `actradius: 9`
+(the never-widen rule), or `step2` moves to the 132-atom region - which then
+requires `attackmin9`, its reactant, to be redone at 132 as well, because
+`step2`'s two endpoints must share a region. Both are jobs; which one is the
+user's call.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

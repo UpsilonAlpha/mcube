@@ -1464,11 +1464,35 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  selector in it already appears in a section that has passed
                  `--dry-run`. **NOT GATED and NOT SUBMITTED**
       bunya      **site.yaml's Bunya copy is now STALE AND A KEY CHANGED** (new
-                 md5 `c8a37f3146842b2a2f01ab1de69c81e1`, 304,766 bytes). ¶384's
+                 md5 `82cd8142b21cefec0e1f9fcffa46d7c5`, 306,100 bytes, ¶388). ¶384's
                  "no re-upload needed" applied to comment-only edits; this one
                  adds a section, so **the gate and any submission need the file
                  carried across first** - and at 304 kB the base64-into-the-
                  terminal route needs the SECTION alone, not the whole file
+      neb        **¶388 CORRECTS ¶387: leg 2's NEB IS WRITTEN and the reasons it
+                 has not run are measured, not neglect.** `step2`
+                 (`site.yaml:2443`) + `saddle2` (`ts`, tsopt + freq + IRC) are
+                 the whole chain. Blocked on, in order of strength: **¶341,
+                 `ringopen` rises monotonically to 53.03 and is still rising at
+                 its last point, so there is NO product basin to NEB to**;
+                 ¶311/¶314, the product endpoint is a constrained scan point;
+                 ¶317, that file is `actradius` 8 against a 9 Å path and
+                 `region_check.py --strict` still FAILS it. And **`step1` was
+                 submitted TWICE and failed twice** (¶330 maxiter 100 at
+                 iteration 99, dE still falling; ¶335 cancelled at iteration
+                 163 on maxiter 300) with endpoints proven to 0.051/0.063 -
+                 **a non-converged NEB returns nothing at all, where a scan
+                 always returns a profile.** That is the real cost of the
+                 "global" method on this system
+      so what    **`ringopen_d`'s job is therefore NOT reconnaissance in
+                 general: it is the search for `step2`'s missing product
+                 basin**, outstanding since ¶341. **OPEN, and it is a job
+                 either way:** `ringopen_d` is on `*qmreg_michrks_w` (132) and
+                 `step2` on `*qmreg_michrks` (129), so a product lifted from
+                 one into the other is ¶316's lineage mismatch. Either
+                 re-minimise the product at 129 and 9 Å (the never-widen rule),
+                 or move `step2` to 132 - which then needs `attackmin9` redone
+                 at 132 as well. Not decided
       the list   ¶386 lists the WT arm's remaining options with what each one
                  answers, the measurement that fails without it (¶342) and its
                  cost. **None is proposed.** The prior question it opens with:
