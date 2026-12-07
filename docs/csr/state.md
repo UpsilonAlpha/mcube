@@ -1585,10 +1585,40 @@ this is the arm that tests ¶381's prediction from the other side, since ¶381
 measured the WT zinc retreating **0.93 Å from the leaving nitrogen** with nothing
 to stabilise the charge.
 
-**Still underived, and blocking every mutant QM section**: the QM-region charge.
-It is **not** the WT's +2 - the region gains a second Zn(2+) and loses Lys226's
-ammonium - and it must be counted atom by atom. The arm also still has to pass
-the equilibration gate (§4 item 3).
+**The QM-region charge is DERIVED: +3 (¶385, 2026-12-07).** `region_charge.py`
+run in place on `preprocess_results/finalsystem.pdb`, Bunya's copy byte-identical
+to the committed one (sha256 `7d22c071...d0b4`). **The control passed first:** the
+WT region returns **+2**, the `charge: 2` every WT section declares. The number
+belongs to a REGION, so quote them together:
+
+    (a) the WT region's counterpart - USE THIS, charge **+3**
+        file numbering  B:1 B:2 A:73 A:75 A:77 A:78 A:149 A:171 A:210 A:211 C:1 C:2
+        ours            Zn1 Zn2 His88 Arg90 Asp92 His93 His164 Ser186 Asn225
+                        His226 mer OH
+        184 whole-residue atoms -> **136 QM atoms** after the CA-CB cut
+    (b) the region `preprocess` DETECTED at the 3.0 Å cutoff, charge **+2**
+        B:1 B:2 A:73 A:77 A:78 A:149 A:211 C:1 C:2 - 135 atoms -> **105 QM
+        atoms**, exactly what the gate run printed
+
+**Use (a).** (b) is the RESTRAINT set the 3 Å rule produces, not a QM region, and
+it drops Arg90/Ser186/Asn225 which the WT region carries - so it would change the
+region as well as the mutations (¶323). The arithmetic is validated on the WT:
+171 - 7x6 backbone = **129**, exactly the `QM atoms: 129` every WT `sp` log
+prints, so the whole-residue total IS the region's charge.
+
+**Decomposition, confirming ¶366 term by term:** +2 (WT) +2 (Zn2) -1 (Lys226 ->
+His226, the ammonium goes) +0 (Gln93 -> His93, both neutral) = **+3**.
+
+**Asymmetry stated, not hidden:** (a) is not a strict counterpart - the WT region
+has no residue 93 at all, the mutant's must have His93 because it is a Zn2 ligand
+at 2.231 Å. Absolute energies were never comparable across the arms and still are
+not; **a barrier WITHIN each arm is**, since `same_as` holds the region constant
+inside an arm. Every cross-arm number must be a difference of differences.
+
+**Not written into any section**, because no mutant QM section exists yet -
+`dmmin` is an `md` stage and takes no charge. The arm also still has to pass the
+equilibration gate (§4 item 3), which has never been passed for a two-metal site
+and is this arm's real risk now that the charge is not.
 
 ### The blind-prediction protocol (¶178)
 

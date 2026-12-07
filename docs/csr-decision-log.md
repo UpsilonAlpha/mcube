@@ -25277,6 +25277,124 @@ repaired and its `preprocess` gate passed, the **QM-region charge is still
 underived** and blocks every mutant QM section, and the mutant `md` is **not
 started**, per the standing choice that the mutant arm runs after the wild type.
 
+¶385 - the mutant arm's QM-region charge is +3, derived, and the region it belongs to matters more than the number
+================================================================================
+
+The charge ¶383 left underived is derived. **`region_charge.py`, mcube's own
+tool, run in place on `preprocess_results/finalsystem.pdb`** on Bunya, whose copy
+of the script is byte-identical to the committed one (md5
+`1c84f64aebfe169bd1bf452aa12ed5f9`, sha256 `7d22c071...d0b4`, verified both
+ends). Nothing was hand-counted and nothing was adjusted from the WT's value.
+
+## THE CONTROL FIRST, WHICH IS THE SCRIPT'S OWN DESIGN
+
+On the **wild-type** region - `B:1 C:2 C:1 A:88 A:164 A:92 A:225 A:90 A:226
+A:186`, our numbering - it returns **+2**, every residue justified by the atoms
+present and none withheld:
+
+    B:1   ZN    +2    C:2  OH   -1 (one H on O01)    C:1  mer   0 (zwitterion)
+    A:88  HIS    0    A:164 HIS  0    A:92 ASP  -1 (no HD2)    A:225 ASN  0
+    A:90  ARG   +1    A:226 LYS +1 (three H on NZ)   A:186 SER  0
+
+**+2 is the `charge: 2` every section on that arm declares**, so the tool
+reproduces a known answer before being used on an unknown one.
+
+## AND THE WHOLE-RESIDUE ARITHMETIC IS VALIDATED ON THE SAME CASE
+
+`region_charge.py` totals **whole residues**; mcube's QM region takes side chains
+with a link atom at CA-CB. Those give the same charge only if the backbone cut is
+charge-neutral, and the WT proves it rather than assuming it: the ten selectors
+hold **171** atoms, the seven protein residues contribute 6 backbone atoms each
+(`N H CA HA C O`), and 171 - 42 = **129** - exactly the `QM atoms: 129` every
+`rbar`/`bar` log prints. So a non-terminal residue's backbone carries no formal
+charge, the link hydrogen replaces CA, and **the whole-residue total IS the QM
+region's charge.**
+
+## THE MUTANT: THE NUMBER DEPENDS ON THE REGION, AND TWO ARE IN PLAY
+
+Selectors below are in the **structure's** numbering (ours = file + 15 on chain
+A), which is what `dm-config.py`'s own note requires of "anything later written
+against this arm - a QM region, a monitor, a `region_charge.py` call".
+
+**(a) The wild-type region's counterpart**, `B:1 B:2 A:73 A:75 A:77 A:78 A:149
+A:171 A:210 A:211 C:1 C:2` = ours Zn1, Zn2, His88, Arg90, Asp92, His93, His164,
+Ser186, Asn225, His226, mer, OH. **184 atoms, charge +3.**
+
+**(b) The region `preprocess` detected** from the metals at the 3.0 Å cutoff,
+`B:1 B:2 A:73 A:77 A:78 A:149 A:211 C:1 C:2`. **135 atoms, charge +2** - and
+135 - 5x6 = **105**, which is exactly the `105 QM atoms` ¶383 recorded from the
+gate run. An independent confirmation of both the region and the arithmetic.
+
+**Use (a): charge +3.** Two reasons, neither about the number. First ¶323 - a
+comparison with a second variable changed decides nothing, and the whole point of
+this arm is a WT-against-mutant comparison, so the region may not change along
+with the mutations. (b) drops Arg90, Ser186 and Asn225, which the WT region
+carries. Second, (b) is the **restraint** set: it is what the user's 3 Å rule
+produces through `find_coordinators`, and a restraint list and a QM region are
+different objects. Using one as the other would conflate them silently.
+
+## ¶366's PREDICTION IS CONFIRMED TERM BY TERM
+
+¶366 derived +3 from the crystal and site.yaml recorded it as "+2 from the second
+zinc, -1 from losing Lys226's ammonium". Measured on the preprocessed structure
+the decomposition is exactly that:
+
+    WT                                      +2
+    + Zn2                                   +2
+    + Lys226 -> His226 (ammonium -> HID)    -1
+    + Gln93  -> His93  (both neutral)        0
+    ------------------------------------------
+    mutant, region (a)                      **+3**
+
+**And the pre-registered confirmation is now passed.** site.yaml required this
+re-run because ¶366's number came from the crystal's **riding** hydrogens - a
+refinement's placement, not an observation. The number here comes from OpenMM's
+hydrogens, built from the `residue_variants` `dm-config.py` declares. They agree.
+
+**A consistency check devised after seeing the output, and labelled as one.** All
+four histidines in the mutant's QM region - file 73, 78, 149, 211 - come back
+**HID: HD1 only, NE2 bare**, and NE2 is in every case precisely the atom ¶383's
+coordination restraints show bound to a zinc (A:73:NE2 2.20 and A:149:NE2 2.10 to
+Zn1; A:78:NE2 2.23 and A:211:NE2 2.34 to Zn2). The declaration, the built
+hydrogens and the detected coordination agree three ways. A histidine declared
+HIE or HIP here would have put a proton on the nitrogen holding the metal.
+
+## THE ASYMMETRY THIS DOES NOT HIDE
+
+Region (a) is not a *strict* counterpart and cannot be. The WT region contains no
+residue 93 at all - Gln93 was never in it - while the mutant's must contain His93,
+because it is a Zn2 ligand at 2.231 Å. So the two arms' regions differ by one
+residue beyond the metal, on top of differing by the mutations.
+
+**What follows, and it is not a problem for the planned comparison.** Absolute
+energies were never comparable across the arms - different systems, different
+atom counts - and still are not. What is comparable is a **barrier within each
+arm**, because the region is constant inside an arm by construction
+(`same_as`). Any cross-arm statement must therefore be a difference of
+differences, which is what a WT-against-mutant barrier comparison already is.
+Quoting a mutant energy against a wild-type one would be ¶384's junction error
+in a second costume.
+
+## AN OPERATIONAL FACT, BECAUSE IT COST FOUR ROUND TRIPS
+
+The code-server terminal that was live before this session's page reload
+(Terminal 2) was a **dead shell**: typed input vanished with no error, no prompt
+echo and no files. That is indistinguishable from ¶383's read-route lag, and I
+first read it as the lag again. **The discriminator is a marker file written to
+an absolute path.** If it appears, the shell is live; if it does not after ~40 s
+while a file known to exist still fetches 200, the shell is dead and not the
+route. Opening a new terminal fixed it immediately.
+
+## WHAT THIS DOES NOT SETTLE
+
+**No section carries `charge: 3`, because no mutant QM section exists yet** -
+`dmmin` is the only mutant section written and it is an `md` stage, which takes
+no charge. The number is recorded here and in state.md for whoever writes the
+first one. The mutant `md` is **still not started** (the standing choice: the
+mutant arm runs after the wild type), and the equilibration gate of state.md §4
+item 3 has **never been passed for a two-metal site** - which remains this arm's
+real risk, not the charge.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

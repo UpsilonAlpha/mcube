@@ -5446,12 +5446,21 @@ sections:
   # region, with both zincs and His93/His226 in place of Gln93/Lys226, it returns
   # **+3**: +2 from the second zinc, -1 from losing Lys226's ammonium.
   #
-  # Still to confirm once `preprocess` has run: the number above is read from the
-  # crystal's own riding hydrogens, which agree with the HID tautomers
-  # `dm-config.py` declares but are a refinement's placement, not an
-  # observation. Re-run `region_charge.py` on
-  # `preprocess_results/finalsystem.pdb` before any `qmmm`, `scan` or `sp`
-  # section on this arm is submitted.
+  # **CONFIRMED 2026-12-07 (¶385).** `region_charge.py` re-run in place on
+  # `preprocess_results/finalsystem.pdb`, so the hydrogens are OpenMM's, built
+  # from the `residue_variants` this arm declares, and not the crystal's riding
+  # ones. It returns **+3**, and the control passes first: the WT region returns
+  # **+2**, the `charge: 2` the WT sections declare. The REGION it belongs to,
+  # in file numbering (ours = file + 15 on chain A):
+  #     B:1 B:2 A:73 A:75 A:77 A:78 A:149 A:171 A:210 A:211 C:1 C:2
+  #     = Zn1 Zn2 His88 Arg90 Asp92 His93 His164 Ser186 Asn225 His226 mer OH
+  #     184 whole-residue atoms -> 136 QM atoms after the CA-CB cut
+  # **Do NOT use the region `preprocess` detected** (B:1 B:2 A:73 A:77 A:78
+  # A:149 A:211 C:1 C:2, 105 QM atoms, charge **+2**): that is the restraint set
+  # the 3 Å rule produces, and it drops Arg90/Ser186/Asn225 which the WT region
+  # carries, so it would change the region as well as the mutations (¶323).
+  # Three-way check: all four QM histidines come back HID with NE2 bare, and NE2
+  # is in each case the atom the coordination restraints show on a zinc.
   dmmin:                       # the mutant arm's first step: minimise only
     stage: md
     submit: {partition: general, cores: 16, mem: 32G, time: "01:00:00"}
