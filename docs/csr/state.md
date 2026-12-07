@@ -1351,6 +1351,13 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
       bound      UPPER: a DFT energy on a GFN2 geometry, and the two surfaces
                  differ by 8.18-14.45 kcal/mol along this path. Quote it as
                  "about 30, upper-bounded", never as 30.133 alone.
+                 **¶384 puts a size on "upper": at `scan_15`, free QM/MM
+                 relaxation is worth 21.818 kcal/mol** (`bar15` -> `rbar00`,
+                 same species, 0.004 Å apart along O01-C4x). That does NOT
+                 correct +24.535 - the relaxation at `scan_12` is unmeasured -
+                 but the slack is of the barrier's own order, so an ordering
+                 argument that needs better than ~20 kcal/mol is not available
+                 from restrained-scan `sp` energies at all
 
     LEG 2  ring opening with the proton free, `scan_ringopen_i` (hypothesis ii)
       GFN2       ridge **+9.72** over the relaxed basin; product **-14.02**;
@@ -1375,6 +1382,14 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  identical everywhere. **So `rbar11` is the O4x species and not
                  the reactant**, and every relative number above is quoted
                  against it
+      reference  **¶384: `rbar00` is scored, so the row has a real reactant.**
+                 `rbar00` - `rbar11` = **+5.8457**, so subtract 5.8457 from every
+                 number above to put it on the tetrahedral intermediate:
+                 i2 = 0..5 become **+2.762 / -5.846 / -7.895 / -7.254 / -4.070 /
+                 -15.455**. The whole row lies BELOW the reactant. Checked: the
+                 one-coordinate step `rbar00` -> `rbar01` (C-N 1.4855 -> 1.605,
+                 H03 on O01 in both) is +2.7623 at DFT against +2.608 at GFN2,
+                 agreeing to **0.154 kcal/mol**
       quotable   TWO things only. (1) **ΔE(O01-H -> N1x-H) = -18.217 kcal/mol**
                  at C-N 1.605 Å, i2=0 against i2=5, both of which ARE the
                  intended species. (2) the **O4x -> N1x step = +3.825** from the
@@ -1386,8 +1401,9 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  36.580 / 42.493 / 45.897 / **47.881** (C-N 2.5612) and then
                  **drops to -22.739** at C-N 2.6806, where H03 transfers
                  **directly from O01 to N1x** unforced (O01-H03 0.971 -> 3.606,
-                 N1x-H03 1.007). The increments flatten 5.91 / 3.40 / 1.98, so
-                 47.9 is near a plateau and the transfer caps it
+                 N1x-H03 1.007). **¶381 read the flattening increments
+                 5.91 / 3.40 / 1.98 as a plateau; ¶384 retracted it** - at DFT
+                 the 8 -> 9 increment is +12.188, not +1.984
       so         leg 2's cost is the **C-N cleavage**, ~48 kcal/mol at GFN2
                  against `ringopen`'s independently measured 53.03, and the
                  proton transfer is the cheap part. ¶378's reading rule called
@@ -1401,22 +1417,79 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  closes to 2.573 at i1=7 and backs off. So the climb is charge
                  separation with nothing holding it, and the mutant arm's
                  prediction is that restoring Zn2 removes the retreat
-      DFT bracket **GATED, NOT RUNNING.** `hbar00` (i1=0, the reference, states
-                 `equals` only), `hbar08`, `hbar09`, `hbar10`, `hbar11` - five
-                 and not two because the row is flattening and ¶378's rule
-                 needs the DFT maximum bracketed. All five passed
-                 `--dry-run`. On `*qmreg_michrks_w`, **132 QM atoms against the
-                 `rbar` series' 129, so NOT comparable with it**
-      blocker    **the Bunya Slurm controller is unreachable** (2026-12-04):
-                 `Unable to contact slurm controller (connect failure)`, `sinfo`
-                 blocks, `sbatch` returns no job id. `rbar00`, `hop` and the five
-                 `hbar` points are all gated and waiting. A watcher armed 16:55
-                 AEST at `/scratch/user/uquadhik/cc_out/autosub.sh` polls every
-                 5 min for 7 h and submits all seven on the first answer, job
-                 ids to `cc_out/auto.log`. **Bunya also cannot `git pull`** - no
-                 DNS on the compute node - so `site.yaml` is kept in step by
-                 base64 through the terminal, verified by md5 each time
-                 (currently **78a51e0f8a7cd6482e404763f56de9b2**)
+      DFT bracket **READ 2026-12-07 (¶384).** `hbar00` 34300454, `hbar08`
+                 34300455, `hbar09` 34300456, `hbar10` 34300457, `hbar11`
+                 34300458. All pass: `Charge: 2 Mult: 1`, `wb97x-v`,
+                 `def2-svp`, 47979 atoms, ¶317's identity exactly zero.
+                 kcal/mol against `hbar00`, total / QM / MM:
+
+                   i1   C-N      GFN2      total       QM        MM
+                    0  1.4861   + 0.000   + 0.000   + 0.000   + 0.000
+                    8  2.4415   +45.897   **+48.129**   +43.647   + 4.482
+                    9  2.5612   +47.881   **+60.318**   +59.428   + 0.890
+                   10  2.6806   -22.739   **-42.665**   -41.783   - 0.882
+                   11  2.8002   -22.777   **-43.701**   -42.975   - 0.726
+
+                 On `*qmreg_michrks_w`, **132 QM atoms against the `rbar`
+                 series' 129, so NOT comparable with it**: `hbar00` - `rbar00`
+                 is -76.340087 Eh, about one water's DFT energy, and the two
+                 grids also start from different free minima
+      so (¶384)  **the climb is real and larger than GFN2 said, and these five
+                 points do NOT contain the maximum.** They bound it from below:
+                 the transfer happens inside the single 0.1194 Å step i1=9 ->
+                 i1=10, across which DFT falls 102.982 kcal/mol, and no
+                 structure exists between those two points. **+60.318 is a lower
+                 bound.** 60 kcal/mol is also not a catalytic barrier - this is
+                 a restrained cut with the ring forced, no saddle and no
+                 frequencies. **Of the 60.318, 59.428 is QM and 0.890 is MM**:
+                 the protein outside the 132-atom region pays for essentially
+                 none of this barrier
+      next       to locate the maximum, a FINER GRID along C4x-N1x between
+                 2.5612 and 2.6806 Å - a new `scan` section, not more `sp` on
+                 existing files, because the files do not exist. **Named, not
+                 proposed** (¶342)
+      the tie    **¶384: `rbar00` ties the grids and the tie forbids joining
+                 them.** Everything on `bar01`'s scale (both series are
+                 `*qmreg_michrks` 129, `*sp_only`, charge 2, wB97X-V/def2-SVP,
+                 47979 atoms - read from the logs): bar12 +24.535 is leg 1's
+                 maximum, bar15 +15.306, **rbar00 -6.512**, rbar11 -12.358,
+                 rbar21 -14.406, rbar51 -21.967. But `bar15` and `rbar00` are
+                 the **same species** - the tetrahedral intermediate - and
+                 differ by **-21.818**, because `bar15` is a restrained
+                 `scan_attack` point and `rbar00` descends from
+                 `qmmm_attackmin`, the free minimum of that same point, 0.004 Å
+                 away along O01-C4x. **The junction carries 21.8 kcal/mol of
+                 relaxation, not chemistry**, so the two legs cannot be drawn as
+                 one profile and energies may not be subtracted across the
+                 grids. Two energies are comparable when they share a
+                 Hamiltonian AND a relaxation level; `same_as` checks only the
+                 first
+      the hop    **¶384: `hop` 34300453, 8/8 converged, GFN2, 36.3 min.** Driving
+                 O01-H03 0.9691 -> 1.7000 Å from `attackmin`, H03 goes to
+                 **N1x** (2.460 -> 1.953 Å) and never approaches O4x (min 2.874)
+                 or O3x (min 2.823) - **the opposite of `ringopen_i`**, where
+                 ¶380 measured the O4x relay at all 14 points checked. In both
+                 cases **the restraint chose the product**, which is the
+                 strongest evidence yet that neither grid's proton coordinate is
+                 trustworthy. No bond forms: 1.953 Å is an H-bond, N-H is ~1.01,
+                 and the 1.70 Å window ends before the transfer. `max_point` 5 =
+                 **+33.965 at O01-H03 1.4912** (GFN2, NOT quotable), and points
+                 5 -> 6 drop 19.5 while H03-N1x jumps 0.66 Å for a 0.104 Å step,
+                 so 0-5 and 6-7 are different branches. Monitors answered:
+                 **O01-C4x does not break** (1.446 -> 1.349, it shortens - a hop,
+                 not a reversal of leg 1), **C4x-N1x free and barely moves**
+                 (1.486 -> 1.530 - pulling the proton off does not open the
+                 ring), **Zn1-O2x 1.856-1.888** throughout (the oxyanion stays
+                 on the metal), **Lys226 NZ-O4x 3.40-3.59** throughout (it does
+                 not let go), **Asp92 OD1-H03 6.727 -> 7.112** (a spectator,
+                 ~7 Å and receding; says nothing about Asp92 on Zn1)
+      bunya      kept from the retired blocker block: **the compute node has no
+                 DNS, so `git pull` is impossible there.** `site.yaml` is carried
+                 across as base64 typed into the code-server terminal and
+                 verified by md5 each time (**78a51e0f8a7cd6482e404763f56de9b2**
+                 as uploaded 2026-12-04). ¶384's two `site.yaml` edits are
+                 COMMENTS ONLY, so Bunya's copy is behind in comments and needs
+                 no re-upload; the next edit that touches a key does
 **The two bounds run in opposite directions and a comparison that does not say
 so is not a comparison.** A conclusion that step 4 is rate-limiting needs a gap
 wider than that combined slack. **¶374 sharpens the rule that produced this

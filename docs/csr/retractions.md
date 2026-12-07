@@ -1143,3 +1143,45 @@ and `dmCSR_2metal.pdb` supplies the occupancies: ours 82 (crystal Arg81) altloc
 A 0.83 against B 0.17, ours 120 (crystal Arg119) A 0.45 against **B 0.55**. The
 build keeps the higher-occupancy conformer in both, so the tie-break never ran
 and the choice is the crystal's. Mechanical, and already made.
+
+## ¶381 - "the increments flatten 5.91 / 3.40 / 1.98, so the row approaches a plateau and the proton transfer caps it rather than a maximum being passed"
+
+**Retracted ¶384, 2026-12-07, by scoring the row at def2-SVP.** The flattening
+is GFN2's. Against `hbar00`, DFT gives i1=8 **+48.129** and i1=9 **+60.318** - an
+8 -> 9 increment of **+12.188** where GFN2 gave +1.984 - so the row is climbing
+steeply at the point GFN2 placed on a plateau. GFN2 understates i1=9 by 12.4
+kcal/mol.
+
+**What follows from the retraction.** The five-point bracket was chosen on the
+plateau reading, to span a maximum expected at i1=8, 9 or 10. With no plateau,
+the five points **bound the maximum from below and do not contain it**: the
+transfer happens inside the single 0.1194 Å step from i1=9 to i1=10, across
+which DFT falls 102.982 kcal/mol, and no structure exists between them. +60.318
+is a lower bound.
+
+**The rule this earns:** a *shape* read off the cheap surface - a plateau, a
+flattening, a single maximum - is no more transferable to DFT than a *value* is.
+¶378's rule said a DFT barrier may only be read from a grid scored at DFT; this
+extends it to the argument about where to put the points.
+
+## ¶378 - "the grid origin `scan_00_00` would tie the row to the chain `attackmin` -> `ringopen` point 0", read as making leg 1 and leg 2 comparable
+
+**Retracted in part ¶384, 2026-12-07, by scoring it.** `rbar00` did supply the
+common point and it does put leg 2's row on a real reactant - that half holds,
+and ¶378's row re-referenced is in ¶384. What does not hold is the comparability
+the tie was wanted for. `bar15` and `rbar00` are the **same chemical species**,
+the tetrahedral intermediate, on the same Hamiltonian, and they differ by
+**-21.818 kcal/mol**: `bar15` is a restrained point of `scan_attack`, `rbar00`
+descends from `qmmm_attackmin`, the free QM/MM minimum of that same point, and
+site.yaml records them 0.004 Å apart along O01-C4x. The gap is relaxation of the
+other 480 active atoms.
+
+**So the junction between the legs carries a 21.8 kcal/mol step that is not
+chemistry**, and a combined profile drawn through it would be reporting that step
+as mechanism. Leg 1's +24.535 and leg 2's internal numbers are untouched; what is
+barred is subtracting across the two grids.
+
+**The rule this earns:** two energies are comparable when they share a
+Hamiltonian **and a relaxation level**. Checking `same_as` catches the first and
+is silent on the second, because the second lives in the provenance of the
+`pdb_file` and not in any key.

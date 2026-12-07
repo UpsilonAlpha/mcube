@@ -25021,6 +25021,262 @@ transferred pose sits 6.11 Å from 7UHI's experimental mode (¶247). The
 *difference* between the arms does not, which is the whole reason the pose was
 transferred rather than docked.
 
+¶384 - the cleavage row at DFT: the climb is real, the plateau was GFN2's, and the two legs cannot be joined
+================================================================================
+
+All seven jobs of 2026-12-07 read. `rbar00` 34300452, `hop` 34300453, `hbar00`
+34300454, `hbar08` 34300455, `hbar09` 34300456, `hbar10` 34300457, `hbar11`
+34300458, submitted 12:11 AEST by re-running ¶382's watcher script by hand.
+Five printed `[DONE]`; **`hbar09` and `hbar11` were still writing `density.cube`
+when read, with their energies already written to the results object and
+`config.yaml` updated**, so all seven energies are final and the two unfinished
+jobs owe only cube files. Walltimes 83.6 / 101.7 / 105.5 / 120.1 min for the
+`sp` jobs and 36.3 min for the scan.
+
+## THE PRE-REGISTERED CHECKS PASS, AND TWO OF THEM WERE WRITTEN WRONG
+
+Every `sp` log reports `Charge: 2 Mult: 1`, `Functional: wb97x-v`,
+`Basis set: def2-svp`, 47979 atoms, and ¶317's identity
+`qm_energy + mm_energy - sp_energy` **exactly zero to the printed precision** in
+all six. The energies may be quoted. Two of the checks, though, do not do what
+¶381 and the submission note said they would:
+
+**(1) `Label:` does not identify the structure.** `rbar00` and `hbar00` both
+print `Label: scan_00_00`, because the label is the file's basename and the two
+grids each have a `scan_00_00.pdb`. The line that discriminates is
+`[INFO] Geometry:` - `scan_ringopen_i` against `scan_ringopen_h` - and it was
+read here for all six. **The check must read the Geometry line, not the Label.**
+As written it would have passed a job run on the wrong grid's origin.
+
+**(2) the formula cannot detect a QM-region change, and the note that said it
+would was wrong.** The submission note stated the `hbar` formula would differ
+from the `rbar` one because the region is 132 atoms against 129. It does not
+differ: all six report the same multiset,
+**C1358 Cl28 H31231 N383 Na26 O14946 S6 Zn1 = 47979 atoms**. The formula is the
+*fragment's*, and moving an atom between QM and MM does not change what the
+system is made of. So the formula check tests that the two series are the same
+system - which it confirms - and is blind to the thing it was invoked about.
+
+**What does separate the series, measured:** `hbar00 - rbar00` is
+**-76.340087 Eh**, the size of one water's DFT energy, consistent with HOH
+D:2550 sitting in QM on one surface and MM on the other. It is **not** a clean
+one-water calibration, because the two grids start from different free minima
+(`qmmm_attackmin` against `qmmm_attackmin_w`), so part of that gap is structural.
+The standing ban on comparing the series survives and is now a number instead of
+a declaration.
+
+## A. THE ~48 CLIMB IS REAL AND LARGER, AND THE DFT MAXIMUM IS NOT BRACKETED
+
+`scan_ringopen_h`'s i2=0 row - the ring opening with the proton free - at
+wB97X-V/def2-SVP, kcal/mol against `hbar00`:
+
+    i1   C4x-N1x    GFN2     DFT total     QM        MM      GFN2 - DFT
+     0    1.4861    + 0.000    + 0.000   + 0.000   + 0.000     + 0.000
+     8    2.4415    +45.897    **+48.129**   +43.647   + 4.482     - 2.232
+     9    2.5612    +47.881    **+60.318**   +59.428   + 0.890     -12.437
+    10    2.6806    -22.739    **-42.665**   -41.783   - 0.882     +19.926
+    11    2.8002    -22.777    **-43.701**   -42.975   - 0.726     +20.924
+
+**ANSWER: yes, the climb is real, and at i1=9 it is 60.3 and still rising.**
+GFN2 understates i1=8 by 2.2 and i1=9 by **12.4**.
+
+**¶381's plateau was an artefact of the cheap surface.** ¶381 read the GFN2
+increments 5.91 / 3.40 / **1.98** as a row approaching a plateau that the proton
+transfer then caps rather than a maximum being passed. At DFT the same i1=8 -> 9
+step is **+12.188**, not +1.984. The row is climbing steeply where GFN2 said it
+had flattened. Retracted in `retractions.md`.
+
+**So these five points do NOT locate the maximum - they bound it from below.**
+The transfer happens inside the single 0.1194 Å step from i1=9 to i1=10, across
+which DFT falls **102.982 kcal/mol** (GFN2 fell 70.6). The maximum is somewhere
+in that step and there is no structure on this grid between those two points, so
+**+60.318 is a lower bound on the row's maximum and nothing here is the top.**
+Bracketing it needs a finer grid along C4x-N1x between 2.5612 and 2.6806 Å -
+a new `scan` section, not more `sp` jobs on existing files. **Named, not
+proposed** (¶342).
+
+**The drop at i1=10 is -42.665 against i1=0**, and i1=11 is -43.701, so the two
+post-transfer points agree to 1.04 kcal/mol. That flatness is the only evidence
+in hand that i1=10 and i1=11 are the same (transferred) state rather than two
+more branches.
+
+**THE DECOMPOSITION ANSWERS THE USER'S QUESTION, AND THE ANSWER IS NEGATIVE FOR
+THE MM SHELL.** The instruction of 2026-12-03 was to get back to barriers
+because they would show which residues and charges are actually involved. On
+this row the MM term is **+4.482 at i1=8, +0.890 at i1=9, -0.882 at i1=10,
+-0.726 at i1=11**. Of the 60.318 climb, **59.428 is QM and 0.890 is MM.** The
+protein outside the 132-atom region pays for essentially none of it. Whatever
+carries this barrier is already inside the QM region - the metal, the six QM
+residues, the substrate and the donor water - and the second shell is passive on
+this coordinate.
+
+**AND IT IS NOT A CATALYTIC BARRIER.** 60 kcal/mol would make kcat
+unobservable. This is a restrained one-dimensional cut with the ring forced
+open, no saddle optimisation and no frequencies, so it measures the cost of
+*forcing* C-N cleavage on this grid, not the enzyme's path. ¶380's finding that
+the proton transfers **unforced** at i1=10 is still the interesting part of this
+row; what is new is that reaching it along this coordinate costs at least 60
+kcal/mol at DFT.
+
+## B. rbar00 TIES THE LEGS, AND THE TIE SAYS THEY CANNOT BE JOINED
+
+`rbar00` = `scan_ringopen_i/scan_00_00.pdb`, the grid origin, the one point on
+that grid that is the intended reactant. **sp_energy -5317.4902866392 Eh.**
+
+**rbar00 - rbar11 = +5.8457 kcal/mol.** The true reactant sits 5.85 *above*
+`rbar11`, which ¶380 showed is the O4x-protonated species. The relay of H03 onto
+meropenem's own C3 carboxylate is downhill from the tetrahedral intermediate.
+
+**¶378's row re-referenced** - subtract 5.8457 from every number quoted against
+`rbar11`:
+
+    i2  file         H03 on       vs rbar11    vs rbar00
+    0   scan_00_01   O01            + 8.608     + 2.762
+    1   scan_01_01   O4x              0.000     - 5.846
+    2   scan_02_01   O4x            - 2.049     - 7.895
+    3   scan_03_01   O4x            - 1.408     - 7.254
+    4   scan_04_01   in flight      + 1.776     - 4.070
+    5   scan_05_01   N1x            - 9.609     -15.455
+
+Recomputed independently from the Hartree values the two routes agree to 0.001
+kcal/mol. **The whole row lies below the reactant**, its highest point +2.762.
+
+**A consistency check the tie passes, devised after seeing the numbers and
+labelled as such.** `rbar00` and `rbar01` differ in exactly one coordinate:
+C4x-N1x 1.4855 -> 1.605 Å, with H03 still on O01 and 2.4596 Å from N1x in both.
+DFT gives **+2.7623**; GFN2 gave **+2.608**. **Agreement to 0.154 kcal/mol** -
+two independent methods on the same pair of structures, and a 0.12 Å stretch of
+a weakened C-N costing 2.8 kcal/mol is physically ordinary. The tie is sound.
+
+**EVERYTHING ON ONE SCALE.** Both series use `*qmreg_michrks` (129 atoms),
+`*sp_only`, charge 2, `rigid_water: false`, wB97X-V/def2-SVP and 47979 atoms -
+read from the logs, not assumed - so all fifteen points go on `bar01`'s scale,
+kcal/mol:
+
+    bar00   - 0.033   leg 1  scan_00, O01-C4x 3.6259
+    bar01   + 0.000   leg 1  scan_01, 3.4809 - the reference
+    bar14   +19.844   leg 1  scan_14, 1.5951
+    bar10   +19.933   leg 1  scan_10, 2.1752
+    bar11   +22.706   leg 1  scan_11, 2.0302 (GFN2's maximum)
+    bar13   +22.955   leg 1  scan_13, 1.7401
+    bar12   **+24.535**   leg 1  scan_12, 1.8852 - the DFT maximum
+    bar15   +15.306   leg 1  scan_15, 1.4500 - tet. intermediate, RESTRAINED
+    rbar00  **- 6.512**   leg 2  i1=0 i2=0  - tet. intermediate, RELAXED
+    rbar01  - 3.749   leg 2  i1=1 i2=0, C-N 1.605, H on O01
+    rbar11  -12.358   leg 2  i1=1 i2=1, the O4x species
+    rbar21  -14.406   leg 2  i1=1 i2=2, the row minimum
+    rbar31  -13.765   leg 2  i1=1 i2=3
+    rbar41  -10.582   leg 2  i1=1 i2=4
+    rbar51  -21.967   leg 2  i1=1 i2=5, H on N1x
+
+**And the junction is 21.818 kcal/mol of relaxation.** `bar15` and `rbar00` are
+**the same chemical species** - the tetrahedral intermediate. `bar15` is
+`scan_attack/scan_15.pdb`, a restrained scan point; `rbar00` descends from
+`qmmm_attackmin`, which is the free QM/MM minimum **of that very point**, and
+site.yaml records the two as 0.004 Å apart along O01-C4x. So
+**bar15 -> rbar00 = -21.818 kcal/mol**, gained by letting the other 480 active
+atoms relax while the driven coordinate moved 0.004 Å.
+
+**THEREFORE THE TWO LEGS CANNOT BE DRAWN AS ONE PROFILE FROM THESE GRIDS.** The
+junction between them carries a 21.8 kcal/mol step that is relaxation and not
+chemistry. ¶378 said the legs had no common DFT point; they now have one, and
+what it establishes is that joining them would import that step. Leg 1's
+**+24.535 is unchanged** (both ends on `scan_attack`) and leg 2's internal
+numbers are unchanged (all on `scan_ringopen_i`). What is now barred, with a
+number attached, is subtracting across the two.
+
+**IT ALSO PUTS A SIZE ON THE "UPPER BOUND" CAVEAT.** ¶369 labelled leg 1's
+def2-SVP and def2-TZVPD barriers upper bounds because they are DFT energies on
+restrained GFN2 geometries. This is the first measurement of how loose that is
+on this system: **at one point of leg 1's own scan, free QM/MM relaxation is
+worth 21.8 kcal/mol**, comparable to the entire barrier. It does **not** correct
++24.535 - there is no reason the relaxation at `scan_12` equals the relaxation at
+`scan_15`, and measuring it would be a QM/MM optimisation at the top, not an
+`sp`. Recorded as a bound on the artefact, not as a new barrier.
+
+**Two site.yaml comments are wrong and are corrected in this commit.** `bar15`'s
+reads "the tetrahedral intermediate, = `ringopen` point 0": `ringopen` point 0 is
+`qmmm_attackmin`'s output, not `scan_attack/scan_15.pdb`, and the two are 21.818
+kcal/mol apart. `rbar00`'s rationale claimed scoring it would "tie leg 2 to
+leg 1": it supplied the common point, and the common point says the grids are
+offset by relaxation. Its other stated purpose - giving the row a reference that
+is a real species - is achieved in full.
+
+## C. THE HOP GOES TO N1x, NOT O4x, AND THE COORDINATE DECIDED THAT
+
+`hop` drove C:2:O01-C:2:H03 from 0.9691 to 1.7000 Å in 8 points from
+`qmmm_attackmin`'s minimum, GFN2-xTB, 481 active atoms, **all 8 converged**,
+36.3 min. Distances in Å, energy in kcal/mol against point 0:
+
+    i  O01-H03   rel     H03-O4x  H03-O3x  H03-N1x  O01-N1x  O01-C4x  C4x-N1x  Zn-O2x  NZ-O4x  OD1-H03
+    0   0.9691   + 0.000   3.068    3.578    2.460    2.475    1.446    1.486   1.860   3.426    6.727
+    1   1.0736   + 3.633   3.000    3.494    2.481    2.472    1.436    1.487   1.860   3.423    6.724
+    2   1.1780   +11.143   2.950    3.413    2.508    2.468    1.423    1.489   1.859   3.413    6.733
+    3   1.2824   +19.258   2.922    3.335    2.548    2.466    1.410    1.493   1.857   3.408    6.760
+    4   1.3868   +27.027   2.909    3.252    2.585    2.463    1.397    1.497   1.856   3.402    6.806
+    5   1.4912   **+33.965**   2.878    3.169    2.614    2.460    1.386    1.502   1.858   3.404    6.835
+    6   1.5956   +14.480   2.874    2.852  **1.953**    2.376    1.355    1.528   1.882   3.549    7.053
+    7   1.7000   +12.406   2.882    2.823  **1.967**    2.380    1.349    1.530   1.888   3.586    7.112
+
+**ANSWER: N1x.** H03 closes on the leaving nitrogen, 2.460 -> 1.953 Å, while
+H03-O4x never comes nearer than 2.874 and H03-O3x than 2.823. **This is the
+opposite of what `ringopen_i` did**, where ¶380 measured the relay through O4x
+at all fourteen points it checked. The difference between the two is the driven
+coordinate: `ringopen_i` pulls H03 *towards* N1x and the proton went to O4x;
+`hop` pulls it *off O01* and it goes to N1x. **In both cases the restraint chose
+the product.** That is a statement about the instrument, not the mechanism, and
+it is the strongest argument yet that neither grid's proton coordinate is
+trustworthy for this step.
+
+**No bond forms, and the scan ends before the transfer completes.** 1.953 Å is a
+hydrogen bond; an N-H bond is ~1.01 Å. At the last point O01-H03 is 1.70 Å
+(held by the restraint) against H03-N1x 1.967, so the proton is in flight and
+the 1.70 Å window is too short to finish the hop.
+
+**The barrier, and why it is worse than merely unquotable.** `max_point` is 5:
+**+33.965 kcal/mol at O01-H03 1.4912 Å**, falling to +14.480 and +12.406. These
+are **GFN2 and are not quotable barriers.** Beyond that, points 5 -> 6 drop 19.5
+kcal/mol while H03-N1x jumps 2.614 -> 1.953 - **0.66 Å of motion for a 0.104 Å
+step of the driven coordinate** - with O01-N1x 2.460 -> 2.376, Zn-N1x
+3.801 -> 3.648 and NZ-O4x 3.404 -> 3.549 all moving with it. That is the
+signature ¶380 identified on the grid: a thing moved further than the restraint
+that was supposed to move it, so the state changed. **Points 0-5 and 6-7 are on
+different branches, and +33.965 is the top of the first branch, not a saddle on
+a continuous path.**
+
+**Four monitors answer cleanly, and they were placed to be answered.**
+
+  - **O01-C4x does not break: 1.446 -> 1.349 Å, it shortens.** So this is a hop
+    and not a reversal of leg 1 - exactly the test the monitor was placed for.
+    O01 becomes more carbonyl-like as its proton leaves, which is what should
+    happen.
+  - **C4x-N1x was left free and barely moves: 1.486 -> 1.530 Å.** Pulling the
+    proton off O01 does not open the ring. The two coordinates are not coupled
+    in this direction, which is the concerted route's premise failing on its
+    cheap surface.
+  - **The oxyanion stays on the metal throughout: Zn1-O2x 1.856-1.888 Å**, a
+    range of 0.032 Å over all eight points.
+  - **Lys226 does not let go: NZ-O4x 3.40-3.59 Å throughout.** The carboxylate
+    stays held even as the proton leaves, so this coordinate does not open the
+    relay ¶381 wondered about.
+  - **Asp92 is a spectator here: OD1-H03 6.727 -> 7.112 Å**, about 7 Å and
+    receding. On this coordinate the aspartate cannot be the acceptor, which
+    agrees with Kalita's exclusion of it on L1. It is **not** evidence either way
+    on `asp92-on-zn1-interferes-with-hydrolysis`, which is about Asp92 on Zn1,
+    and Asp92 is a Zn2 ligand in every structure used here.
+
+## WHAT THIS DOES NOT ESTABLISH
+
+No saddle optimisation, no frequencies and no IRC on either leg; nothing here is
+a free energy. Every `rel_kcal_mol` in both grids and the whole of the `hop`
+scan are GFN2 and are not quotable barriers. The cleavage row's DFT maximum is
+**unlocated** - it lies inside one 0.1194 Å step. The two legs' profiles cannot
+be joined. Leg 1's +24.535 and +30.133 remain upper bounds, now with a measured
+sense of how loose. And the mutant arm is where ¶383 left it: the input is
+repaired and its `preprocess` gate passed, the **QM-region charge is still
+underived** and blocks every mutant QM section, and the mutant `md` is **not
+started**, per the standing choice that the mutant arm runs after the wild type.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

@@ -4419,7 +4419,13 @@ sections:
       charge: 2
       rigid_water: false
 
-  bar15:                        # the tetrahedral intermediate, = `ringopen` point 0
+  # ¶384 CORRECTION: this is NOT `ringopen` point 0. `ringopen`'s point 0 is
+  # `qmmm_attackmin`'s output - the FREE QM/MM minimum of this scan point - and
+  # the two are 0.004 Å apart along O01-C4x but **21.818 kcal/mol apart at
+  # def2-SVP** (`bar15` +15.306 against `rbar00` -6.512 on `bar01`'s scale).
+  # The gap is relaxation of the other 480 active atoms. Do not subtract across
+  # the two grids.
+  bar15:                        # the tetrahedral intermediate, RESTRAINED
     stage: sp
     submit: *bar_submit
     require:
@@ -4815,9 +4821,15 @@ sections:
   #
   #   1. gives the row a reference that is a real species, so an energy can be
   #      quoted for O01-H -> N1x-H instead of against an O4x intermediate;
-  #   2. **ties leg 2 to leg 1.** ¶336 established `attackmin` as `ringopen`'s
+  #   2. ties leg 2 to leg 1. ¶336 established `attackmin` as `ringopen`'s
   #      input and `ringopen` point 0 reproduced `attackmin` to 0.065 kcal/mol
   #      at GFN2, so this is the common point the two legs have lacked (¶378).
+  #      **¶384, AFTER SCORING IT: purpose 1 holds in full and purpose 2 does
+  #      not.** The common point exists and it shows the grids are OFFSET:
+  #      `bar15` and `rbar00` are the same species and differ by 21.818
+  #      kcal/mol of relaxation, so the junction between the legs is an
+  #      artefact and the profiles cannot be joined. Comparable needs one
+  #      Hamiltonian AND one relaxation level; `same_as` checks only the first.
   #
   # Same `same_as rbar11 except pdb_file` as the rest of the series, so it is
   # comparable to all six row points by construction.
