@@ -25395,6 +25395,128 @@ mutant arm runs after the wild type), and the equilibration gate of state.md §4
 item 3 has **never been passed for a two-metal site** - which remains this arm's
 real risk, not the charge.
 
+¶386 - the finer grid is withdrawn: it would refine a coordinate the event does not run along
+================================================================================
+
+The user, 2026-12-07, on ¶384's named next step: *"why is a finer grid
+necessary? Why do you need to write it? Isn't that just a config option?"* Three
+questions. The third is right, the first is fatal, and the answer to the first
+was already in the record.
+
+## "ISN'T THAT JUST A CONFIG OPTION" - YES, AND I CALLED IT WRITING
+
+`scan` takes `atoms`, `start`, `end`, `points` (`src/mcube/scan.py` docstring),
+and **`start` is among them** - omitted in every section we have, which all let
+it default to the current distance. A sub-range is therefore `start: 2.56`,
+`end: 2.68`, `points: 7` in a new section plus its `require:` block. Fourteen
+lines of YAML and no code. "Write" was the wrong verb; the only thing a new
+section buys over more `sp` is that the structures do not exist yet, which is a
+statement about mechanics and not about necessity.
+
+## "WHY IS IT NECESSARY" - IT IS NOT, AND ¶380 SAYS SO
+
+Retracted in `retractions.md`. The row is on **`ringopen_h`**, whose driven
+coordinates are C4x-N1x and **the donor water's proton**, `atoms2:
+[D:2550:H1, C:1:N1x]`. Meropenem's own acid proton **H03 is in the QM region and
+driven by nothing.** ¶380 already measured the i1=9 -> i1=10 step on these two
+exact structures:
+
+    H03-O01    0.971 -> 3.606 Å     the proton leaves the acid
+    H03-N1x            1.007 Å     and arrives at the nitrogen
+    C4x-N1x   2.5612 -> 2.6806 Å    0.1194, the coordinate being stepped
+    H1-N1x           2.5956 Å      the DRIVEN coordinate, untouched
+
+**2.635 Å of motion on a coordinate the grid does not drive, against 0.1194 Å
+on the one it does.** The 102.982 kcal/mol fall is that transfer, not a peak
+hidden by spacing - a barrier undersampled by a coarse grid climbs and then
+falls *modestly*, where this falls by more than the whole climb with the QM term
+carrying all of it.
+
+So the finer grid fails three ways. **It cannot bracket the event**, because
+nothing in the grid decides when H03 goes over - each point's optimiser does,
+from the previous point's geometry - so a denser row moves the jump to a
+different step. **It inherits a discredited proton coordinate**: ¶380 measured
+the relay onto meropenem's own O4x at every `ringopen_i` point checked and ¶384
+measured `hop` sending H03 to N1x instead, so in both grids the restraint chose
+the destination. **And it is GFN2**, so every new point needs its own def2-SVP
+`sp` (~2 h x 64 cores) before it can be quoted - ¶381's retraction, that a
+*shape* transfers no better than a *value*.
+
+Under all three: a scan maximum is not a transition state. Restrained geometry,
+no frequencies, no single imaginary mode. **The rule earned: refine the
+coordinate the event RUNS ALONG, not the coordinate it was FOUND IN.** A 2-D
+scan reports its discontinuity in whatever index it was stepping, which records
+where the event was noticed, not what moved. Only the structures say what moved,
+and ours had been read three days before the next step was written.
+
+## THE PRIOR QUESTION, BEFORE ANY OF THE OPTIONS BELOW
+
+**+48.129 at the last pre-transfer point is already far outside any catalytic
+barrier.** Locating this route's top more precisely sharpens a number that has
+already ruled the route out. The decision-relevant question is not where the
+stepwise maximum sits but **whether the mechanism is concerted at all**, which
+is a different surface. Everything below is listed with that in front of it.
+
+## THE OPTIONS, EACH WITH WHAT FAILS WITHOUT IT (¶342) AND ITS COST
+
+**None of these is proposed.** The user's order stands: the WT arm finishes
+before the mutant arm starts, one thing in flight.
+
+**1. `ringopen_d` - is the route concerted?** A 2-D surface in C4x-N1x against
+**O01-H03**, designed in ¶384 and never written. What fails without it: every
+surface we have is stepwise by construction - `ringopen` and `ringopen_i` drive
+C-N with a proton coordinate that chose its own product, `ringopen_h` drives the
+water's proton, and `hop` drives O01-H03 at **pre-cleavage** C-N (1.486). None
+of them can price a concerted path, so "stepwise costs ~48" has nothing to be
+cheaper or dearer than. This is the only option that can change the mechanism
+statement. Cost: a `scan` grid at GFN2 (8 cores, 24 h class) and then def2-SVP
+`sp` on the points that matter.
+
+**2. The saddle, if leg 2's barrier is wanted as a number at all.** `neb` /
+`nebts` between the two measured endpoints `scan_00_09.pdb` and
+`scan_00_10.pdb` of `ringopen_h` - same atoms in the same box, which
+`scan.py`'s own docstring says is what scans exist to produce ("identical atoms
+for NEB"). What fails without it: no scan point is a stationary point, so no
+number from this grid can be called a barrier; `nebts` optimises the climbing
+image with a partial Hessian and is the only route in mcube to a frequency.
+mcube already has four `neb` and four `ts` sections. Cost: NEB at GFN2 is the
+cheap part; a DFT TS with frequencies on a 132-atom region is not, and ¶236
+measured 110-118 min **per optimiser step** on a smaller region.
+
+**3. The cheap version of 2, and config-only.** A 1-D `scan` driving **H03-N1x**
+from `scan_00_09.pdb` - the coordinate the event actually runs along, from the
+post-cleavage geometry. What fails without it: `hop` is not this run, because it
+drove O01-H03 from `qmmm_attackmin` at C-N 1.4855, pre-cleavage, a different
+state. ¶342 is satisfied. It would still be GFN2, so it buys geometries for a
+later `sp` or NEB and not a quotable profile.
+
+**4. Size leg 1's relaxation at its own maximum.** ¶384 measured
+`bar15` - `rbar00` = **21.818 kcal/mol** of free relaxation at `scan_15`, which
+is why the two legs cannot be drawn as one profile. What fails without it:
+¶369's "upper bound" caveat on leg 1's **+24.535** is still unsized, because
+the relaxation at `scan_12` - leg 1's actual maximum - has never been measured;
+21.818 sizes it at a *different* point. One `qmmm` minimisation from
+`scan_attack/scan_12.pdb` fixes that. Cost: one GFN2 QM/MM minimisation, minutes
+to hours, 8 cores. **Cheapest honest improvement to a number we actually quote.**
+
+**5. Cosmetic.** `hbar09` (34300456) and `hbar11` (34300458) still owe
+`density.cube` / `mep.cube`. Their energies are final; this is figures only.
+
+**6. Deferred, recorded as deferred and not dropped.** The actuator choice for
+`asp92-on-zn1-interferes-with-hydrolysis` (¶375's two designs), and whether the
+lab has CSR-1 D92 kinetics (¶376) - which is a question for the user, not a job.
+
+**7. The mutant arm, strictly after the WT arm.** Its real risk is the `md`
+equilibration gate, **never passed for a two-metal site** (state.md §4 item 3).
+And no mutant QM section exists yet, so nothing carries `charge: 3`: whoever
+writes the first one takes **+3** and region (a) from ¶385.
+
+**8. Record debt.** `docs/csr/running-on-bunya.md` does not exist although this
+log's own anchor line references it; Bunya's `origin` is `m3bl.git`, not
+`mcube`; `run.slurm`'s trailing site report resolves to a path that does not
+exist (guarded by `|| true`); `state.md` and `retractions.md` both want
+compaction.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

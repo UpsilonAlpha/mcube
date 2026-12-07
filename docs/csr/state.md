@@ -1444,10 +1444,24 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  frequencies. **Of the 60.318, 59.428 is QM and 0.890 is MM**:
                  the protein outside the 132-atom region pays for essentially
                  none of this barrier
-      next       to locate the maximum, a FINER GRID along C4x-N1x between
-                 2.5612 and 2.6806 Å - a new `scan` section, not more `sp` on
-                 existing files, because the files do not exist. **Named, not
-                 proposed** (¶342)
+      next       **¶386 WITHDRAWS the finer C-N grid - see `retractions.md`.**
+                 The i1=9 -> i1=10 step is not an unresolved peak on C4x-N1x.
+                 ¶380 measured it: **H03 leaves O01 (0.971 -> 3.606) for N1x
+                 (1.007)** while C-N moves 0.1194 and the water coordinate holds
+                 at 2.5956. On `ringopen_h` the driven pair is
+                 `[D:2550:H1, C:1:N1x]`, the DONOR water's proton, and **H03 is
+                 driven by nothing** - so no C-N spacing brackets this, and a
+                 denser row relocates the jump instead of resolving it. The rule:
+                 refine the coordinate the event RUNS ALONG, not the one it was
+                 FOUND IN
+      the list   ¶386 lists the WT arm's remaining options with what each one
+                 answers, the measurement that fails without it (¶342) and its
+                 cost. **None is proposed.** The prior question it opens with:
+                 +48.129 at the last pre-transfer point is already far outside
+                 any catalytic barrier, so sharpening this route's top refines a
+                 number that has already ruled the route out - the open question
+                 is whether the mechanism is CONCERTED (`ringopen_d`), not where
+                 the stepwise top sits
       the tie    **¶384: `rbar00` ties the grids and the tie forbids joining
                  them.** Everything on `bar01`'s scale (both series are
                  `*qmreg_michrks` 129, `*sp_only`, charge 2, wB97X-V/def2-SVP,

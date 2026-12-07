@@ -1185,3 +1185,35 @@ barred is subtracting across the two grids.
 Hamiltonian **and a relaxation level**. Checking `same_as` catches the first and
 is silent on the second, because the second lives in the provenance of the
 `pdb_file` and not in any key.
+
+## ¶384 - "bracketing it needs a finer grid along C4x-N1x between 2.5612 and 2.6806 Å"
+
+**Retracted ¶386, 2026-12-07, from ¶380's own measurement.** Every energy ¶384
+reported stands; what does not stand is the probe it named, and the reason is
+in the record three days earlier.
+
+**The grid does not drive the coordinate the event runs along.** The row is on
+`ringopen_h`, whose two driven coordinates are C4x-N1x and **the DONOR WATER's
+proton** - `atoms2: [D:2550:H1, C:1:N1x]`. Meropenem's own acid proton **H03 is
+in the QM region and driven by nothing**. ¶380 measured what the i1=9 -> i1=10
+step is: H03 leaves O01 (**0.971 -> 3.606 Å**) and arrives at N1x (**1.007 Å**),
+while C4x-N1x moves **0.1194 Å** and the water coordinate is untouched at
+2.5956 Å. The event therefore spans **2.635 Å on a coordinate this grid does not
+drive** and 0.1194 Å on the one it does.
+
+So a finer C4x-N1x spacing cannot bracket it. **Nothing in the grid decides when
+H03 goes over** - each point's optimiser does, starting from the previous point's
+geometry - so halving the spacing moves the jump to some other step and
+reproduces the same discontinuity at higher density and higher cost. And because
+`scan` is GFN2, every new point would need its own def2-SVP `sp` (~2 h x 64
+cores) before anything from it could be quoted at all (¶381).
+
+**The rule this earns.** Refine the coordinate the event **runs along**, not the
+coordinate it was **found in**. A 2-D scan reports a discontinuity in the index
+it happened to be stepping, which says where the event was noticed and not what
+moved; only the structures say what moved. ¶384 had those structures - ¶380 read
+them - and wrote a next step without re-reading its own grid's `atoms2`.
+
+**What survives of ¶384's paragraph.** "+60.318 is a lower bound on the row's
+maximum and nothing here is the top" stands, and so does the reason: no
+structure exists between the two points. Only the prescription is withdrawn.
