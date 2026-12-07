@@ -24941,6 +24941,60 @@ then run on Bunya against the real WT donor. The result is **316660 bytes, md5
 `dm_pre` resubmitted as **34301779** at 12:21:58, with the 53 records counted
 in the input first.
 
+## THE GATE PASSED, AND mcube'S OWN METAL DETECTION CONFIRMS THE RENUMBERING
+
+`dm_pre` **34301779: `[DONE] preprocess`, 18.9 s.** The solvated system is
+written - `finalsystem.pdb` 3889191 bytes, `.xyz`, `.cif`, `system_full.xml`.
+The mutant arm has a system for the first time.
+
+The part worth more than the pass is **what `preprocess` found by itself**. Its
+QM region is detected from the metals, not read from our selectors:
+
+    qm_residues  B: {1: ZN, 2: ZN}
+                 A: {73: HIS, 77: ASP, 78: HIS, 149: HIS, 211: HIS}
+                 C: {1: mer, 2: OH}          105 QM atoms
+
+Those five chain-A numbers are **ours 88, 92, 93, 164 and 226** under the
+structure's own offset. So the pipeline, starting from two zinc positions and a
+3.0 Å cutoff and knowing nothing about our numbering, picked out exactly the
+site we named - the two-histidine Zn1, the Asp/His/His Zn2, and both
+substitutions. That is an independent confirmation of the shift from a direction
+that could not have inherited the error: had the offset been wrong, my
+cross-check and the config would have agreed with each other and disagreed with
+this.
+
+**Both coordination spheres are restrained**, which is how the user's hard rule
+("everything within 3 Å restrained") reaches a di-zinc site - `find_coordinators`
+detects both and `coordination_redetect` writes eight restraints at 500:
+
+    B:1:ZN   A:149:NE2 2.10   A:73:NE2 2.20   C:2:O01 2.24   C:1:O2x 2.86
+    B:2:ZN   A:77:OD2  1.92   A:78:NE2 2.23   A:211:NE2 2.34  C:2:O01 2.65
+
+Measured on the input beforehand these were 2.097 / 2.199 / 2.237 and 1.916 /
+2.231 / 2.338 / 2.653, so the two readings agree to the precision mcube prints.
+
+`removed_residues: []`, correctly: the WT removed the zinc-bound crystal water
+and the mutant crystal has none, so `dm-config.py` **dropped** that selector
+instead of leaving it to name nothing - which is the ¶196 failure it was written
+to avoid.
+
+**And the built complex is a different species from the WT's**, which is the
+point of the arm: the hydroxide **bridges both metals** (2.24 to Zn1, 2.65 to
+Zn2) and the substrate carbonyl sits on Zn1 at 2.86. The WT's Michaelis complex
+has one metal and a terminal hydroxide. Stated as the built geometry and no
+more: it is pre-equilibration, and it inherits the transferred pose, so it is
+something to re-measure after the equilibration gate rather than a result.
+
+**Not started: the mutant `md`.** The user's standing choice is that *"the
+mutant arm runs strictly AFTER the wild-type arm, not in parallel... one thing
+in flight"*, and the WT arm has seven `sp` jobs running. So `preprocess` is as
+far as this goes today, which is also as far as "renumber it here" reaches.
+
+**The region charge can now be derived rather than guessed**, because the region
+is known exactly: two Zn(2+), A:73/77/78/149/211, C:1 mer, C:2 OH, 105 atoms. It
+is still not done, and no mutant `qmmm`, `scan` or `sp` section may be written
+until it is.
+
 ## AN OPERATIONAL FACT, BECAUSE IT NEARLY CAUSED A WRONG CONCLUSION
 
 Twice today a file written on Bunya returned **404 through the code-server read

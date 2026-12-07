@@ -1440,8 +1440,18 @@ error of asserting what the instrument's own failure hid.
 
 **What this does NOT change.** No saddle optimisation, no frequencies, no IRC,
 on either leg - that limitation is unchanged and stated. GFN2 energies remain
-unquotable here. The mutant arm's **input is repaired and `preprocess` is queued** - job
-**34300450**, submitted 12:11 AEST 2026-12-07 (¶383). ¶382 held this arm on a
+unquotable here. The mutant arm **has a system: `preprocess` PASSED** - job **34301779**,
+`[DONE]` in 18.9 s at 12:22 AEST on 2026-12-07, `finalsystem.pdb` written
+(¶383). Its QM region was detected from the metals alone and came out as
+**B:1/B:2 ZN and A:73/77/78/149/211 = ours 88/92/93/164/226**, which confirms
+the renumbering from a direction that could not have inherited the error. Eight
+coordination restraints, **both** zinc spheres: Zn1 His164 2.10 / His88 2.20 /
+OH 2.24 / carbonyl 2.86; Zn2 Asp92 1.92 / His93 2.23 / His226 2.34 / OH 2.65.
+The hydroxide **bridges both metals** and the WT's does not - re-measure after
+equilibration before treating that as a result.
+
+**The mutant `md` is NOT started**, per the user's standing choice that the
+mutant arm runs strictly after the WT arm, one thing in flight. ¶382 held this arm on a
 decision the user had in fact already taken on 2026-12-02, and on a numbering
 question that was never open.
 
