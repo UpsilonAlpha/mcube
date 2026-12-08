@@ -1318,3 +1318,22 @@ actually does.
 argument, and the SHAPE of the sequence - a surface first, then a stationary
 point, then DFT. Only the middle step changes, from `neb` to `ts`, which is what
 it already was. ¶386's options 1, 3, 4 and 5 are untouched.
+
+## ¶387 / ¶390 - "`ringopen_d`'s i2=0 row IS the stepwise path whose points `hbar00`/`hbar08`-`hbar11` already carry def2-SVP energies"
+
+**NARROWED by ¶393**, measured 2026-12-08 from the running job's own
+`scan_energies.csv` against `ringopen_h`'s.
+
+**True for i1 = 0..7**, where the two rows agree to 0.18 kcal/mol or better and
+point 0's absolute energies agree to 3.1e-7 Eh. **False from i1 = 8**, where
+they differ by **17.110 kcal/mol** - different structures, both GFN2 - because
+the two sections pin different second coordinates and `ringopen_h`'s held the
+system out of a lower basin. The def2-SVP points sit at i1 = 0, 8, 9, 10, 11
+(¶384), so **only i1=0 is shared** and the reuse buys nothing at the points it
+was invoked for.
+
+**What survives.** `ringopen_d` itself; the 132-atom region (¶207 IS satisfied,
+which is what makes the gap a geometry result rather than a two-surfaces
+artefact); and +48.129 / +60.318 as the benchmark the concerted path must beat,
+since that needs one surface and not one geometry. Withdrawn: `hbar08`-`hbar11`
+as points ON `ringopen_d`'s grid, and any Δ-correction built on them.

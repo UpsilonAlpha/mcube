@@ -26240,6 +26240,104 @@ CONSUMER's region, never by widening the consumer.
 Nothing else was submitted. `stash@{0}` "cc1208" is still on Bunya, and the
 pre-submit `config.yaml` is at `/scratch/user/uquadhik/cc1208cfg.bak`.
 
+¶393 - the control row agrees with `ringopen_h` for SEVEN points, then leaves it by 17 kcal/mol
+================================================================================
+
+Checked on the user's instruction, 2026-12-08 17:14 AEST. Job **34328151 is
+RUNNING** on `bun058`, 1:38:36 elapsed, **10 of 96 points** written. It is
+marching the **i2=0 row first** - ¶387's control row, `O01-H03` held at its
+reactant 0.9703 Å while C4x-N1x walks 1.4861 -> 2.5611 Å.
+
+## THE MEASUREMENT, `ringopen_d` AGAINST `ringopen_h`, BOTH GFN2, BOTH i2=0
+
+    i1   C-N        h: rel     d: rel     d - h
+     0  1.4861     + 0.000    + 0.000     0.000
+     1  1.6056     + 2.693    + 2.693     0.000
+     2  1.7250     + 8.589    + 8.549    -0.040
+     3  1.8444     +15.818    +15.723    -0.095
+     4  1.9639     +23.195    +23.038    -0.157
+     5  2.0833     +30.053    +29.888    -0.165
+     6  2.2028     +36.580    +36.400    -0.180
+     7  2.3222     +42.493    +42.311    -0.182
+     8  2.4417     +45.897    +28.787   **-17.110**
+     9  2.5611     +47.881    +31.997   **-15.884**
+
+## WHAT THIS CONFIRMS: THE `same_as` CONSTRUCTION WORKS
+
+Points 0-7 agree to **0.18 kcal/mol or better**, and point 0's ABSOLUTE
+energies agree to **3.1e-7 Eh = 0.0002 kcal/mol** (-444.86333606 vs
+-444.86333575). Same 132-atom region, same MM, same abscissa to four decimals.
+¶390 had only the gate's key comparison - *"13 keys compared, 4 differ"* -
+which proves the CONFIG matches; this proves the SURFACE does. ¶387's
+identical-columns design claim is now measured.
+
+## WHAT THIS BREAKS: THE REUSE PREMISE, AND AT EXACTLY THE WRONG POINTS
+
+¶387 and ¶390 both say the i2=0 row **IS** the stepwise path *"whose points
+`hbar00`/`hbar08`-`hbar11` already carry def2-SVP energies"*. ¶384 puts those
+five paid-for points at **i1 = 0, 8, 9, 10, 11**.
+
+**Of those five, only i1=0 is a shared geometry.** i1=8 and i1=9 differ by
+17.110 and 15.884 kcal/mol - **different STRUCTURES, not different methods**, and
+both rows are GFN2. So `hbar08`-`hbar11`'s +48.129 / +60.318 belong to
+`ringopen_h`'s `scan_00_08.pdb` / `scan_00_09.pdb` and **may not be attached to
+`ringopen_d`'s grid points of the same name.** The reuse that justified the
+132-atom choice buys i1=0 and nothing else.
+
+## WHY THEY DIVERGE, FROM THE MONITORS
+
+The two sections hold **different second coordinates** fixed, and on this row
+that is the whole difference. `ringopen_h` pins `[D:2550:H1, C:1:N1x]` at
+2.5956 - the DONOR water's proton, held away from N1x. `ringopen_d` pins
+`[C:2:O01, C:2:H03]` at 0.9703 and leaves H1 free. At i1=8 the d-row relaxes
+into a basin the h-row could not reach:
+
+    A:92:OD1 - C:2:H03   6.948 -> 5.825   (-1.123)
+    A:92:OD2 - C:2:H03   5.339 -> 4.609   (-0.730)
+    C:2:H03  - C:1:N1x   2.851 -> 2.626   (-0.225)
+    B:1:ZN   - C:1:O2x   1.925 -> 2.051   (+0.126)
+    B:1:ZN   - C:1:N1x   4.563 -> 5.002   (+0.439)
+
+**So `ringopen_h`'s second constraint was doing work** - it held the system out
+of a basin 17 kcal/mol lower, by keeping the water proton back. Neither row is
+"the" stepwise path. Each is the stepwise path **subject to its own second
+constraint**, and ¶386's rule reappears: on this row H03 is driven by nothing,
+so the relaxation is unbracketed and lands wherever the optimiser finds it.
+
+**What survives.** `ringopen_d` itself; the 132-atom choice (¶207 is satisfied -
+these energies ARE subtractable, which is exactly why the 17 kcal/mol is a
+geometry result and not a two-surfaces artefact); and **+48.129 / +60.318 as the
+number the concerted path has to beat**, because that comparison needs ONE
+SURFACE, not one geometry. What fails is any Δ-correction or shared-point
+construction at i1 >= 8.
+
+## NOTHING HERE BEARS ON THE MECHANISM YET
+
+The i2=0 row is a **control** and is not even finished (10 of 12). **No i2 >= 1
+row exists**, so no part of the concerted question has been touched. The
+point-8 drop is a control row doing what ¶386 predicted of an undriven H03 -
+**it is not a result about the mechanism** and must not be read as one.
+
+## THE WALLTIME OVERRUN IS LIVE, NOT REMOTE
+
+Per-point wall time, from the `.pdb` mtimes: points 0-7 averaged **4.0 min**;
+point 8 took **36 min**; point 9 took 6 min; **point 10 has been running 25+ min**
+and is at optimiser step 98 of `opt_maxiter: 300`, hunting at the 1e-4 Eh level
+(`optimization_energies.log`). At 4 min/point the remaining 86 need ~5.7 h; at 27
+min/point they need ~39 h **against a 24 h wall**. Both are consistent with what
+exists, so plan for a resubmission.
+
+`resume: true` makes that cost a resubmission and not the work - and ¶7's rule
+binds: **`points: 12` and `points2: 8` must NEVER change**, because scan resume
+is purely positional (`scan.py:265,277-279`).
+
+¶338's debt is still open and cannot be paid yet: `sacct` shows MaxRSS **blank
+while RUNNING**. Read `sacct -j 34328151 --format=JobID,MaxRSS,State,Elapsed`
+after it ends, before asking for anything else.
+
+Disk: `geometric_OPTtraj_Full.xyz` is **159 MB at 10 points**, so ~1.5 GB for
+this section. Headroom is fine; noted because ¶180's inventory did not include it.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

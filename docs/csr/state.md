@@ -1484,6 +1484,23 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  takes `ringopen_d`, while its own report and sbatch line read
                  `scan_ringopen_d`, the output directory - exit 1 and
                  `config.yaml` untouched
+      running    **¶393 (checked 2026-12-08 17:14): RUNNING on `bun058`, 10 of
+                 96 points.** It does the **i2=0 control row first**. Measured
+                 against `ringopen_h`: points **0-7 agree to <=0.18 kcal/mol**
+                 (point 0 to 3.1e-7 Eh), so the `same_as` construction is
+                 confirmed on the SURFACE and not just in the config - but
+                 **from i1=8 the rows differ by 17.110 kcal/mol**, different
+                 structures at the same GFN2. `ringopen_h` pins the donor
+                 water's H1 and held the system out of a lower basin;
+                 `ringopen_d` leaves it free and relaxes into it. **¶384's
+                 def2-SVP points are at i1 = 0, 8, 9, 10, 11, so ONLY i1=0 is a
+                 shared geometry** - `hbar08`-`hbar11` may NOT be attached to
+                 `ringopen_d`'s grid (`retractions.md`). The +48.129/+60.318
+                 BENCHMARK survives, needing one surface and not one geometry.
+                 **No i2>=1 row exists, so nothing yet bears on the mechanism.**
+                 Per-point wall time went 4.0 min (0-7) -> 36 min (8) -> 25+ and
+                 counting (10), so **a 24 h overrun is live**; `resume: true`
+                 covers it and `points`/`points2` must NEVER change
       bunya      **¶390: CARRIED ACROSS, AND NOT BY HAND. Bunya is at
                  `c8f2ef9` and `ringopen_d` IS THERE** - proved by the gate
                  resolving `scan_ringopen_d` out of
