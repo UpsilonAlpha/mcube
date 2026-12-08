@@ -5002,25 +5002,36 @@ sections:
   # this size and region, so ~13 h against a 24 h wall, 8 cores - and
   # `resume: true` covers an overrun. NOT SUBMITTED by this entry.
   #
-  # ¶388: WHAT THIS GRID IS FOR, CORRECTED. It is not reconnaissance in
-  # general - **it is the search for `step2`'s missing product basin.** Leg 2's
-  # NEB (`step2`, above) and its TS (`saddle2`) have been written since the
-  # chain was built and have never run, and the strongest of the three reasons
-  # is ¶341: `ringopen` climbs MONOTONICALLY to 53.03 kcal/mol and is **still
-  # rising at its last point**, so leg 2 has no second minimum and a NEB needs
-  # two. If any row here turns over, that row's minimum - re-minimised FREE -
-  # is the endpoint `step2` has waited for since ¶341. If none does, the
-  # anionic product is not a minimum on this surface at all, and 48-60 is not a
-  # barrier to anything.
+  # ¶389: WHAT THIS GRID IS FOR. **It is the search for leg 2's scan MAXIMUM,
+  # which `saddle2` has been waiting for since ¶336.** ¶341 is why `ringopen`
+  # could not supply one: it climbs MONOTONICALLY to 53.03 kcal/mol and is
+  # **still rising at its last point**, so its highest point is the terminal
+  # ENDPOINT, not an interior maximum, and `saddle2`'s
+  # `scan_SET_FROM_CSV.pdb` stays unset. If any row here turns over, that row's
+  # maximum is what `saddle2` names. If none does, the anionic product is not a
+  # stationary point on this surface at all and 48-60 is not a barrier to
+  # anything - which is a result too.
   #
-  # **OPEN before any product is handed to `step2`:** this grid is on
-  # `*qmreg_michrks_w` (**132**) and `step2` on `*qmreg_michrks` (**129**), so
-  # lifting a structure straight across is ¶316's lineage mismatch - and
-  # ¶317 measured that class of error at **112 kcal/mol**. Either re-minimise
-  # the product at 129 QM atoms and `actradius: 9` (¶317's rule: fix the
-  # STRUCTURE at the consumer's region, never widen the consumer), or move
-  # `step2` to 132 - which then needs `attackmin9` redone at 132, since a NEB's
-  # two endpoints must share a region. Both are jobs; not decided here.
+  # **THERE IS NO NEB STEP. ¶336, the user's decision 2026-11-24: "Yes, scan
+  # then ts".** ¶389 retracts ¶387's and ¶388's "then `neb`/`nebts`" sequence.
+  # ¶335 measured why: dE floored at iteration 122 then climbed for forty,
+  # dS grew 6.74 -> 14.11 without settling, MaxF_CI never came within 6x of
+  # tolerance in 163 iterations, and ¶332 diagnosed the 665-atom MM surface as
+  # too rugged for twelve independently optimised images to stay in one basin.
+  # `step1`/`step2` are kept on disk as the record and must not be re-proposed.
+  #
+  # **OPEN before this grid's maximum is handed to `saddle2`, and it is the
+  # user's call.** This grid is on `*qmreg_michrks_w` (**132**) because ¶207
+  # forbids comparing across regions and the +48.129/+60.318 DFT row is on 132.
+  # `saddle2` is on `*qmreg_michrks` (**129**) at `actradius: 8`, and
+  # `same_as saddle1` does not except `qm_residues`, so **`sections.py` would
+  # REFUSE a 132-atom `saddle2`** - the gate working. Three ways out: (a) keep
+  # this grid at 132 for the SHAPE question and re-minimise the winning
+  # geometry at 129 before `saddle2` (¶317's rule - fix the structure at the
+  # consumer's region, never widen the consumer; one extra `qmmm` job, and the
+  # cheapest); (b) move the whole TS chain to 132, which needs `scan_attack`
+  # and `saddle1` redone; (c) a 129-atom twin of this grid for the TS lineage,
+  # 192 points in total. Not decided here.
 
   ringopen_d:                  # the ring opening with the ACID's proton coupled
     stage: scan

@@ -1267,3 +1267,54 @@ then NEB, then DFT on the saddle - stands, and ¶341 is a better argument for it
 than the one ¶387 gave. So does everything about the precedent, `ringopen_d`
 itself, and the scan-versus-sampling cost argument. Only the claim that leg 2's
 NEB was never written, and the concession built on it, are withdrawn.
+
+## ¶387 / ¶388 - "the sequence is `ringopen_d` at GFN2, then `neb`/`nebts` for a saddle with a frequency, then def2-SVP on that saddle"
+
+**Retracted ¶389, 2026-12-08, from ¶336 - the user's own decision.** There is no
+NEB step in this project's route and has not been since **2026-11-24**, when the
+user chose **"Yes, scan then ts"** and ¶336 abandoned the NEB. ¶387 proposed the
+NEB as the fix for a gap that did not exist; ¶388 corrected that claim **and
+repeated the same wrong sequence inside its own correction.**
+
+**The route is `scan` → `ts`, and leg 2's `ts` section is already written and
+already waiting.** `saddle2` (`site.yaml:2632`): `tsopt: true`, `freq: true`,
+`irc_method: mode`, 129 QM atoms, `actradius: 8` locked to `saddle1` through
+`require.same_as` with `actradius` deliberately NOT excepted. Its `pdb_file` is
+`scan_ringopen/scan_SET_FROM_CSV.pdb`, an invalid path on purpose, so
+`sections.py` refuses the section until leg 2 has a maximum to name - and
+¶336's comment says why in terms that apply exactly to what ¶387 proposed:
+*"`neb_step2/saddlepoint.pdb` became [a path pointing at a lineage existing in
+no run directory while looking valid] when the NEB was abandoned. A path that is
+obviously wrong is safer than one that is quietly wrong."*
+
+**Nothing has changed since ¶336 that reopens the NEB.** ¶335's trace is not an
+iteration-count problem: dE floored at 3.913 at iteration 122 and then CLIMBED
+for forty iterations, dS grew 6.74 → 14.11 and never settled, and **MaxF_CI never
+came within 6× of its 0.0260 tolerance in 163 iterations**. ¶332's diagnosis -
+the 665-atom active region's MM surface is rugged enough that twelve
+independently optimised images cannot stay in one basin - is untouched, and
+¶318/¶319/¶330/¶331 had already closed every endpoint and radius defect:
+*"the endpoints were never the problem."* ¶334's survey stands too, including
+**zero MBL mechanism papers using NEB at all** - and ¶387's own literature
+search added none.
+
+**Rule earned: a correction must re-read its subject for more than the error it
+set out to fix.** ¶388 grepped `site.yaml` for whether `step2` existed, found it,
+and stopped. One more grep - for what the user had DECIDED about it - was the
+whole answer, and it was four lines from the text ¶388 did read. A correction
+that inherits the surrounding frame of the thing it corrects will re-ship the
+rest of its errors with a new entry number on them.
+
+**¶386's option 2 goes with them, and it carries a SECOND error that does not
+depend on ¶336 at all.** It reads: *"`nebts` optimises the climbing image with
+a partial Hessian and is **the only route in mcube to a frequency**."* That is
+simply false. **`ts` is the route to a frequency** - `tsopt: true`, `freq: true`,
+`irc_method: mode`, with `ts.py:157` taking `hessatoms = hessian_atoms or
+qm_atoms` - and it is what `saddle1` and `saddle2` are built on. ¶386 wrote a
+list of options without checking what the stage beside the one it recommended
+actually does.
+
+**What survives.** `ringopen_d` itself, the precedent, the DFT-sampling cost
+argument, and the SHAPE of the sequence - a surface first, then a stationary
+point, then DFT. Only the middle step changes, from `neb` to `ts`, which is what
+it already was. ¶386's options 1, 3, 4 and 5 are untouched.

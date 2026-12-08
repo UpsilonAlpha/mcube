@@ -1322,7 +1322,7 @@ Items 1–3 gate everything below them. **Status is maintained here.**
 **The gate, as ¶231 revises it:** CA RMSD flat over the final three or more deciles; T drift under ~0.2 K; configured restraints held to ~0.1 Å; unrestrained second-shell distances still matching the crystal; and box volume judged by the **final-three-decile spread of the NPT phase** (under ~1 nm³), never by a first-to-last difference. `nvtsim.csv` has no box column at all — NVT is constant volume — so this metric only ever describes NPT. Earlier note, kept: `eq6` is repairable and does not need re-running. Its coordination sphere is right (four-coordinate, correct composition, Asp92 at 2.81 Å is outside the 2.50 Å radius), so rules 6 and 7 do not condemn it — only its second shell is wrong, by 1.4 Å. The fix is a relaxed `scan` pull along **Zn–CG only**, 3.72→5.15 Å, with `eq6`'s attack-coordinate and carbonyl restraints kept in place, then release for QM/MM. **— that route is impossible and was not taken: ¶220, `optimizer_constraints` makes every constrained `scan` non-convergent, and ¶223 showed Zn–CG is nearly blind to the carboxylate rotation anyway. It was done as restrained `md` along Zn–OD2 instead.** **Earlier caveat, kept:** the distances it was restrained AT are wrong. `eq6` holds Zn–OD2 at 2.79 and Zn–OD1 at 3.90; 6DQH measures 5.14 and 4.28. By the standing rule — restrain what the metal affects at its crystal distance — this gate needs re-passing from the 6DQH numbers before anything downstream counts as a valid starting structure. Earlier diagnosis, kept: the attack-coordinate restraint was replaced, not added to.** Re-run needs `[C:2:O01, C:1:C4x, 3.47]` **and** `[B:1:ZN, A:92:OD1, 3.81, 50.0]` in the list. Still to fix alongside: 50 kcal/mol/Å² does not hold Asp92 OD2 at 2.80 (mean 2.44/2.37), a bulk water holds the free site 97.0%/89.3%, and `prod100c` NaN'd at 22.68 ns — the product arm's second NaN, so it predates ¶186 |
 | 4 | Nucleophile identity, origin, protonation state | not started — blocked on 1–3. ¶48 and ¶107 disagree **in sign**. One datum arrived anyway: **Lys226 NZ–O01 at 2.72 Å mean in 100% of 5000 frames** (¶191) |
 | 5 | PROPKA/H++ and the His164 HID/HIE sensitivity check | **NOT blocked — propka is on Bunya via `protonpottsmpnn` (user, 2026-11-13, ¶260), so the install was never needed.** To be run as **weak** evidence only: the user's caveat is that propka is untrustworthy for metalloproteins, and the test that decides Asp92's protonation is the unmade QM/MM comparison between `ohH` (Lys226-protonated, 20 h already run, ¶118/¶119) and `asph` (Asp92-protonated, ¶153). Previously recorded as **blocked on one pip install**: neither `propka` nor `pdb2pqr` is in the ASH env, both are pure Python, so `pip install propka pdb2pqr` is the whole of it — the user's env, so their call (¶185). Open since **¶7** |
-| 6 | scan → NEB → TS → frequencies → IRC, ≥3 snapshots | **the chain is WRITTEN, not unstarted (¶252)**: `prodqm` → `prodopt` → `recombine` (scan, `C4x-N1x` → 1.39 Å, 12 pts) → `expel` (scan, `O6x-C4x` → 3.00 Å, 16 pts) → `pstep2`/`pstep1` (neb, nebts, 12 images) → `psaddle2`/`psaddle1` (ts, tsopt + freq + IRC), all on the product topology at charge 0, all now with `submit:`/`require:` blocks. **`expel`'s `scan_16.pdb` IS the Michaelis complex** ¶178's route exists to produce, so this is gated only on `prodpull2` → `prodpull3` → `prodrelax10` → `prodqm` → `prodopt`. **OPEN before any of it runs: what `actradius` a NEB takes** — `actradius: 0` makes the two endpoints' active regions identical by construction but freezes two *different* MM environments, whose energies then differ by a constant that does not cancel in a barrier; ¶235 settled it for optimisations only, and gating it was deliberately NOT done (¶252). The paper's actual content. **BLOCKED, and the block is now measured (¶247): `relax10`'s ligand centroid is 6.20 Å from 7UHI's transferred moxalactam** (fit RMSD 0.310 Å, the best this project has achieved), against 0.98–3.66 Å for the nine docked poses and 5.15 Å for `scan_00`. `eq6` restrained `Zn-O2x` to ~2.6 Å and `relax10` held it, but the body swung away: centroid 7.28 Å from the metal where L1's is 4.77, C3 carboxylate 5.7–6.8 Å out. Right coordinate, wrong body. ¶207 applies verbatim — a path from this reactant would spend its barrier moving meropenem across the site. **The route of record is ¶178's** (`prod100c → prodpost → prodqm → prodopt → recombine`, re-forming C4x–N1x from 5AXO's hydrolysed meropenem), half built at ¶159 and stalled at `prod100c`'s NaN (¶191); ¶156 §5.2's L1-graft route was **rejected** by ¶178 and must not be re-proposed (¶246). **Also do not re-derive "dissociation-implies-bad-pose"** — discarded at ¶89, ¶192, ¶194 and again at ¶246; the `wt100c` substrate loss was one config line. What survives ¶247 and does not depend on the substrate's body: the Asp92 and Lys226 second-shell results of ¶244/¶245. `l1_in_relax10.pdb` is in `CSR_mich/` as the reference geometry, and the transferred carboxylate lands 1.85 Å from our zinc, so a clash check is required before reuse |
+| 6 | scan → NEB → TS → frequencies → IRC, ≥3 snapshots | **¶389: THE NEB IN THIS ROW IS NOT THE ROUTE ANY MORE.** ¶336 abandoned it on the reactant arm (user, 2026-11-24: "Yes, scan then ts") and ¶332's reason - the 665-atom MM surface too rugged for twelve images to stay in one basin - applies to this arm equally, though ¶336's decision did not name it. `pstep1`/`pstep2` are therefore to be read as record, not plan; whether this arm goes scan → `ts` as well is NOT DECIDED. It is blocked on the pose regardless (below). **the chain is WRITTEN, not unstarted (¶252)**: `prodqm` → `prodopt` → `recombine` (scan, `C4x-N1x` → 1.39 Å, 12 pts) → `expel` (scan, `O6x-C4x` → 3.00 Å, 16 pts) → `pstep2`/`pstep1` (neb, nebts, 12 images) → `psaddle2`/`psaddle1` (ts, tsopt + freq + IRC), all on the product topology at charge 0, all now with `submit:`/`require:` blocks. **`expel`'s `scan_16.pdb` IS the Michaelis complex** ¶178's route exists to produce, so this is gated only on `prodpull2` → `prodpull3` → `prodrelax10` → `prodqm` → `prodopt`. **OPEN before any of it runs: what `actradius` a NEB takes** — `actradius: 0` makes the two endpoints' active regions identical by construction but freezes two *different* MM environments, whose energies then differ by a constant that does not cancel in a barrier; ¶235 settled it for optimisations only, and gating it was deliberately NOT done (¶252). The paper's actual content. **BLOCKED, and the block is now measured (¶247): `relax10`'s ligand centroid is 6.20 Å from 7UHI's transferred moxalactam** (fit RMSD 0.310 Å, the best this project has achieved), against 0.98–3.66 Å for the nine docked poses and 5.15 Å for `scan_00`. `eq6` restrained `Zn-O2x` to ~2.6 Å and `relax10` held it, but the body swung away: centroid 7.28 Å from the metal where L1's is 4.77, C3 carboxylate 5.7–6.8 Å out. Right coordinate, wrong body. ¶207 applies verbatim — a path from this reactant would spend its barrier moving meropenem across the site. **The route of record is ¶178's** (`prod100c → prodpost → prodqm → prodopt → recombine`, re-forming C4x–N1x from 5AXO's hydrolysed meropenem), half built at ¶159 and stalled at `prod100c`'s NaN (¶191); ¶156 §5.2's L1-graft route was **rejected** by ¶178 and must not be re-proposed (¶246). **Also do not re-derive "dissociation-implies-bad-pose"** — discarded at ¶89, ¶192, ¶194 and again at ¶246; the `wt100c` substrate loss was one config line. What survives ¶247 and does not depend on the substrate's body: the Asp92 and Lys226 second-shell results of ¶244/¶245. `l1_in_relax10.pdb` is in `CSR_mich/` as the reference geometry, and the transferred carboxylate lands 1.85 Å from our zinc, so a clash check is required before reuse |
 | 7 | Cluster-model DFT-vs-GFN2 benchmark, Imhof-style | **the benchmark has been RUN and the result is recorded at last (¶215).** Two 51-atom clusters, O1x on vs off the metal: GFN2 gives -14.67 kcal/mol, wb97x-v/def2-svp gives -8.75. Same sign, **GFN2 exaggerates by 5.9 kcal/mol (x1.68)**. One calibration point, not an error bar; ¶198's reading of these same numbers as "GFN2 does not over-coordinate the zinc" is listed in retractions.md as stronger than its evidence. Earlier scoping, kept: 37 atoms of site (Zn, two 4-methylimidazoles, acetate, hydroxide, water), net 0, plus a ~15-atom substrate fragment giving −1. The two `sp` additions are **built** (¶188): `cluster: true` and `sp_engine: xtb|dft`. Still needs the cluster PDB and reading the ligand's connectivity from `mer_crystal.pdb`'s CONECT records rather than guessing it. Open since **¶9** |
 | 8 | Protonation of the leaving nitrogen | not started |
 | 9 | Per-residue roles reaching R, Q and K | **decided and applied (¶190)**: Arg90, Lys226, Arg229 and Gln93 **all in MM**, so charge deletion decomposes the set as one. QM charge 0 on both arms, set explicitly on all nine QM/MM-family sections. Deletions must still be run at **both ends** of the coordinate |
@@ -1464,35 +1464,61 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  selector in it already appears in a section that has passed
                  `--dry-run`. **NOT GATED and NOT SUBMITTED**
       bunya      **site.yaml's Bunya copy is now STALE AND A KEY CHANGED** (new
-                 md5 `82cd8142b21cefec0e1f9fcffa46d7c5`, 306,100 bytes, ¶388). ¶384's
+                 md5 `0de68c5038cf5cd590657c6743f63493`, 306,856 bytes, ¶389). ¶384's
                  "no re-upload needed" applied to comment-only edits; this one
                  adds a section, so **the gate and any submission need the file
                  carried across first** - and at 304 kB the base64-into-the-
                  terminal route needs the SECTION alone, not the whole file
-      neb        **¶388 CORRECTS ¶387: leg 2's NEB IS WRITTEN and the reasons it
-                 has not run are measured, not neglect.** `step2`
-                 (`site.yaml:2443`) + `saddle2` (`ts`, tsopt + freq + IRC) are
-                 the whole chain. Blocked on, in order of strength: **¶341,
-                 `ringopen` rises monotonically to 53.03 and is still rising at
-                 its last point, so there is NO product basin to NEB to**;
-                 ¶311/¶314, the product endpoint is a constrained scan point;
-                 ¶317, that file is `actradius` 8 against a 9 Å path and
-                 `region_check.py --strict` still FAILS it. And **`step1` was
-                 submitted TWICE and failed twice** (¶330 maxiter 100 at
-                 iteration 99, dE still falling; ¶335 cancelled at iteration
-                 163 on maxiter 300) with endpoints proven to 0.051/0.063 -
-                 **a non-converged NEB returns nothing at all, where a scan
-                 always returns a profile.** That is the real cost of the
-                 "global" method on this system
-      so what    **`ringopen_d`'s job is therefore NOT reconnaissance in
-                 general: it is the search for `step2`'s missing product
-                 basin**, outstanding since ¶341. **OPEN, and it is a job
-                 either way:** `ringopen_d` is on `*qmreg_michrks_w` (132) and
-                 `step2` on `*qmreg_michrks` (129), so a product lifted from
-                 one into the other is ¶316's lineage mismatch. Either
-                 re-minimise the product at 129 and 9 Å (the never-widen rule),
-                 or move `step2` to 132 - which then needs `attackmin9` redone
-                 at 132 as well. Not decided
+      neb        **THE NEB IS ABANDONED AND THERE IS NO NEB STEP IN THE ROUTE.**
+                 ¶336, the user's decision 2026-11-24: **"Yes, scan then ts"**.
+                 ¶389 retracts ¶387's AND ¶388's "`ringopen_d` → neb/nebts →
+                 DFT" sequence; both walked past that decision, ¶388 while
+                 correcting ¶387. The reason is ¶335's trace and it is not an
+                 iteration count: **dE floored at 3.913 (it 122) then CLIMBED
+                 for 40 iterations, dS grew 6.74 → 14.11 and never settled,
+                 MaxF_CI never came within 6× of its 0.0260 tolerance in 163
+                 iterations.** ¶332: the 665-atom active region's MM surface is
+                 rugged enough that twelve independently optimised images
+                 cannot stay in one basin. Endpoints were proven to
+                 0.051/0.063 - **"the endpoints were never the problem"**. ¶334:
+                 **zero MBL mechanism papers use NEB**, and ¶387's own
+                 literature search added none. `step1`/`step2`/`pstep1`/`pstep2`
+                 stay on disk as the record of what was measured; do NOT
+                 re-propose them
+      the route  **`scan` → `ts`, and leg 2's `ts` IS ALREADY WRITTEN AND
+                 WAITING.** `saddle2` (`site.yaml:2632`): tsopt + freq + IRC,
+                 129 QM atoms, `hessian_atoms` the four reacting atoms,
+                 `actradius: 8` locked to `saddle1` by `require.same_as` with
+                 `actradius` NOT excepted, since the two legs are one surface.
+                 `pdb_file: scan_ringopen/scan_SET_FROM_CSV.pdb` is **invalid on
+                 purpose** so `sections.py` refuses it until leg 2 has a
+                 maximum. `saddle1` proves the route runs: 33410206 from
+                 `scan_attack/scan_11.pdb`, leg 1's 14.237 maximum,
+                 `region_check.py` [OK]. **¶338's debt is still open on it:
+                 32G OOM'd, 128G is a BOUND not a measurement, so read
+                 `sacct MaxRSS` on the next attempt**
+      so what    **`ringopen_d`'s job, corrected: it is the search for leg 2's
+                 scan MAXIMUM, which `saddle2` has waited for since ¶336** -
+                 not a product basin for a NEB. ¶341 is why `ringopen` could
+                 not supply one: it rises monotonically, so its highest point
+                 is its terminal ENDPOINT, not an interior maximum. ¶308's
+                 refusal stands - the maximum of a driven scan is not a
+                 transition state - and `ts` with tsopt, frequencies and an IRC
+                 is exactly what converts one into one
+      region     **THE ONE REAL TENSION, and it is the user's call.**
+                 `ringopen_d` is on **132** (`*qmreg_michrks_w`) because ¶207
+                 forbids comparing across regions and the +48.129/+60.318 DFT
+                 row is on 132. `saddle2` is on **129** at `actradius: 8`, and
+                 `same_as saddle1` does not except `qm_residues`, so
+                 **`sections.py` would REFUSE a 132-atom `saddle2`** - the gate
+                 catching it, which is right. Three ways out, none chosen:
+                 **(a)** keep `ringopen_d` at 132 for the shape question only
+                 and re-minimise its winning geometry at 129 before `saddle2`
+                 (¶317's never-widen rule, one extra `qmmm` job);
+                 **(b)** move the whole TS chain to 132, which needs
+                 `scan_attack` and `saddle1` redone; **(c)** a 129-atom twin of
+                 `ringopen_d` for the TS lineage and keep the 132 one for the
+                 comparison - two grids, 192 points
       the list   ¶386 lists the WT arm's remaining options with what each one
                  answers, the measurement that fails without it (¶342) and its
                  cost. **None is proposed.** The prior question it opens with:

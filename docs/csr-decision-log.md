@@ -25795,6 +25795,125 @@ requires `attackmin9`, its reactant, to be redone at 132 as well, because
 `step2`'s two endpoints must share a region. Both are jobs; which one is the
 user's call.
 
+¶389 - "so why would we do an neb now if we didn't before?" We would not. The NEB was abandoned at ¶336 on the user's own decision, and ¶388 re-shipped the error it was written to correct
+================================================================================
+
+The user, 2026-12-08: *"so why would we do an neb now if we didn't before?"*
+
+**We would not, and nothing has changed.** ¶387 proposed `neb`/`nebts` as the
+route to a saddle with a frequency. ¶388 corrected ¶387's claim that leg 2 had
+never got a NEB - **and repeated the same wrong sequence inside its own
+correction.** Both are retracted in `retractions.md`.
+
+## THE DECISION IS THE USER'S AND IT IS TWO WEEKS OLD
+
+**¶336, 2026-11-24, user: "Yes, scan then ts".** 33404655 cancelled at iteration
+163 of 300, `saddle1` submitted the same day from the SCAN's maximum. There is no
+NEB step in this project's route and has not been since.
+
+## WHY, AND IT IS NOT AN ITERATION COUNT
+
+¶335 read the convergence trace live. Four facts from it:
+
+    dE        floored at 3.913 at iteration 122, then CLIMBED for forty
+              iterations - 4.202, 4.344, 4.694, 5.418. ¶331's "still falling at
+              99" was true; "would keep falling" was the inference, and wrong
+    dS        6.74 → 14.11 and still growing at 163. A converging MEP settles
+              its own length. This one kept stretching
+    MaxF_CI   **never came within 6× of its 0.0260 tolerance in 163 iterations**
+    it 161    an excursion to dE 16.436, MaxF 8.7520, with the optimiser pinned
+              at its maximum step
+
+¶335's verdict: *"The NEB is not converging slowly; it is OSCILLATING on a
+rugged surface."* ¶332's diagnosis of why: **the 665-atom active region's MM
+surface is rugged enough that twelve independently and parallel-optimised images
+cannot stay in one basin.** And every other candidate had already been closed -
+¶318 the endpoint defect, ¶319 the radius, ¶330 both endpoints verified to
+0.06 kcal/mol of their own optimisations, ¶331 the iteration ceiling. `state.md`
+in its own words: ***"the endpoints were never the problem."***
+
+¶334 found the field saying the same thing. Bergonzo et al. **deliberately
+remove solvent from the NEB force calculation** because it *"reacts
+independently"*; Xie, Liu & Yang's enzyme NEB **excludes soft spectator degrees
+of freedom** and ramps rigidity *"to maximize the opportunity of obtaining
+continuously changing environments along the path"*; and **zero MBL mechanism
+papers use NEB at all.** ¶387's own literature search added none: Ackerman &
+Gatti scan, Xu/Xie/Guo take a PMF, Das & Nair run metadynamics, and Khrenova &
+Nemukhin and Levina et al. - both on **L1, a B3, our own subclass** - locate
+stationary points and take frequencies.
+
+## AND THE ROUTE THAT REPLACED IT IS ALREADY WRITTEN AND ALREADY WAITING
+
+`saddle2`, `site.yaml:2632`. `stage: ts`, `tsopt: true`, `freq: true`,
+`irc_method: mode`, `*qmreg_michrks` (129), `hessian_atoms` the four reacting
+atoms, `actradius: 8` locked to `saddle1` through `require.same_as` with
+`actradius` **deliberately not excepted** - *"which is how it should be, since
+the two legs are one surface."* Its `pdb_file` is
+`scan_ringopen/scan_SET_FROM_CSV.pdb`, **invalid on purpose**, so `sections.py`
+refuses the section until leg 2 has a maximum to name. ¶336's comment on that
+placeholder is a direct answer to what ¶387 proposed: *"`neb_step2/
+saddlepoint.pdb` became exactly that when the NEB was abandoned. A path that is
+obviously wrong is safer than one that is quietly wrong."*
+
+`saddle1` is the proof the route runs: 33410206 from
+`protdft/scan_attack/scan_11.pdb` - leg 1's 14.237 maximum - with
+`region_check.py` [OK] and nine selectors checked before submission. **¶338's
+debt on it is still open**: 32G was OOM-killed at the TS optimisation's Step 0,
+128G is a BOUND and not a measurement, and the obligation is to read
+`sacct -j <id> --format=JobID,MaxRSS,State,Elapsed` on the next attempt rather
+than double again.
+
+## SO WHAT `ringopen_d` IS FOR, CORRECTED A SECOND TIME
+
+**It is the search for leg 2's scan MAXIMUM, which `saddle2` has been waiting
+for since ¶336** - not, as ¶388 had it, a product basin for a NEB. ¶341 is why
+`ringopen` could not supply one: it climbs monotonically 0 → 53.03 over C4x-N1x
+1.4855 → 2.80 Å and is still rising at the last point, so its highest point is
+the terminal **endpoint**, not an interior maximum, and `scan_SET_FROM_CSV.pdb`
+stays unset. ¶308's two refusals stand - the maximum of a driven scan is not a
+transition state, and nothing at GFN2 is quotable - and **`ts` with `tsopt`,
+frequencies and an IRC is precisely the step that converts a scan maximum into a
+transition state.** That step is the one neither route has ever reached.
+
+## THE ONE REAL TENSION, AND IT IS THE USER'S CALL
+
+`ringopen_d` is on **132 atoms** (`*qmreg_michrks_w`) because ¶207 forbids
+comparing across regions and the +48.129 / +60.318 DFT row it has to beat is on
+132. `saddle2` is on **129** at `actradius: 8`, and `same_as saddle1` does not
+except `qm_residues` - so **`sections.py` would REFUSE a 132-atom `saddle2`.**
+The gate catches it, which is correct, but it means the surface's region and the
+TS chain's region pull apart. Three ways out, costed and none chosen here:
+
+  **(a)** `ringopen_d` stays 132 and answers the SHAPE question only; its
+  winning geometry is then re-minimised at 129 before `saddle2` takes it. One
+  extra `qmmm` job, and it obeys ¶317's rule - fix the structure at the
+  consumer's region, never widen the consumer. **Cheapest.**
+  **(b)** move the whole TS chain to 132. Needs `scan_attack` AND `saddle1`
+  redone, i.e. leg 1's finished work repeated.
+  **(c)** a 129-atom twin of `ringopen_d` for the TS lineage, keeping the 132
+  one for the DFT comparison. Two grids, 192 points, and the two would have to
+  agree.
+
+## HOW THIS HAPPENED, AND THE RULE
+
+**A correction must re-read its subject for more than the error it set out to
+fix.** ¶388 grepped `site.yaml` for whether `step2` existed, found it, wrote the
+retraction - and carried ¶387's surrounding frame across untouched, NEB and all.
+One more grep, for what the user had decided about `step2`, was the whole answer,
+and it sat four lines from text ¶388 had already read. A correction that inherits
+its subject's frame re-ships the rest of its subject's errors with a new entry
+number on them, which is worse than the original error because it now looks
+audited.
+
+## AND ONE THING WORTH KEEPING FROM THE FAILURE
+
+¶332's ruggedness is **not NEB-specific.** The same 665-atom MM surface that
+twelve images could not stay in one basin on is the surface a PMF would have to
+sample, and an umbrella or metadynamics run on it would meet the same ruggedness
+with a convergence criterion that is harder to check, not easier. The NEB's
+failure here is evidence against the sampling route too - which is the honest
+form of the answer ¶387 gave the user about "global" methods.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
