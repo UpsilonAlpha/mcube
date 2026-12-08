@@ -25914,6 +25914,120 @@ with a convergence criterion that is harder to check, not easier. The NEB's
 failure here is evidence against the sampling route too - which is the honest
 form of the answer ¶387 gave the user about "global" methods.
 
+¶390 - the gate RAN, `ringopen_d` PASSED, and the transfer mechanism was the bug
+================================================================================
+
+The user, 2026-12-08: *"yes I don't expect you to fake anything - retry the
+terminal"*, then *"there's no reason to resize the terminal read bunya browser
+shell md for all details"*.
+
+Both gates ran. **`ringopen_d` passes.** And the reason three attempts had failed
+was a failure mode documented in a file this project already points at in bold.
+
+## THE RESULT
+
+`sections.py --dry-run` on `ringopen_d`, run from
+`/scratch/user/uquadhik/CSR/CSR_mich` with the ASH conda python:
+
+    DRY RUN - config.yaml not touched. Every check above passed for: scan_ringopen_d
+      sbatch -J ringopen_d -p general --cpus-per-task=8 --mem=32G -t 24:00:00 \
+        /scratch/user/uquadhik/mcube/docs/csr/run.slurm scan scan_ringopen_d
+
+  * structure `protdft/qmmm_attackmin_w/QM_MM_optimized.pdb`, **47,979 atoms**
+  * **13 selectors checked, every one resolved in that structure**
+  * `same_as ringopen_h`: **13 keys compared, 4 differ - `atoms2`, `end2`,
+    `points2`, `monitor` - exactly the four declared in `except`.** That is
+    ¶387's whole design claim (identical columns, so row i2=0 is a control and
+    the row maxima are comparable) checked rather than asserted
+  * `qm_residues` resolved **WITH `D:2550:HOH`** - the 132-atom region, so
+    ¶207's two-surfaces rule holds against the +48.129 / +60.318 DFT row
+  * nothing written, nothing submitted
+
+`region_check.py --strict`:
+
+    [OK]     ringopen_d   scan   pdb_file      <- qmmm_attackmin_w
+    [OK]     ringopen_h   scan   pdb_file      <- qmmm_attackmin_w
+    [OK]     saddle2      ts     pdb_file      <- scan_ringopen
+    [FAIL  ] step2        neb    product_pdb   <- scan_ringopen    (actradius 8)
+
+The single FAIL is `step2`'s, which ¶388 already recorded as **moot rather than
+fixed** - the NEB it belongs to was abandoned at ¶336. Everything else is `[OK]`.
+
+## WHAT THIS SETTLES ABOUT 132-vs-129, AND WHAT IT DOES NOT
+
+`[OK] ringopen_d` at 132 and `[OK] saddle2` at 129 are **both** true, and only
+because the two read DIFFERENT producers today. **The trap is LATENT, not
+absent.** The moment `saddle2`'s `pdb_file` is repointed at a `ringopen_d` grid
+point - which is precisely what ¶389 says that section has been waiting for -
+the producer's region becomes `qmmm_attackmin_w`'s 132 against `saddle2`'s 129,
+and `region_check` will FAIL it. So the gate does catch it, which is the answer
+to "what's wrong with the region": nothing is wrong with 132, and the danger was
+never a refusal but a mismatch that RUNS. ¶389's option **(a)** stays the
+recommendation - re-minimise the winning geometry at 129 before `saddle2`, never
+widen `saddle2` (¶317).
+
+## THE TRANSFER MECHANISM WAS THE BUG, AND THE FIX WAS ONE COMMAND
+
+Three sessions tried to hand-carry site.yaml into the terminal as base64; ¶387
+even sized the job (*"the base64-into-the-terminal route needs the SECTION
+alone, not the whole file"*). **That framing was the error.** Bunya's checkout is
+a git clone, and everything was already pushed:
+
+  * `origin` is `https://github.com/UpsilonAlpha/m3bl.git`, which **REDIRECTS**
+    to `UpsilonAlpha/mcube` - the repo was renamed and the old URL still
+    resolves. The record's "Bunya's origin is m3bl, not mcube" was **true and
+    not a problem**, which is the opposite of how it had been carried.
+  * Bunya's `d3d89a9` is an **ANCESTOR** of local `c8f2ef9` (`git merge-base
+    --is-ancestor`), so `--ff-only` was safe **by inspection**, not by hope
+  * Bunya's working tree held **203 uncommitted insertions** in
+    `docs/csr/site.yaml` - ¶380's `rbar00` series, hand-added there in an
+    earlier session and never committed. `rbar00` is in local HEAD via
+    `a9bfac9`, so the Bunya copy was **superseded, not unique**. **Stashed as
+    `stash@{0}` "cc1208" rather than discarded** - the non-destructive option
+    cost nothing and is still recoverable.
+  * `git pull --ff-only` then fast-forwarded **10 files / 3,157 insertions** in
+    one operation: site.yaml, state.md, `csr-decision-log.md`, `retractions.md`
+    and the claim nodes **together**, which no hand transfer would have done.
+
+**The rule: a file git tracks is never hand-typed into the terminal.** Base64
+chunking is for a file the remote does not have. And mcube being PUBLIC is why
+the pull needed no credentials, which sidesteps the per-terminal credential
+socket that kills `git` mid-session.
+
+## THE INPUT FAILURE WAS SELF-INFLICTED, AND THE DOC THAT NAMES IT WAS CITED
+
+`binder-physics/docs/BUNYA_BROWSER_SHELL.md` is **827 lines** and is "the only
+document for the browser bridge". `docs/running-on-bunya.md`'s last section
+points at it **in bold**: *"READ `binder-physics/docs/BUNYA_BROWSER_SHELL.md`
+BEFORE driving the pane, not after something fails."* Its §3 opens with this
+exact bug:
+
+    if NOTHING you type reaches the terminal, check Screen Reader Optimized ...
+    in that mode `computer{action:"type"}` reached xterm **not at all** -- zero
+    characters, while `key{text:"Return"}` went through perfectly, so the
+    terminal produced a clean column of empty prompts and looked alive.
+
+¶389 turned that mode **ON**, deliberately, to read the terminal through the
+accessibility tree - and so **caused** the input failure it then spent the
+session diagnosing, and reported to the user as an unexplained channel failure.
+The doc's §2 also says not to scrape the screen at all: the terminal is xterm.js
+on a canvas, so write to a file under `/scratch` and fetch it through
+`vscode-remote-resource` with `credentials: 'include'`. That is one round trip
+and it worked on the first attempt.
+
+Three further documented rules were being broken, all fixed this entry: a bare
+`$L` variable (the doc: `$P` is set in the user's shell profile, so single
+letters are one profile edit from a silent trap - use a `CC*` prefix); a probe
+that said "OK" without saying **where** it ran (`pwd` and `which python` settle
+the stale-file and new-shell traps in the same round trip, and `which python`
+was `/usr/bin/python`, so `module load miniforge/26.1.0-0; source
+$ROOTMINIFORGE/etc/profile.d/conda.sh; conda activate ASH` is required before
+any gate); and resizing the pane, which the user flagged as pointless.
+
+**The rule earned: when a document exists for the channel you are driving, read
+it before the first keystroke, not after the third failure.** The pointer to it
+sits in the file this log's own resources anchor cites.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

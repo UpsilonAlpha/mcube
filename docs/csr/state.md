@@ -1462,13 +1462,59 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  energies**. `same_as ringopen_h except [atoms2, end2, points2,
                  monitor]`, so the columns coincide by construction. Every
                  selector in it already appears in a section that has passed
-                 `--dry-run`. **NOT GATED and NOT SUBMITTED**
-      bunya      **site.yaml's Bunya copy is now STALE AND A KEY CHANGED** (new
-                 md5 `0de68c5038cf5cd590657c6743f63493`, 306,856 bytes, ¶389). ¶384's
-                 "no re-upload needed" applied to comment-only edits; this one
-                 adds a section, so **the gate and any submission need the file
-                 carried across first** - and at 304 kB the base64-into-the-
-                 terminal route needs the SECTION alone, not the whole file
+                 `--dry-run`. **¶390: GATED AND IT PASSED. NOT SUBMITTED** -
+                 `DRY RUN - config.yaml not touched. Every check above passed
+                 for: scan_ringopen_d`. 13 selectors, every one resolved in the
+                 47,979-atom structure; `same_as ringopen_h` compared 13 keys
+                 and **the 4 that differ are exactly `atoms2`/`end2`/`points2`/
+                 `monitor`**, the four declared in `except`; and `qm_residues`
+                 resolved **WITH `D:2550:HOH`**, i.e. 132. ¶387's design claim -
+                 identical columns, so row i2=0 is a control and the row maxima
+                 are comparable - is now CHECKED rather than asserted
+      bunya      **¶390: CARRIED ACROSS, AND NOT BY HAND. Bunya is at
+                 `c8f2ef9` and `ringopen_d` IS THERE** - proved by the gate
+                 resolving `scan_ringopen_d` out of
+                 `/scratch/user/uquadhik/mcube/docs/csr/site.yaml` itself.
+                 **site.yaml is version-controlled and Bunya holds a clone, so
+                 it is NEVER hand-typed**; ¶387's "base64 the SECTION alone, not
+                 the whole file" was the wrong instrument for a tracked file.
+                 `git pull --ff-only` moved **10 files / 3,157 insertions in one
+                 command** - site.yaml, state.md, the log, retractions and the
+                 claim nodes together. Three things made it safe and each was
+                 checked FIRST: `origin` is `.../m3bl.git`, which **REDIRECTS**
+                 to `mcube` (the repo was renamed, so the remote was never
+                 broken and the record's "origin is m3bl" was true and
+                 harmless); Bunya's `d3d89a9` is an **ANCESTOR** of local
+                 `c8f2ef9`, so the fast-forward was safe by inspection; and
+                 Bunya's tree held **203 uncommitted insertions** - ¶380's
+                 `rbar00` series, hand-added there and already in local HEAD via
+                 `a9bfac9`, so **superseded, not unique** - **stashed as
+                 `stash@{0}` "cc1208", NOT discarded**. mcube being PUBLIC is
+                 why the pull needed no credentials, which also sidesteps the
+                 per-terminal credential socket
+      shell      **¶390: ¶389's input failure was SELF-INFLICTED, and documented
+                 before it happened.** `binder-physics/docs/BUNYA_BROWSER_SHELL.md`
+                 (827 lines) is the only document for the bridge, and
+                 `running-on-bunya.md`'s last section points at it in bold:
+                 *"READ ... BEFORE driving the pane, not after something
+                 fails."* Its §3 names this exact bug first: **in `Screen Reader
+                 Optimized` mode `type` reaches xterm NOT AT ALL while `Return`
+                 works**, so the shell produces a clean column of empty prompts
+                 and looks alive. ¶389 turned that mode ON in order to read the
+                 screen, and so CAUSED the failure it then spent the session
+                 diagnosing. **Do not scrape the terminal at all** - it is
+                 xterm.js on a canvas; write to a file under `/scratch` and
+                 fetch it with `vscode-remote-resource` + `credentials:
+                 'include'`. Also broken and now fixed: a bare `$L` (the doc:
+                 `$P` is set in the user's profile, so single letters are one
+                 profile edit from a silent trap - use `CC*`); a probe saying
+                 "OK" without saying WHERE it ran (`pwd` + `which python` settle
+                 the stale-file and new-shell traps in the same round trip, and
+                 `which python` was `/usr/bin/python`, so **`module load
+                 miniforge/26.1.0-0; source
+                 $ROOTMINIFORGE/etc/profile.d/conda.sh; conda activate ASH`** is
+                 required before any gate); and resizing the pane, which the
+                 user flagged as pointless
       neb        **THE NEB IS ABANDONED AND THERE IS NO NEB STEP IN THE ROUTE.**
                  ¶336, the user's decision 2026-11-24: **"Yes, scan then ts"**.
                  ¶389 retracts ¶387's AND ¶388's "`ringopen_d` → neb/nebts →
@@ -1518,7 +1564,20 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  **(b)** move the whole TS chain to 132, which needs
                  `scan_attack` and `saddle1` redone; **(c)** a 129-atom twin of
                  `ringopen_d` for the TS lineage and keep the 132 one for the
-                 comparison - two grids, 192 points
+                 comparison - two grids, 192 points.
+                 **¶390 MEASURED the trap as LATENT, NOT ABSENT.**
+                 `region_check --strict` reports `[OK] ringopen_d <-
+                 qmmm_attackmin_w` **and** `[OK] saddle2 <- scan_ringopen`,
+                 which are both true only because they read DIFFERENT producers
+                 today. **The moment `saddle2`'s `pdb_file` is repointed at a
+                 `ringopen_d` grid point** - exactly what ¶389 says that section
+                 has been waiting for - the producer's region becomes
+                 `qmmm_attackmin_w`'s 132 against `saddle2`'s 129, and
+                 **region_check WILL fail it**. So the gate does catch it, and
+                 **(a) stays the recommendation**: re-minimise the winning
+                 geometry at 129 before `saddle2`, never widen `saddle2`
+                 (¶317's rule). The ONLY FAIL in the whole strict run is
+                 `step2`'s `actradius` 8, moot since ¶336
       the list   ¶386 lists the WT arm's remaining options with what each one
                  answers, the measurement that fails without it (¶342) and its
                  cost. **None is proposed.** The prior question it opens with:
