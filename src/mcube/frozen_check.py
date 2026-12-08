@@ -21,7 +21,7 @@ outside it. This script measures that instead of assuming it, because the radius
 is re-derived per structure (`resolve_actatoms`) and a structure that drifts can
 bring a different residue inside it.
 
-    python frozen_check.py REACTANT.pdb PRODUCT.pdb [--actatoms FILE] [--tol 1e-3]
+    mcube frozen-check REACTANT.pdb PRODUCT.pdb [--actatoms FILE] [--tol 1e-3]
 
 `--actatoms` is the `active_atoms` file either run wrote (`results.actatoms_file`);
 indices are 0-based, as ASH writes and reads them. Without it, the script still

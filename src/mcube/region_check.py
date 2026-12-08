@@ -1,48 +1,42 @@
 #!/usr/bin/env python3
 """Does every section run the region of the section that produced its structure?
 
-    python region_check.py ../../mcube/docs/csr/site.yaml        # from the run dir
-    python region_check.py SITE.yaml --config config.yaml --strict
+    mcube region-check site.yaml                     # from the run directory
+    mcube region-check site.yaml --config config.yaml --strict
 
-D207's two-surfaces bug has now been found three times, each time by hand and
-each time one stage further on:
+The defect this reports is **a structure optimised with one movable set,
+consumed by a calculation using another.** It has no symptom in the output: the
+consuming run completes normally and its energy is measured against a geometry
+that is not a stationary point of its own surface. Found by hand three times in
+the CSR-1 project, once at ~100 kcal/mol of pure MM term and once on a barrier
+that was about to be published; `docs/csr/region_check.py` keeps that history.
 
-    D207   endpoint optimisations held active-region waters rigid while the NEB
-           left them free                                  -> rigid_water: false
-    D317   aspxtb8/attackmin relaxed 481 atoms at 8 A while step1 freed 665 at
-           9 A. Every interior image came out ~100 kcal/mol below both
-           endpoints, all of it in the MM term, and the run was unusable
-    D320   saddle1/saddle2 inherited `actradius: 8` from the base `qmmm.inputs`
-           while refining a 9 A path. That one would have landed on the
-           PUBLISHED barrier rather than on an intermediate quantity
+`mcube frozen-check` checks the companion condition - that the region contains
+every atom differing between two endpoints. Nothing checked this one.
 
-They are one defect: **a structure optimised with one movable set, consumed by a
-calculation using another.** `frozen_check.py` checks the companion condition -
-that the region contains every atom differing between two endpoints - and nothing
-checked this one, which is why it kept being found by hand (D318).
-
-This reports it. It is deliberately a separate script rather than a `require`
-key: `sections.py` is shared with the channel project, `require` rejects keys it
-does not know, and the blast radius of making this fatal has not been measured.
-Run it at each stage handoff, as `frozen_check.py` is run.
+It is a separate gate rather than a `require:` key in the site file because
+`require` refuses keys it does not know, so adding one would reject every site
+file written before it. Run it at each stage handoff.
 
 **What it compares.** For each section with a structure input, the producing
-section is read off the path - mcube writes `<stage>_<name>`'s output under
-`protdft/<stage>_<name>/` - and these keys are compared as the two runs
-EFFECTIVELY resolve them, section value first and the base `qmmm.inputs` second:
+section is read off the path - a job script writes `<stage>_<name>`'s output
+under `<outputs>/<stage>_<name>/`, `--outputs` naming that tree - and these keys
+are compared as the two runs EFFECTIVELY resolve them, the section's own value
+first and the base `qmmm.inputs` second:
 
-    qm_residues        the QM region. D316's defect: 124 atoms against 129
-    actradius          the active region's radius. D317's and D320's defect
+    qm_residues        the QM region
+    actradius          the active region's radius
     actregion_origin   what it is centred on
 
-Resolving against the base is the whole point. `saddle1` set no `actradius` at
-all, so reading only its own `inputs` would have called it consistent while it
-silently inherited 8 from the base block.
+Resolving against the base is the whole point. A section that sets no
+`actradius` at all reads as consistent if only its own `inputs` are consulted,
+while it silently inherits a different one from the base block.
 
-A difference is not automatically wrong - `attackmin` changed `qm_residues` on
-purpose and said so in `require.same_as.except`. This script does not try to
-read intent; it prints what differs and leaves the judgement where D318 left it.
-`--strict` exits 1 on any difference, for a future gate.
+A difference is not automatically wrong: a re-minimising stage may widen its
+region on purpose, and says so in `require.same_as.except`. This gate does not
+try to read intent; it prints what differs and leaves the judgement to the
+reader. `--strict` exits 1 on any difference in a frozen or barrier-reporting
+stage, for use as a gate.
 """
 from __future__ import annotations
 
@@ -62,17 +56,17 @@ STRUCTURE_KEYS = ("pdb_file", "reactant_pdb", "product_pdb")
 # Stages that resolve no QM region at all, so comparing one is meaningless.
 NO_QM_STAGES = ("preprocess", "md", "postprocess")
 
-# **Severity is a property of the CONSUMING stage, and this is the distinction
-# D317 and D320 turn on.** A stage that re-minimises what it is given may widen
-# the region freely - that is exactly what `attackmin9` does, and what makes it
-# the FIX rather than the defect. A stage that holds the structure fixed cannot:
+# **Severity is a property of the CONSUMING stage.** A stage that re-minimises
+# what it is given may widen the region freely - that is how a region gets fixed,
+# and is the FIX rather than the defect. A stage that holds the structure fixed
+# cannot:
 #
 #   neb   FREEZES both endpoints. A structure optimised with a narrower region
 #         is not a stationary point of the path's surface, and every interior
-#         image is measured from it. This is D317: ~100 kcal/mol, all MM
+#         image is measured from it. Measured once at ~100 kcal/mol, all MM
 #   ts    re-optimises, but it reports the barrier, so a region narrower than
-#         the path that produced the guess puts the mismatch in the published
-#         number. This is D320
+#         the path that produced the guess puts the mismatch in the reported
+#         number
 #
 #   qmmm  a free optimisation - it relaxes whatever the new region frees
 #   scan  constrained per point, but still re-minimises the region
@@ -82,14 +76,22 @@ NO_QM_STAGES = ("preprocess", "md", "postprocess")
 # that shows up as the neb's own row rather than as the scan's.
 STRICT_STAGES = ("neb", "ts")
 
-# mcube writes a section's output under `protdft/<stage>_<name>/`, which is the
-# only link from a consumed file back to the run that produced it.
-OUTPUT_DIR = re.compile(r"(?:^|/)protdft/([a-z]+_[A-Za-z0-9_]+)/")
+# A job script writes a section's output under `<outputs>/<stage>_<name>/`, which
+# is the only link from a consumed file back to the run that produced it. mcube
+# does not create that tree, so which directory it is belongs to the project's
+# job script; `run.slurm` and the README both use `protdft`, which is therefore
+# the default, and `--outputs` names another.
+DEFAULT_OUTPUTS = "protdft"
 
 
-def producing_section(path: str):
+def output_dir_re(outputs: str = DEFAULT_OUTPUTS):
+    """The pattern that reads a producing section off a consumed path."""
+    return re.compile(r"(?:^|/)%s/([a-z]+_[A-Za-z0-9_]+)/" % re.escape(outputs))
+
+
+def producing_section(path: str, outputs: str = DEFAULT_OUTPUTS):
     """The `<stage>_<name>` that wrote this file, or None if nothing did."""
-    found = OUTPUT_DIR.search(path or "")
+    found = output_dir_re(outputs).search(path or "")
     return found.group(1) if found else None
 
 
@@ -112,7 +114,7 @@ def declared_except(body):
     `equals` counts only for a re-minimising stage. For a `neb` it would let a
     section declare its way out of the one condition that matters: pinning
     `actradius: 9` says nothing about whether a frozen endpoint is a minimum of
-    9 A, which is precisely what D317 measured going wrong.
+    9 A, which is precisely the thing that goes wrong.
     """
     require = body.get("require") or {}
     same = require.get("same_as") or {}
@@ -143,7 +145,15 @@ def main(argv=None):
     parser.add_argument("--strict", action="store_true",
                         help="exit 1 if any section differs from its producer")
     parser.add_argument("--only", help="check just this section")
+    parser.add_argument("--outputs", default=None,
+                        help="the directory a job script writes `<stage>_<name>/` "
+                             "under, which is how a consumed path names the run "
+                             "that produced it (default: %s)" % DEFAULT_OUTPUTS)
     args = parser.parse_args(argv)
+
+    outputs = args.outputs or DEFAULT_OUTPUTS
+    print("[INFO] producing-run directory: %s (%s)"
+          % (outputs, "--outputs" if args.outputs else "default"))
 
     site = yaml.safe_load(open(args.site)) or {}
     sections = site.get("sections") or {}
@@ -157,8 +167,8 @@ def main(argv=None):
     else:
         print("[WARN] no %s, so the base `qmmm.inputs` is unknown and a section "
               "that inherits a key will read as `(unset)` rather than as what it "
-              "will actually run. That is exactly D320's defect, so this run "
-              "cannot rule it out." % args.config)
+              "will actually run. An inherited key is exactly the case this gate "
+              "exists for, so this run cannot rule it out." % args.config)
 
     def inputs_of(section_key):
         """A written section's inputs, else the site file's, else None."""
@@ -183,7 +193,7 @@ def main(argv=None):
             path = inputs.get(key)
             if not path:
                 continue
-            producer = producing_section(path)
+            producer = producing_section(path, outputs)
             if producer is None:
                 unknown_producer.append((name, key, path))
                 continue
@@ -233,12 +243,13 @@ def main(argv=None):
               "region from the run that produced its structure:")
         for item in sorted(set(differing)):
             print("    %s" % item)
-        print("  This is D317 (a NEB endpoint that is not a minimum of the "
-              "path's region: ~100 kcal/mol, all MM) and D320 (a TS refined "
-              "with 184 fewer atoms free than its own path). Fix it by "
-              "re-minimising the structure with the consuming section's region, "
-              "never by widening the consumer to match - that re-creates D317 "
-              "from the other side.")
+        print("  A NEB endpoint that is not a minimum of the path's own region "
+              "has been measured at ~100 kcal/mol, all of it in the MM term, and "
+              "a TS refined with fewer atoms free than its own path puts the "
+              "mismatch in the reported barrier. Fix it by re-minimising the "
+              "structure with the consuming section's region, never by widening "
+              "the consumer to match - that re-creates the same defect from the "
+              "other side.")
     else:
         print("No strict-stage differences: every `neb` endpoint and `ts` guess "
               "runs the region of the run that produced it.")

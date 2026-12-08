@@ -18,6 +18,15 @@ the file that gets edited in place when something changes.
 | `run.slurm` | one job script for every mcube stage; resources come from the `sbatch` line |
 | `cleanup.sh` | reclaim space and inodes in a run directory |
 
+**Four of the scripts that used to live here are mcube subcommands now**, because
+nothing in them was project-specific: `sections`, `region-check`, `frozen-check`
+and `convergence` are `mcube sections`, `mcube region-check`, `mcube frozen-check`
+and `mcube convergence`. `docs/csr/*.py` at each of those four names is a
+forwarding wrapper, so every command line in this file keeps working exactly as
+written; `convergence.py` is the only one that configures anything, pinning this
+project's site residues (`--site-residues`) so the package needs no residue
+numbers of its own.
+
 **Submitting a calculation, and why there are no `*.sh` launchers any more.**
 There used to be one per run - `relax10.sh`, `aspqm2.sh`, `aspdft.sh` and the
 rest - each the same six lines with a hand-written preflight in the middle, and

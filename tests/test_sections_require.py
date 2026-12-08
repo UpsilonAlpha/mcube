@@ -21,12 +21,13 @@ from pathlib import Path
 import pytest
 
 yaml = pytest.importorskip("yaml")
-pytest.importorskip("openmm", reason="sections.py imports mcube.preprocess")
+pytest.importorskip("openmm", reason="sections.main imports mcube.preprocess")
 
 ASH_NAMES = ("Fragment", "OpenMM_Modeller", "small_molecule_parameterizer",
              "merge_pdb_files")
 
-SCRIPT = Path(__file__).resolve().parents[1] / "docs" / "csr" / "sections.py"
+# The gate lives in the package now (`mcube sections`); `docs/csr/sections.py`
+# is a forwarding wrapper. Importing the package module is what both paths run.
 
 PDB = ("HETATM    1 ZN   ZN  B   1       0.000   0.000   0.000\n"
        "ATOM      2  NE2 HIS A  88       0.000   0.000   2.100\n")
@@ -40,10 +41,7 @@ def mod(monkeypatch):
     monkeypatch.setitem(sys.modules, "ash", stub)
     for name in [m for m in sys.modules if m == "mcube" or m.startswith("mcube.")]:
         monkeypatch.delitem(sys.modules, name, raising=False)
-    spec = importlib.util.spec_from_file_location("sections", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return importlib.import_module("mcube.sections")
 
 
 @pytest.fixture

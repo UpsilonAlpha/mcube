@@ -1,36 +1,39 @@
 #!/usr/bin/env python
-"""Is 10 ns different from 100 ns? Answer it from trajectories we already have.
+"""Has an md run converged? Answer it from the trajectory already on disk.
 
-The question (user, 2026-11-06): before spending ~7 h of H100 on a fresh 100 ns
-production run, check whether the structure is still changing between 10 ns and
-100 ns. If a 10 ns window already gives the same RMSF profile and the same
-thermodynamic state as the full 100 ns, the equilibration we have is enough and
-the production run buys nothing.
+Before spending a fresh production run, check whether the structure is still
+changing: if an early window already gives the same RMSF profile and the same
+thermodynamic state as the whole trajectory, the equilibration in hand is enough
+and the longer run buys nothing. Windows are frame FRACTIONS of the trajectory
+given, so this does not need to know how long it is.
 
 What it measures, per run:
 
   RMSD(t)        protein CA, superposed on frame 0. Reported as block means, so
                  a plateau is visible rather than inferred from a single number.
   RMSF           per-residue fluctuation about the window mean, computed on
-                 several windows of the SAME trajectory:
-                   0-10 ns, 0-100 ns, 10-100 ns, and two independent halves.
-                 Two numbers decide convergence - the Pearson r between a
-                 window's profile and the full one (does 10 ns rank the mobile
-                 residues the same way?) and the ratio of their mean RMSF (does
-                 10 ns UNDERSTATE the motion, which is the usual failure?).
-  site RMSF      the same, restricted to the residues this project argues about,
-                 because a global profile can converge while the site has not.
+                 several windows of the SAME trajectory: the first 10%, the
+                 first and last halves, and the last 90%. Two numbers decide
+                 convergence - the Pearson r between a window's profile and the
+                 full one (does the short window rank the mobile residues the
+                 same way?) and the ratio of their mean RMSF (does it
+                 UNDERSTATE the motion, which is the usual failure?).
+  site RMSF      the same, restricted to the residues named by
+                 `--site-residues`, because a global profile can converge while
+                 the site of interest has not. Omit it and the section is
+                 skipped: no residue is special to this tool.
   T, P, E        from `nvtsim.csv` / `nptsim.csv`: mean, SD and drift (last
                  decile minus first decile) over the same windows. An NVT run
                  has no meaningful pressure; it is read from the NPT phase.
 
-Usage:  python convergence.py RUN_DIR [RUN_DIR ...]
+Usage:  mcube convergence RUN_DIR [RUN_DIR ...] [--site-residues 42,57,61]
 
 Each RUN_DIR is an `md_*_results` directory. Everything is printed; nothing is
 written, so this cannot damage a result or consume quota.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import math
 import sys
@@ -38,8 +41,8 @@ from pathlib import Path
 
 # The md stage writes its topology as .cif for some runs and .pdb for others,
 # and mcube's own MD_TRAJECTORIES constant lists only the .pdb spellings - which
-# is why `salvage_results` cannot find a trajectory pair for the wt100/prod100
-# runs at all. Try every combination rather than assume one (¶225).
+# is why `salvage_results` cannot find a trajectory pair for some runs at all.
+# Try every combination rather than assume one.
 TRAJ_PAIRS = tuple(
     (traj, top)
     for traj in ("NVTtrajectory_imaged.dcd", "NVTtrajectory.dcd")
@@ -47,8 +50,10 @@ TRAJ_PAIRS = tuple(
                 "NVTtrajectory_lastframe.pdb", "NVTtrajectory_lastframe.cif")
 )
 
-# The residues this project's argument turns on, in project numbering.
-SITE_RESIDUES = (88, 90, 92, 93, 164, 186, 225, 226)
+# No residue is special to this tool: the site residues come from
+# `--site-residues`, in the numbering of the structure given, and the site
+# section is skipped when none are named. A project that always wants the same
+# ones pins them in its own wrapper (see `docs/csr/convergence.py`).
 
 
 def find_traj(d: Path):
@@ -110,7 +115,14 @@ def csv_stats(path: Path, keys=("Temperature (K)", "Box Volume (nm^3)",
     return out
 
 
-def report(d: Path):
+def parse_residues(text):
+    """`--site-residues` as a tuple of ints, or () when nothing was named."""
+    if not text:
+        return ()
+    return tuple(int(tok) for tok in str(text).replace(",", " ").split())
+
+
+def report(d: Path, site_residues=()):
     import mdtraj as mdt
 
     print("=" * 78)
@@ -145,8 +157,9 @@ def report(d: Path):
     # Windows are expressed as frame fractions so this works whatever the
     # trajectory length or sampling interval is.
     full = rmsf(t, ca)
-    site_sel = t.topology.select(
-        "name CA and resid " + " ".join(str(r - 1) for r in SITE_RESIDUES))
+    site_sel = (t.topology.select(
+        "name CA and resid " + " ".join(str(r - 1) for r in site_residues))
+        if site_residues else [])
     windows = {
         "first 10%": (0.0, 0.10),
         "first 50%": (0.0, 0.50),
@@ -170,9 +183,12 @@ def report(d: Path):
         i1 = max(int(0.10 * t.n_frames), 2)
         ws = rmsf(t[0:i1], site_sel)
         print("  site residues (CA RMSF, A): " +
-              "  ".join(f"{r}:{v:.2f}" for r, v in zip(SITE_RESIDUES, fs)))
+              "  ".join(f"{r}:{v:.2f}" for r, v in zip(site_residues, fs)))
         print("    same, first 10% only:     " +
-              "  ".join(f"{r}:{v:.2f}" for r, v in zip(SITE_RESIDUES, ws)))
+              "  ".join(f"{r}:{v:.2f}" for r, v in zip(site_residues, ws)))
+    elif site_residues:
+        print(f"  site residues {site_residues}: no CA matched them in this "
+              f"topology, so the site section is empty")
 
     # --- thermodynamic state ------------------------------------------------
     for name in ("nvtsim.csv", "nptsim.csv"):
@@ -187,21 +203,35 @@ def report(d: Path):
             print(f"    {k:28s} mean {mean:12.3f}  sd {sd:9.3f}  drift {drift:+.3f}")
 
 
-def main(argv):
-    if len(argv) < 2:
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("run_dirs", nargs="*", help="`md_*_results` directories")
+    parser.add_argument("--site-residues", default=None,
+                        help="residue numbers whose CA RMSF to report separately, "
+                             "in the numbering of the structure (comma- or "
+                             "space-separated). Omitted: no site section")
+    args = parser.parse_args(argv)
+    if not args.run_dirs:
         print(__doc__)
         return 2
-    for a in argv[1:]:
+
+    site = parse_residues(args.site_residues)
+    print("[INFO] site residues: %s (%s)"
+          % (", ".join(str(r) for r in site) or "none",
+             "--site-residues" if args.site_residues else
+             "not given, so the site section is skipped"))
+
+    for a in args.run_dirs:
         d = Path(a)
         if not d.is_dir():
             print(f"{a}: not a directory")
             continue
         try:
-            report(d)
+            report(d, site)
         except Exception as exc:                     # keep going across runs
             print(f"  FAILED: {type(exc).__name__}: {exc}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(main())

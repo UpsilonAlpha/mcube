@@ -1,7 +1,13 @@
-"""Add calculations from site.yaml to config.yaml, checking every selector first.
+"""Add calculations from a site file to config.yaml, checking every selector first.
 
-    python sections.py site.yaml <name> [<name> ...]
-    python sections.py site.yaml --list
+    mcube sections site.yaml <name> [<name> ...]
+    mcube sections site.yaml --list
+
+Nothing here knows which protein it is: the sections, the selectors and the
+structures all come from the site file given on the command line, so one tool
+serves every project. A project that types a longer path by hand can keep a
+one-line forwarding wrapper beside its own site file (see `docs/csr/sections.py`)
+and the invocation it has always typed keeps working.
 
 Replaces the one-off `mk_*.py` scripts: a new calculation is a few lines of YAML
 in site.yaml rather than a new Python file. Each named section is written to
@@ -20,13 +26,13 @@ a calculation used and that place is checked here. Paths are read against the
 config's directory, as mcube reads them.
 
 Two optional blocks beside `stage` and `inputs` keep a new calculation from
-needing a hand-written launcher, which is what every `docs/csr/*.sh` was and
-why they kept diverging:
+needing a hand-written launcher, which is what the per-run shell scripts this
+replaced were, and why they kept diverging:
 
     require:                    # refused before anything is written
       unset: [restraints, opt_constraints, constraints]
       equals: {charge: 2, rigid_water: false}
-      same_as: {section: aspdft, except: [qm_engine, dft_basis, opt_maxiter]}
+      same_as: {section: ref, except: [qm_engine, dft_basis, opt_maxiter]}
     submit: {cores: 8, mem: 16G, time: "24:00:00", partition: general}
 
 `unset` names keys that must be absent or falsy, `equals` keys that must hold a
@@ -67,8 +73,6 @@ import textwrap
 from pathlib import Path
 
 import yaml
-
-from mcube.preprocess import _locked
 
 # `restraints` belongs in this list and was missing until ¶128: an `md` section
 # whose only selectors are in its restraint list printed `0 selectors checked`
@@ -342,6 +346,11 @@ def sbatch_command(name, section, stage, submit, runner):
 
 
 def main(site_file, names, submit=False, dry_run=False):
+    # Imported here, not at module scope, so that `--help` and a usage error do
+    # not need ASH/OpenMM importable - but every real invocation still does,
+    # before anything is written, which is where that failure belongs.
+    from .preprocess import _locked
+
     spec = yaml.safe_load(open(site_file))
     available = spec.get("sections") or {}
     if not names or names == ["--list"]:
@@ -481,13 +490,25 @@ def main(site_file, names, submit=False, dry_run=False):
                   or "sbatch produced no stdout - check the error output")
 
 
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
+def cli(argv=None):
+    """`mcube sections` and the old `python sections.py ...` are this function.
+
+    Deliberately the same hand-rolled parsing the script always had, so the
+    command lines typed on a login node keep their exact behaviour: flags in any
+    position, `--list` either as a flag or in place of a name, and the module
+    docstring as the usage message when there is nothing to do.
+    """
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv:
         raise SystemExit(__doc__)
-    argv = sys.argv[1:]
     do_submit = "--submit" in argv
     dry = "--dry-run" in argv
     rest = [a for a in argv if a in ("--list",) or not a.startswith("--")]
     if not rest:
         raise SystemExit(__doc__)
     main(rest[0], rest[1:], submit=do_submit, dry_run=dry)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(cli())

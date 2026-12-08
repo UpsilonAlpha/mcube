@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import os
+import sys
 
 
 # Thread placement has to be in the environment before ASH, OpenMM or xTB start,
@@ -209,8 +210,51 @@ def build_parser():
     p5.add_argument("--redraw", action="store_true")
     p5.add_argument("--qmmm", action="store_true")
 
+    # =========================================================
+    # GATES
+    # =========================================================
+    # Not stages: they compute nothing and write nothing to a results record.
+    # Each one checks a condition that has no symptom in a stage's output - a
+    # selector that does not resolve, a region that changed between the run that
+    # produced a structure and the run that consumes it, a NEB endpoint pair
+    # that differs outside the active region, a trajectory that has not settled.
+    #
+    # They take their own options rather than mcube's, because each is also run
+    # by hand with a long tail of flags and splitting that parsing in two is how
+    # two parsers come to disagree. So `main` hands everything after the gate's
+    # name to the gate's own parser WITHOUT parsing it here, and
+    # `mcube <gate> --help` is the gate's own help. They are registered here
+    # anyway so that `mcube --help` lists them and an unknown subcommand is
+    # still an error; GATES maps the name to the module and entry point.
+    for name, helptext in (
+            ("sections",
+             "Add calculations from a site file to config.yaml, checking every "
+             "selector first"),
+            ("region-check",
+             "Does each section run the QM/active region of the section that "
+             "produced its structure?"),
+            ("frozen-check",
+             "Do two NEB endpoints differ ONLY inside the active region?"),
+            ("convergence",
+             "Has an md run settled? RMSD/RMSF windows and thermodynamic drift"),
+    ):
+        gate = subparsers.add_parser(name, help=helptext, add_help=False)
+        gate.add_argument("args", nargs="*",
+                          help="passed to the gate's own parser; "
+                               "`mcube %s --help` prints it" % name)
 
     return parser
+
+
+# subcommand -> (module in this package, entry point taking an argv list and
+# returning an exit code). Hyphenated names cannot be module names, which is the
+# other reason these are not dispatched by `import_module(args.command)`.
+GATES = {
+    "sections": ("sections", "cli"),
+    "region-check": ("region_check", "main"),
+    "frozen-check": ("frozen_check", "main"),
+    "convergence": ("convergence", "main"),
+}
 
 
 
@@ -260,7 +304,25 @@ def confirm_produced(stage: str, result) -> None:
         "exiting non-zero so the job is not recorded as a success.")
 
 
+def run_gate(name: str, argv) -> int:
+    """Run a gate with its own parser. Its exit code IS its answer."""
+    module_name, entry = GATES[name]
+    gate = importlib.import_module("." + module_name, package=__package__)
+    return getattr(gate, entry)(list(argv)) or 0
+
+
 def main():
+    # A gate is dispatched before argparse touches the command line, because
+    # argparse would eat `--help` and any flag it happens to share a name with
+    # before the gate's own parser ever saw it. The gate is still in the
+    # subparser table, so `mcube --help` lists it.
+    argv = sys.argv[1:]
+    if argv and argv[0] in GATES:
+        # Not a stage: no results record, so `confirm_produced` does not apply.
+        # Exiting with the gate's code is the whole point - a gate whose failure
+        # does not fail the job is not a gate.
+        raise SystemExit(run_gate(argv[0], argv[1:]))
+
     parser = build_parser()
     args = parser.parse_args()
 

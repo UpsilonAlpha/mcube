@@ -16,16 +16,17 @@ import types
 import pytest
 
 yaml = pytest.importorskip("yaml")
-pytest.importorskip("openmm", reason="preprocess reads structures through OpenMM")
+pytest.importorskip("openmm", reason="sections.main imports mcube.preprocess")
 
-# sections.py uses mcube.preprocess for the config lock, and that imports ASH at
-# module scope; nothing here calls into it. Same stub as tests/test_umbrella.py.
+# sections.main() imports mcube.preprocess for the config lock, and that imports
+# ASH at module scope; nothing here calls into it. Same stub as test_umbrella.py.
 ASH_NAMES = ("Fragment", "OpenMM_Modeller", "small_molecule_parameterizer",
              "merge_pdb_files")
 
 from pathlib import Path  # noqa: E402
 
-SCRIPT = Path(__file__).resolve().parents[1] / "docs" / "csr" / "sections.py"
+# The gate lives in the package now (`mcube sections`); `docs/csr/sections.py`
+# is a forwarding wrapper. Importing the package module is what both paths run.
 
 # One zinc and one histidine nitrogen: enough for a selector to resolve or not.
 PDB = ("HETATM    1 ZN   ZN  B   1       0.000   0.000   0.000\n"
@@ -40,10 +41,7 @@ def mod(monkeypatch):
     monkeypatch.setitem(sys.modules, "ash", stub)
     for name in [m for m in sys.modules if m == "mcube" or m.startswith("mcube.")]:
         monkeypatch.delitem(sys.modules, name, raising=False)
-    spec = importlib.util.spec_from_file_location("sections", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return importlib.import_module("mcube.sections")
 
 
 @pytest.fixture
@@ -202,7 +200,9 @@ class TestRestraintSelectorsAreChecked:
             "pdb_file": "md_results/last.pdb",
             "restraints": [["B:1:ZN", "A:88:NE2", 2.2]]}}})
         mod.main(file, ["sub"])
-        assert "2 selectors checked" in capsys.readouterr().out
+        # The report names what it checked rather than counting it (the
+        # `selectors` row), so this is the two-selector restraint pair resolving.
+        assert "2 checked, every one resolved" in capsys.readouterr().out
 
 class TestADoubledStagePrefix:
     """`sp_qmmm_ref` under `stage: sp` is written as `sp_sp_qmmm_ref`, while
