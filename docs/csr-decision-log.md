@@ -26153,6 +26153,93 @@ unconditional handoff gate, whose exit code 1 is now covered by a test and so is
 usable inside `run.slurm`. Turning it on per arm means editing `site.yaml`, which
 this entry does not do.
 
+¶392 - `ringopen_d` IS SUBMITTED (34328151), and the gate refused my first attempt
+================================================================================
+
+The user, 2026-12-08: *"Submit it"*, answering ¶390's open question. Done.
+
+    submit: sbatch -J ringopen_d -p general --cpus-per-task=8 --mem=32G \
+            -t 24:00:00 .../run.slurm scan scan_ringopen_d
+    Submitted batch job 34328151
+    34328151   general ringopen uquadhik PD       0:00      1 (None)
+
+## THE FIRST ATTEMPT FAILED, AND THAT IS THE ENTRY
+
+I ran it as `sections.py site.yaml scan_ringopen_d --submit` and got
+
+    not in /scratch/user/uquadhik/mcube/docs/csr/site.yaml: scan_ringopen_d
+    EXIT=1
+
+**`sections.py` takes the section KEY, `ringopen_d`. Nothing in its own output
+ever shows you that string.** Three places print the OTHER name:
+
+  * the report's own heading and verdict line - `scan_ringopen_d` and
+    `scan_ringopen_d            WRITTEN`;
+  * the `sbatch` line's trailing argument, `run.slurm scan scan_ringopen_d`,
+    which is the **output directory** (`protdft/scan_ringopen_d/`);
+  * ¶390's own record of the passing dry run, which quoted the report verbatim:
+    *"Every check above passed for: scan_ringopen_d"*.
+
+So the record of the measurement carried the name that does NOT work, and I
+typed it back in. The only place the usable name appears is the `--list` table,
+whose first column is the key and whose second is the stage:
+
+    ringopen_d     scan   protdft/qmmm_attackmin_w/QM_MM_optimized.pdb
+
+**This is a report bug, not an operator bug, and it is the same class as ¶391's
+item 3**: a gate whose printed provenance disagrees with the input it demands.
+`<stage>_<name>` is the right label for an output directory and the wrong label
+for a section. **Before quoting a tool's report back to it, check the report
+prints an argument and not a derived name.**
+
+Two things make this cheap rather than costly. The gate **refused and wrote
+nothing** - `config.yaml` stayed at 279,726 bytes / Dec 7 14:42, verified
+against `/scratch/user/uquadhik/cc1208cfg.bak` taken minutes earlier. And
+nothing was reading it: `squeue` showed only the code-server `sys/dash` job
+34318573, no compute job.
+
+## WHAT THE PASSING RUN PROVES, WHICH IS WHAT ¶387 PROMISED
+
+Two checks are load-bearing and both printed:
+
+  * `qm_residues` resolved **WITH `'D': {2550: 'HOH'}`** - the **132-atom**
+    region, so this surface is `ringopen_h`'s and ¶207's two-surfaces rule is
+    satisfied. Its i2=0 row is therefore the stepwise path whose points
+    `hbar00`/`hbar08`-`hbar11` already carry def2-SVP energies.
+  * `same_as ringopen_h` - **13 keys compared, 4 differ: `atoms2`, `end2`,
+    `monitor`, `points2`; declared in `except`: the same four.** ¶387's design
+    claim (identical columns, so row i2=0 is a control and the row maxima are
+    comparable) is now CHECKED and not asserted.
+
+Also printed: 13 selectors, every one resolved in the 47,979-atom structure;
+`charge = 2` holds; `rigid_water = False` holds; `resume: true`.
+
+## THE RESOURCES ARE A GUESS, AND THE DEBT IS ¶338's
+
+96 points, 8 cores, 32 GB, 24 h. **The ~13 h I quoted is an ESTIMATE from
+`ringopen_i`'s GFN2 cost per point, not a measurement of this section**, and
+¶338's standing debt says so for `saddle1`'s 128 GB too. `resume: true` means a
+walltime overrun costs a resubmission and not the work - but ¶7's rule applies:
+**scan resume is purely POSITIONAL** (`scan.py:265,277-279`), so `points: 12` and
+`points2: 8` must never change on a resume.
+
+**When it ends, read `sacct -j 34328151 --format=JobID,MaxRSS,State,Elapsed`**
+before asking for anything else, so the next request is a measurement.
+
+## WHAT THIS DOES NOT SETTLE
+
+The 132-vs-129 handoff, unchanged from ¶389 and ¶390. `region_check --strict`
+reports `[OK] ringopen_d <- qmmm_attackmin_w` and `[OK] saddle2 <-
+scan_ringopen` only because the two read **different producers today**. The
+moment `saddle2`'s `pdb_file` is repointed at a `ringopen_d` grid point - what
+¶389 says that section waits for - the producer is 132 against `saddle2`'s 129
+and region_check WILL fail it. **Option (a) stands**: re-minimise the winning
+geometry at 129 before `saddle2`, per ¶317 - fix a region FAIL at the
+CONSUMER's region, never by widening the consumer.
+
+Nothing else was submitted. `stash@{0}` "cc1208" is still on Bunya, and the
+pre-submit `config.yaml` is at `/scratch/user/uquadhik/cc1208cfg.bak`.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

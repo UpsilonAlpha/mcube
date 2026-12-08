@@ -1471,6 +1471,19 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  resolved **WITH `D:2550:HOH`**, i.e. 132. ¶387's design claim -
                  identical columns, so row i2=0 is a control and the row maxima
                  are comparable - is now CHECKED rather than asserted
+      queued     **¶392: SUBMITTED on the user's instruction - job
+                 **34328151**, `PD` on `general`, 8 cores / 32 GB / 24 h.
+                 Both load-bearing checks printed: `qm_residues` WITH
+                 `D:2550:HOH` (132, so ¶207 is satisfied) and `same_as
+                 ringopen_h` differing in exactly the four `except` keys.
+                 **The ~13 h is an ESTIMATE from `ringopen_i`, not a
+                 measurement** - read `sacct -j 34328151
+                 --format=JobID,MaxRSS,State,Elapsed` when it ends (¶338's
+                 debt). `resume: true`, so `points`/`points2` must NEVER change
+                 on a resubmission. **My first attempt was refused**: the gate
+                 takes `ringopen_d`, while its own report and sbatch line read
+                 `scan_ringopen_d`, the output directory - exit 1 and
+                 `config.yaml` untouched
       bunya      **¶390: CARRIED ACROSS, AND NOT BY HAND. Bunya is at
                  `c8f2ef9` and `ringopen_d` IS THERE** - proved by the gate
                  resolving `scan_ringopen_d` out of
@@ -2007,6 +2020,7 @@ Two structural results and a methods paper.
 | Running a command in the browser shell | do **not** type it: put it in an editor tab and use ctrl+shift+p → "Terminal: Run Selected Text In Active Terminal", which writes the selection into the pty with real Enters and no truncation. Typed newlines are not Enter, and long typed payloads truncate silently. Write the script without quotes, braces or parentheses, because monaco auto-pairs them |
 | The browser shell **blocks** while a command runs | typing the next command sends it to the running command's stdin. Wait for the output file |
 | Scratch | 269/300 GB and 655k/1M inodes on 2026-11-03, after ten redundant `.dcd` files were deleted (6 GB). Both have headroom now; the inode count had been the tighter one at 889k |
+| **A gate's report may print a name you cannot pass back to it** | `sections.py` takes the section KEY (`ringopen_d`), but its heading, its `WRITTEN` verdict and its `sbatch` line all read `scan_ringopen_d` - `<stage>_<name>`, the OUTPUT DIRECTORY. Passing that back gives `not in site.yaml: scan_ringopen_d` and exit 1. Only `--list`'s first column is the usable name (¶392) |
 | Local tests | `PYTHONPATH=src <mcube-test python> -m pytest -q tests`; MDAnalysis-gated tests only run in the ASH env on Bunya |
 | Reading the GPU queue | `sinfo -p gpu_cuda` showing `mix-` is **PLANNED**, not draining: Slurm is holding those nodes for a higher-priority pending job, which is why a job can sit at reason `Priority` while the partition looks idle. `scontrol show node <n>` prints the real state. `drain$` is a genuinely unavailable node |
 | **`resume: true` + a killed run in the same output directory** | resumes the **dead run's system**, because a state file carries its own particle count. 31738904 built the right 47,979-atom system then died on `Called setPositions() on a Context with the wrong number of positions`, loading the cancelled 34,311-atom run's `OpenMM_MD_state.xml`. Clear `protdft/<section>/` before the first batch of anything with `resume` pre-set. Loud, but the message names positions, not the state file's provenance (¶199) |
