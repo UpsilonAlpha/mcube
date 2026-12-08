@@ -26028,6 +26028,131 @@ any gate); and resizing the pane, which the user flagged as pointless.
 it before the first keystroke, not after the third failure.** The pointer to it
 sits in the file this log's own resources anchor cites.
 
+¶391 - the four gates are `mcube` subcommands now, and TWO OF THEM WERE NOT GENERIC
+================================================================================
+
+The user, 2026-12-08: *"get a subagent to ensure mcube is a general package, not
+project specific - move project specific things to project specific folders like
+csr"*, after *"just make sure mcube remains config driven and reusable and
+generalizable so you don't have to repeat work across projects"*.
+
+Done, with tests. **And the audit that prompted it was wrong about half its
+subject**, which is the part worth recording.
+
+## THE CLAIM THAT WAS WRONG
+
+¶389's generality check said the four gates - `sections.py` (493 lines),
+`region_check.py` (256), `frozen_check.py` (207), `convergence.py` (207) - each
+carried "one or zero project-specific mentions, all of them docstring prose".
+**That held for `sections.py` and `frozen_check.py` only.** Verified against
+`c8f2ef9`:
+
+  * **`convergence.py` was project-specific in LIVE CODE.**
+    `SITE_RESIDUES = (88, 90, 92, 93, 164, 186, 225, 226)` at line 51, read at
+    lines 149, 173 and 175 - line 149 builds the mdtraj selection itself
+    (`"name CA and resid " + ...`). **Run against any other protein it would
+    have silently reported the RMSF of whatever residues sat at those
+    indices**, with no error and a plausible-looking table. That is the exact
+    class of defect the refactor was for, and a grep for prose would never have
+    found it.
+  * **`region_check.py` was coupled in code and in OUTPUT.**
+    `OUTPUT_DIR = re.compile(r"(?:^|/)protdft/([a-z]+_[A-Za-z0-9_]+)/")` at line
+    87 - a compiled regex, not a comment, and `protdft` is the CSR run layout
+    written by `docs/csr/run.slurm`, not by mcube. Three `D###` citations were
+    also in text the gate PRINTS.
+
+**The lesson, and it is the same shape as ¶388's:** a generality audit done by
+grepping for project NAMES misses a project CONSTANT, because a residue number
+is not a name. The reliable test is not "does this file mention CSR" but "would
+this file give a wrong answer, silently, on a different protein". `convergence.py`
+passes the first test and fails the second.
+
+## WHAT MOVED, AND WHAT STILL WORKS
+
+Four modules into `src/mcube/`, registered in `cli.py`'s subparser table:
+
+    mcube sections site.yaml <name>... [--list|--dry-run|--submit]
+    mcube region-check site.yaml [--strict] [--only S] [--outputs DIR]
+    mcube frozen-check REACTANT.pdb PRODUCT.pdb [--actatoms F] [--origin ...]
+    mcube convergence RUN_DIR... [--site-residues 88,90]
+
+**The hand-run commands this project types on Bunya are unchanged**, through
+23-35 line wrappers left at the old paths that forward argv and exit code.
+Verified against the pre-move files in a detached worktree: `--dry-run` passing,
+`--dry-run` failing a gate, and `--list` are all **byte-identical** with matching
+exit codes. `region-check` gained one declared line
+(`[INFO] producing-run directory: protdft (default)`) and lost the D-number
+citations from its advice paragraph; no verdict or exit code changed. So
+`site.yaml:2075`/`:2165` and `docs/csr/gates.md` need no edit.
+
+The project default moved OUT of the package and INTO the wrapper:
+`docs/csr/convergence.py` pins `--site-residues 88,90,92,93,164,186,225,226`, so
+`convergence.sh` and `conv_relax10.sh` keep reporting the same site while the
+package no longer knows what a site is.
+
+## THE TEST SUITE DOES COMPLETE, AND THE RECORD SAYING OTHERWISE WAS STALE
+
+Carried as outstanding debt: "the full mcube test suite has never completed".
+**False.** Run independently, not taken from the subagent's report:
+
+    PYTHONPATH="src;." pytest tests/ -q
+    869 passed, 8 skipped, 14 warnings in 131.31s
+
+`tests/test_gates.py` is new - 52 tests, needing only PyYAML, no structure file
+added to the repo. It covers what ¶390 depended on by inspection: `unset`,
+`equals` (including `0` not satisfying `False`), unknown `require` keys refused,
+and **`same_as` catching a differing `qm_residues`** - the 132-vs-129 trap -
+plus `region-check` failing strict on a frozen stage and passing it on a
+declared difference, and all four `frozen-check` exit codes.
+
+One pre-existing test was repaired, and it was genuinely stale rather than
+silenced: `test_the_distance_is_not_mistaken_for_a_selector` asserted
+`"2 selectors checked"`, which the report stopped printing at **`5a14fef`** when
+it was rewritten to name its checks instead of counting them. The code prints
+`%d checked, every one resolved in that structure` (`sections.py:304`) - which is
+the wording ¶390 read out of the live gate on Bunya hours earlier.
+
+## FOUR THINGS LEFT AS DECISIONS, NOT GUESSED
+
+  1. `cli.py:206` `--metals` defaults to `["ZN"]` and feeds a real selection at
+     `postprocess.py:750`, while the coordination path beside it already reads
+     `preprocess.inputs.metals`. Fixing it changes the network plot for any run
+     that relied on the default, and verifying it needs a trajectory fixture the
+     suite lacks. **Its own change.**
+  2. `sections.py:340` partition default `"general"` and `:458`
+     `runner = <site dir>/run.slurm` are Bunya-shaped. Every current site file
+     depends on both. **Leave until a second project needs another scheduler.**
+  3. `region_check` resolves inherited keys against `qmmm.inputs`, while
+     `sections.resolved_inputs` uses `<stage>.inputs`. `neb.py:157`,
+     `ts.py:117` and `scan.py:183` all take their base from
+     `load_section(config, "qmmm")`, so **region_check's model is the right
+     one** and `sections`' provenance print can mislabel a key's origin.
+     Pre-existing, affects a report and not a result - but it is the D317/D320
+     class of error.
+  4. `postprocess.py:990`'s `# adjust for your system` comment invites editing
+     the package, which is the habit this refactor is against.
+
+Two further candidates found outside the brief: `docs/csr/traj_frame.py` (107
+lines, zero project terms) and `docs/csr/strip_water.py` (110, generic code with
+a `--metal=B:1:ZN` default). Neither moved.
+
+## AND ¶316's NEVER-MADE `require` KEY IS NOW ~40 LINES AWAY
+
+With everything in one package, "the section that produced this file must have
+run the same `qm_residues`" needs four touches: accept the key in
+`check_require`'s unknown-key set (`sections.py:188`); resolve the producer via
+`region_check.producing_section`, now an intra-package import; read its
+effective region via `region_check.effective`, for which `sections.main` already
+holds both `given` and `written`; and route `--outputs` into `sections`.
+
+**The cost is the blast radius, not the code.** Unconditional, it would refuse to
+write existing arms whose producer differs deliberately - which is why
+`region_check` was a separate reporting script in the first place. Opt-in per
+section, default off, with `mcube region-check --strict` left as the
+unconditional handoff gate, whose exit code 1 is now covered by a test and so is
+usable inside `run.slurm`. Turning it on per arm means editing `site.yaml`, which
+this entry does not do.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
