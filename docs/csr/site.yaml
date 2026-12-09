@@ -548,6 +548,50 @@ qm_regions:
     A: {88: HIS, 164: HIS, 92: ASP, 225: ASN, 90: ARG, 226: LYS, 186: SER}
     D: {2550: HOH}
 
+  # ¶395: `*qmreg_michrks_w` MINUS Arg90 and Lys226, so the four cations
+  # around the site are all in MM and the set can be decomposed by charge
+  # deletion as ONE measurement. This is ¶190's decision - the user's, 2026-11-02
+  # - applied to the Michaelis lineage at last. ¶190 wrote `charge: 0` onto nine
+  # sections of the PRODUCT lineage (`prodqm`, `wtqm`, `pstep*`, `psaddle*`,
+  # `recombine`, `expel`, `prodopt`); ¶191 then killed that lineage - the substrate
+  # dissociated - and nothing in the live `michrk*` family ever received it.
+  #
+  # **Charge deletion cannot reach a residue that is already quantum.**
+  # Electrostatic embedding has already taken its MM charges away, and
+  # `zero_charges_qm_only` refuses it by name (¶153, and `qmmm.charge_deletion`
+  # raises). Arg90 and Lys226 are in `*qmreg_michrks_w`, so of the four cations
+  # ¶190 could only ever measure **Gln93 (-0.87) and Arg229 (+44.34)** - and the
+  # two the thesis is about were unreachable. This region is the only way to
+  # reach them, and ¶190 forbids the obvious shortcut: *"a table with two
+  # residues done by deletion and two by a parallel all-MM model is not one
+  # measurement"*. So all four are decomposed here or none is.
+  #
+  # **`charge: 0`, written on every section that names this region and never
+  # inherited** (¶190; ¶152 is the entry where an inherited charge converged an
+  # SCF on the wrong species while looking entirely normal): Zn(2+) +2,
+  # Asp92 -1, hydroxide-or-amine -1, ligand 0, Asn225 0, His88 0, His164 0,
+  # Ser186 0, HOH 0 = **0**. The total is invariant along the H03 coordinate, by
+  # the same arithmetic `ringopen_d` states: a neutral O01-H leaving makes O01
+  # anionic, and arriving on an anionic N1x makes a neutral amine. 0 at both ends.
+  #
+  # **Energies on this region are comparable with NOTHING on
+  # `*qmreg_michrks_w` (132) or `*qmreg_michrks` (129)** - ¶207, two different
+  # QM subsystems and so two different Hamiltonians, and a water alone is ~-76
+  # Hartree. Only differences **within** this region's own matched pairs mean
+  # anything. That is exactly what a charge-deletion decomposition is, so the
+  # restriction costs this measurement nothing - but `cd*_ref` must never be
+  # subtracted from `hbar00` or `dbar0*`.
+  #
+  # Boundary: removing Arg90 drops a residue that was already flanked by MM
+  # (89 and 91 are MM, so 88 and 92 keep the link atoms they had). Removing
+  # Lys226 cuts the 225-226 peptide bond, which is one new ordinary boundary
+  # handled by `excludeboundaryatomlist` exactly as the 224-225 one already is.
+  michaelis_s_w: &qmreg_michs_w
+    B: {1: ZN}
+    C: {2: OH, 1: mer}
+    A: {88: HIS, 164: HIS, 92: ASP, 225: ASN, 186: SER}
+    D: {2550: HOH}
+
 sections:
 
   # ¶42. Each of these is an optimisation only; score the result with a
@@ -5186,6 +5230,275 @@ sections:
       qm_residues: *qmreg_michrks_w
       charge: 2
       rigid_water: false
+
+  # ======================================================================
+  # ¶395 - THE WINNING ROUTE PRICED AT def2-SVP, AND THE FOUR CATIONS
+  # DECOMPOSED ALONG IT. (user, 2026-12-10: *"Run the def2-SVP singlepoints and
+  # charge deletion - simultaneously if possible"*)
+  #
+  # `ringopen_d` (34328151, 16:47:04, ¶394) found the route: **the proton goes
+  # BEFORE the cleavage.** Down the i1=0 column, with C4x-N1x held at 1.4861 A
+  # and the ring intact, H03-N1x reads 2.465, 2.525, 2.564, **1.130** - the
+  # proton crosses inside the single i2=2 -> i2=3 step - and the column runs
+  #
+  #     i2 =      0      1       2       3      4      5     6     7
+  #     rel   0.000  3.723  17.812  20.599 15.443 11.003 7.786 5.975   (GFN2)
+  #
+  # all eight converged, maximum at **i2=3, +20.599**, after which the i2=3 row
+  # falls monotonically to -13.577 with no interior maximum. Cleaving first costs
+  # **>=42.311** on the same grid (and +60.318 at def2-SVP, ¶384).
+  #
+  # Two jobs, and they are independent, so they run at once.
+  #
+  # ---- Arm A: `dbar01`/`dbar02`/`dbar03`, the def2-SVP column ----
+  #
+  # ¶353's pre-registered item 4, in its own words: *"Nothing from this grid is
+  # a quotable barrier. It is GFN2... the row it nominates then needs def2-SVP
+  # `sp` points like `hbar*`"*. This is that. ¶384 measured GFN2 understating
+  # THIS surface by **12.4 kcal/mol** at i1=9 (+47.881 against def2-SVP's
+  # +60.318) and ¶379 puts its error on this system at 0.3-14.5, so the entire
+  # protonation-first conclusion currently rests on 20.599 < 42.311 at a level
+  # known to be that far out. Three points, not one: the column has to be scored
+  # where the maximum could move, and ¶378's rule is that a DFT barrier may only
+  # be read from a grid scored at DFT.
+  #
+  # **The reference is `hbar00`, already paid for** (34300454). ¶393 measured
+  # `ringopen_d`'s and `ringopen_h`'s (0,0) points agreeing to **3.1e-7 Eh**
+  # (-444.86333606 against -444.86333575), which is the one geometry the two
+  # sections share, so `hbar00` + these three is a four-point def2-SVP column on
+  # one surface. Re-running (0,0) would be a duplicate measurement (¶342).
+  #
+  # ---- Arm B: `cd0_*`/`cd3_*`, the charge-deletion decomposition ----
+  #
+  # The test of the project's central hypothesis (¶107): that Arg90 and Lys226
+  # between them supply the +2 the absent Zn2 would have carried. ¶190 chose the
+  # method and named the condition this arm finally satisfies: *"the deletions
+  # still have to be run **at both ends of the reaction coordinate**: an absolute
+  # QM-MM interaction at one geometry is not a catalytic contribution, which is
+  # the error Arg229's +44.34 would be if quoted as one."* Leg 2 now has both
+  # ends - `scan_00_00.pdb` the reactant and `scan_03_00.pdb` the maximum - so
+  # the condition is met for the first time.
+  #
+  # **`zero_charges_qm_only`, NOT `zero_charges`**, and `qmmm.py:266-275` is
+  # explicit about why: `zero_charges` removes the residue from the MM-MM
+  # electrostatics too, so its difference carries an MM environment term that has
+  # changed between two structures for reasons unrelated to the chemistry.
+  # `zero_charges_qm_only` touches only the point charges the QM code sees, which
+  # is Mulholland's quantity and *"the one that survives being differenced
+  # between structures along a reaction coordinate"*. This arm differences
+  # between structures, so it is the only admissible key, and `zero_charges` is
+  # named in every `require.unset` here to stop the other one being set by hand.
+  #
+  # Four residues, individually rather than as one set, which is where this
+  # departs from ¶190's wording and the reason is a measured one:
+  # `arg90-and-lys226-act-at-opposite-ends-of-the-site` is a `supported` node, so
+  # a set-wise deletion could read ~0 by cancellation while both contributions
+  # are large. Ten sections give every residue at both ends; the set is then the
+  # sum, to the accuracy of the QM density's response, and no single number can
+  # hide behind another.
+  #
+  # WHAT IT MEASURES, stated before it runs. For residue X,
+  #     dE(X) = [E(cd3_ref) - E(cd3_x)] - [E(cd0_ref) - E(cd0_x)]
+  # is X's electrostatic contribution to the leg-2 barrier. **Positive means X
+  # RAISES the barrier.** The hypothesis predicts Arg90 and Lys226 LOWER it
+  # (negative, and large); ¶394 predicts both read ~0, because neither is within
+  # 5 A of anything that moves on this coordinate and no anionic nitrogen is ever
+  # formed for them to stabilise. **The control is unconditional either way.**
+  #
+  # CAVEAT, which belongs in the result and not only here: deleting a point
+  # charge measures a field, so this omits the polarisation and charge transfer
+  # a QM cation would have. Lys226 salt-bridges Asp92 at 2.8-3.0 A and Asp92 is
+  # QM, so at that distance the omission is not negligible. The number is a
+  # decomposition of the classical embedding field, not of the full interaction -
+  # the standard limitation of the method, and ¶190's own alternative was
+  # computational mutagenesis for exactly this reason.
+  #
+  # Cost: 13 single points. `*bar_submit` is 64 cores / 128 G / 8 h, measured at
+  # ~26 min for 119 QM atoms; arm A is 132 atoms and arm B is 132 minus Arg90 and
+  # Lys226, so arm B is cheaper than anything in the `hbar` series. All thirteen
+  # are independent and none feeds another.
+
+  dbar01:                       # i1=0, i2=1: O01-H03 1.1317, H03-N1x 2.525 - still on the acid
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: hbar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_01_00.pdb   # +3.723 GFN2
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false
+
+  dbar02:                       # i1=0, i2=2: O01-H03 1.2931, H03-N1x 2.564 - the last point before the transfer
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: hbar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_02_00.pdb   # +17.812 GFN2
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false
+
+  dbar03:                       # i1=0, i2=3: O01-H03 1.4545, H03-N1x 1.130 - the proton has ARRIVED, ring intact
+    stage: sp
+    submit: *bar_submit
+    require:
+      same_as: {section: hbar00, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_03_00.pdb   # +20.599 GFN2, the column maximum
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false
+
+  # ---- Arm B, the reactant end: `scan_00_00.pdb`, +0.000 GFN2 ----
+
+  cd0_ref:                      # the series reference: all four cations present, in MM
+    stage: sp
+    submit: *bar_submit
+    require:
+      unset: [zero_charges, zero_charges_qm_only]
+      equals: {charge: 0, rigid_water: false}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_00_00.pdb
+      qm_residues: *qmreg_michs_w
+      charge: 0
+      rigid_water: false
+
+  cd0_r90:                      # Arg90, BBL Arg118, at the third Zn1 ligand position
+    stage: sp
+    submit: *bar_submit
+    require:
+      unset: [zero_charges]
+      same_as: {section: cd0_ref, except: [zero_charges_qm_only]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_00_00.pdb
+      qm_residues: *qmreg_michs_w
+      charge: 0
+      rigid_water: false
+      zero_charges_qm_only: [A:90]
+
+  cd0_q93:                      # Gln93, BBL 121, a Zn2 ligand position. -0.87 at ¶190's single geometry
+    stage: sp
+    submit: *bar_submit
+    require:
+      unset: [zero_charges]
+      same_as: {section: cd0_ref, except: [zero_charges_qm_only]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_00_00.pdb
+      qm_residues: *qmreg_michs_w
+      charge: 0
+      rigid_water: false
+      zero_charges_qm_only: [A:93]
+
+  cd0_k226:                     # Lys226, BBL Lys263, in the vacant Zn2 site
+    stage: sp
+    submit: *bar_submit
+    require:
+      unset: [zero_charges]
+      same_as: {section: cd0_ref, except: [zero_charges_qm_only]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_00_00.pdb
+      qm_residues: *qmreg_michs_w
+      charge: 0
+      rigid_water: false
+      zero_charges_qm_only: [A:226]
+
+  cd0_r229:                     # Arg229. +44.34 at ¶190's single geometry, which ¶190 says is not a contribution
+    stage: sp
+    submit: *bar_submit
+    require:
+      unset: [zero_charges]
+      same_as: {section: cd0_ref, except: [zero_charges_qm_only]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_00_00.pdb
+      qm_residues: *qmreg_michs_w
+      charge: 0
+      rigid_water: false
+      zero_charges_qm_only: [A:229]
+
+  # ---- Arm B, the maximum: `scan_03_00.pdb`, +20.599 GFN2, proton on N1x ----
+  #
+  # Every `cd3_*` is its `cd0_*` twin with the structure changed and nothing
+  # else, which is what makes the two ends one comparison (¶323: a comparison
+  # with a second variable changed decides nothing).
+
+  cd3_ref:
+    stage: sp
+    submit: *bar_submit
+    require:
+      unset: [zero_charges, zero_charges_qm_only]
+      same_as: {section: cd0_ref, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_03_00.pdb
+      qm_residues: *qmreg_michs_w
+      charge: 0
+      rigid_water: false
+
+  cd3_r90:
+    stage: sp
+    submit: *bar_submit
+    require:
+      unset: [zero_charges]
+      same_as: {section: cd0_r90, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_03_00.pdb
+      qm_residues: *qmreg_michs_w
+      charge: 0
+      rigid_water: false
+      zero_charges_qm_only: [A:90]
+
+  cd3_q93:
+    stage: sp
+    submit: *bar_submit
+    require:
+      unset: [zero_charges]
+      same_as: {section: cd0_q93, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_03_00.pdb
+      qm_residues: *qmreg_michs_w
+      charge: 0
+      rigid_water: false
+      zero_charges_qm_only: [A:93]
+
+  cd3_k226:
+    stage: sp
+    submit: *bar_submit
+    require:
+      unset: [zero_charges]
+      same_as: {section: cd0_k226, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_03_00.pdb
+      qm_residues: *qmreg_michs_w
+      charge: 0
+      rigid_water: false
+      zero_charges_qm_only: [A:226]
+
+  cd3_r229:
+    stage: sp
+    submit: *bar_submit
+    require:
+      unset: [zero_charges]
+      same_as: {section: cd0_r229, except: [pdb_file]}
+    inputs:
+      <<: *sp_only
+      pdb_file: protdft/scan_ringopen_d/scan_03_00.pdb
+      qm_residues: *qmreg_michs_w
+      charge: 0
+      rigid_water: false
+      zero_charges_qm_only: [A:229]
 
   # ---- The GFN2-vs-DFT cluster benchmark (P1, open since ¶9; built ¶188) ----
   #
