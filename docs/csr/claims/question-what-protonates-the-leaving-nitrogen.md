@@ -1,11 +1,25 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380]
-checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394]
+checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
+
+## ¶394: AND THE ORDER IS THE OTHER WAY ROUND - THE PROTON GOES FIRST
+
+¶380 closed by naming the one unsampled route: *"A surface in C4x-N1x against
+O01-H03 is what would settle it."* `ringopen_d` is that surface and it completed
+2026-12-09. **Driving `O01-H03` itself puts H03 on N1x at C-N 1.4861 Å - the
+amide intact - for >= 20.60 kcal/mol, after which the ring opens with no
+interior maximum.** Cleaving first costs >= 42.31 on the same grid.
+
+**So the donor is confirmed and the cost attribution is inverted**: the price is
+the protonation, not the cleavage, and it is less than half. See
+[[protonating-n1x-first-is-cheaper-than-cleaving-first]] and `retractions.md`.
+**Both numbers are GFN2**, which ¶384 measured understating this surface by
+12.4 kcal/mol, so the ordering is indicated and not established.
 
 ## ¶380: THE ANSWER IS THE FORMED ACID, DIRECTLY, ONCE THE RING IS OPEN
 

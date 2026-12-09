@@ -1337,3 +1337,32 @@ which is what makes the gap a geometry result rather than a two-surfaces
 artefact); and +48.129 / +60.318 as the benchmark the concerted path must beat,
 since that needs one surface and not one geometry. Withdrawn: `hbar08`-`hbar11`
 as points ON `ringopen_d`'s grid, and any Δ-correction built on them.
+
+## ¶380 / ¶381 - "the donor question is answered and the cost has moved entirely onto the cleavage", "the cost is the cleavage, not the protonation"
+
+**INVERTED by ¶394**, on the surface ¶380 itself asked for: *"A surface in
+C4x-N1x against O01-H03 is what would settle it."* `ringopen_d` is that surface,
+it completed 2026-12-09, and it settled it the other way.
+
+**The donor stands** - H03 from O01, unchanged and now confirmed on a second
+grid. **The ORDERING and the COST ATTRIBUTION do not.** ¶380 read the proton as
+moving only once C4x-N1x passed ~2.68 Å and concluded the price was the
+cleavage, at 47.881 GFN2 / +60.318 def2-SVP. Driving `O01-H03` directly puts the
+proton on N1x at **C-N 1.4861 Å, the amide intact**, for **>= 20.60 kcal/mol**,
+after which the ring opens with no interior maximum. The cleavage-first ordering
+was an artefact of no grid ever driving that proton, which ¶380 said in its own
+last paragraph.
+
+**Consequence for ¶381.** *"The ~48 kcal/mol climb is the cost of separating
+charge with nothing to stabilise it"* describes the cleavage-first row
+correctly and **is no longer the enzyme's cost**, because on the cheaper route
+the charge is never separated: Zn-N1x is 3.901 Å at the reactant and **3.651 Å
+at the top of the climb**, where ¶381's row had 4.832. *"That is the thesis's
+structural claim, measured"* therefore overstates it - the metal's retreat is
+real on that row and is not the rate-limiting physics.
+
+**What survives.** The donor; the Lys226/Asp92/Ser186 distances in ¶381, which
+are measured and unaffected; and the thesis, which is about **positioning Asp92**
+and is helped rather than hurt - see ¶394. **Not yet established:** that
+protonation-first really is cheaper, because both numbers are GFN2 and ¶384
+measured GFN2 understating this surface by 12.4 kcal/mol.

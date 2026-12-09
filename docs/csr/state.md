@@ -1501,6 +1501,25 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  Per-point wall time went 4.0 min (0-7) -> 36 min (8) -> 25+ and
                  counting (10), so **a 24 h overrun is live**; `resume: true`
                  covers it and `points`/`points2` must NEVER change
+      result     **¶394: COMPLETED, and the ordering is REVERSED.** 34328151,
+                 exit 0:0, **16:47:04**, **MaxRSS 10.58 GB** of 32 asked (so
+                 ¶338's debt is PAID: 16 GB would do). 96 points, 93 converged;
+                 the three failures - (10,0), (6,1), (9,2) - are all off the
+                 cheapest path. **H03 transfers to N1x at C-N 1.4861 Å, the
+                 amide INTACT**, inside the i2 = 2->3 step, for **>= 20.60
+                 kcal/mol**; the i2=3 row then runs 20.60 -> -13.58 with **no
+                 interior maximum**. Cleaving first costs **>= 42.31** on the
+                 same grid (47.88 on `ringopen_h`, 60.32 at def2-SVP). So
+                 **protonation-first is cheaper by >20 kcal/mol and ¶380's "the
+                 cost is the cleavage" is INVERTED** (`retractions.md`). Asp92
+                 (3.57-6.93 Å from H03) and `D:2550` (2.51-2.73 Å from N1x) are
+                 both IDLE, and **Zn-N1x CLOSES to 3.651 Å at the top** where
+                 ¶381's row had it retreating to 4.832 - the anion Zn2 would
+                 stabilise is never formed. **Caveat, and it is the whole
+                 caveat: both numbers are GFN2, and ¶384 measured GFN2
+                 understating THIS surface by 12.4 kcal/mol.** The ordering is
+                 indicated, not established; def2-SVP on the i1=0 column is what
+                 would settle it
       bunya      **¶390: CARRIED ACROSS, AND NOT BY HAND. Bunya is at
                  `c8f2ef9` and `ringopen_d` IS THERE** - proved by the gate
                  resolving `scan_ringopen_d` out of

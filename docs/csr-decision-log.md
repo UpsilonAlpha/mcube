@@ -26338,6 +26338,117 @@ after it ends, before asking for anything else.
 Disk: `geometric_OPTtraj_Full.xyz` is **159 MB at 10 points**, so ~1.5 GB for
 this section. Headroom is fine; noted because ¶180's inventory did not include it.
 
+¶394 - `ringopen_d` COMPLETED: THE PROTON GOES FIRST, AND IT COSTS HALF AS MUCH
+================================================================================
+
+Job **34328151 COMPLETED**, exit `0:0`, **16:47:04** elapsed, **MaxRSS
+11,088,916 K = 10.58 GB** against 32 GB asked. All **96 points** written, 93
+converged. This pays ¶338's standing debt: **10.58 GB is the measurement**, so
+32 GB was generous and 16 GB would have done.
+
+## THE SURFACE, GFN2, kcal/mol against (i1=0, i2=0)
+
+i1 = C4x-N1x, 1.4861 -> 2.8000 Å. i2 = **O01-H03**, 0.9703 -> 2.1000 Å in
+0.1614 Å steps - the nucleophile-derived hydroxyl's own proton, which
+¶380 named as the thing no grid had ever driven.
+
+          i1=0     1      2      3      4      5      6      7      8      9     10     11
+    i2=0   0.00   2.69   8.55  15.72  23.04  29.89  36.40  42.31  28.79  32.00 [68.25] 26.49
+    i2=1   3.72   4.87   9.24  14.76  21.47  30.03 [27.76] 13.86   8.66   5.98   6.95  11.01
+    i2=2  17.81  18.95  23.35  28.74  33.97  38.71  43.01  46.09  48.98 [-2.21] -4.87  -3.18
+    i2=3  20.60  19.73  15.38  11.19   6.87   2.36  -2.03  -6.27 -10.28 -12.75 -13.58 -11.59
+    i2=7   5.98  -0.37  -4.84  -8.83 -12.24 -15.88 -18.93 -21.17 -23.24 -25.06 -25.87 -25.53
+
+`[...]` = the three points that did **not** converge: (10,0), (6,1), (9,2).
+**None of them lies on the cheapest path**, which is fortunate and is stated
+rather than relied on. Global minimum **-25.87 at (10,7)**.
+
+## THE RESULT: N1x IS PROTONATED WHILE THE RING IS STILL INTACT
+
+Read `d_4256_4210` = **C:2:H03 - C:1:N1x** down the i1=0 column, where
+C4x-N1x is restrained at **1.4861 Å - the amide fully intact**:
+
+    i2    O01-H03    H03-N1x    rel      H03 is on
+     0     0.9703     2.465     0.00     O01
+     1     1.1317     2.525     3.72     O01
+     2     1.2931     2.564    17.81     O01
+     3     1.4545   **1.130**  20.60   **N1x**
+     7     2.1000     1.029     5.98     N1x  (a proper N-H)
+
+**The proton crosses inside the single i2 = 2 -> 3 step, at a closed ring.**
+Then the ring opens **monotonically downhill**: the whole i2=3 row runs
+20.60 -> -13.58 with **no interior maximum**.
+
+So the two orderings, both GFN2, both on the same 132-atom surface:
+
+    protonate N1x, then open the ring     >= **20.60**   (and cleavage is barrierless after)
+    open the ring, then protonate N1x     >= **42.31**   (i2=0 row; >= 47.88 on `ringopen_h`)
+    the two together (i2=1)                  ~30.03      (its peak point is unconverged)
+
+**Protonation-first is cheaper by more than 20 kcal/mol at GFN2, and less than
+half ¶384's def2-SVP cleavage-first bound of +60.318.**
+
+## WHAT ELSE THE MONITORS SAY, AND IT MATTERS
+
+  * **Asp92 is not involved.** OD1-H03 stays 4.94-6.93 Å and OD2-H03 3.57-5.25 Å
+    down the whole column. It neither donates nor accepts this proton.
+  * **The second water is not involved.** `D:2550:H1 - N1x` sits at 2.51-2.73 Å
+    throughout and never moves - the coordinate `ringopen_h` was built to drive.
+  * **The zinc does NOT retreat before the transfer.** Zn-N1x is **3.901 Å at
+    the reactant and 3.651 Å at the top of the climb** - it closes slightly. It
+    only opens out to 4.99 Å later, as the ring breaks. Contrast ¶381 on the
+    cleavage-first row, where Zn-N1x went **3.901 -> 4.832** at the top. **On
+    this route the metal is never asked to release a developing anion**, because
+    the nitrogen is protonated before the bond breaks.
+  * O01-C4x contracts 1.446 -> 1.391 -> 1.261, the product acid forming smoothly.
+
+## WHY THIS BEARS ON THE THESIS
+
+The thesis is *Lys226 replaces Zn2's POSITIONING role, holding Asp92 off Zn1*.
+Its mechanistic problem has always been the one ¶107 named and
+`question-what-protonates-the-leaving-nitrogen` carries: **canonical di-zinc B3
+generates N1x- and uses Zn2 to stabilise it, and CSR-1 has no Zn2.**
+
+**This measurement says CSR-1 never generates N1x- at all.** It protonates the
+nitrogen first, from the substrate-derived acid, so the anion the second metal
+would stabilise is never formed, and the catalytic job Zn2 does on the leaving
+nitrogen is **not substituted - it is bypassed**. That turns
+`thesis-mechanism-differs-from-canonical-b3` from a negative claim into a
+positive, named difference.
+
+It also sits well with ¶374's rewording - *"the stand-in is real and it is
+inferior"*. 20.60 at GFN2 is a workable barrier of the right order against
+Kalita's **14.7 ± 0.4 kcal/mol** for the analogous intramolecular transfer on
+L1, where 60.318 was not a catalytic barrier at all. A mono-zinc enzyme with a
+viable but costlier route is exactly what restoring Zn2 improving catalysis
+predicts.
+
+## WHAT THIS IS NOT, AND THE FIRST ONE IS SERIOUS
+
+ 1. **It is GFN2, and ¶384 measured GFN2 getting this very surface wrong** -
+    +47.881 against def2-SVP's **+60.318** at i1=9, a 12.4 kcal/mol
+    understatement, and ¶379 puts GFN2's error on this system at 0.3-14.5. The
+    **ordering of the two routes is therefore suggestive, not established**: it
+    survives only if GFN2's error is similar on both, which is the one thing
+    ¶384 showed it is not. **The comparison needs def2-SVP on the i1=0 column.**
+ 2. **20.60 is a LOWER BOUND.** The transfer happens inside one 0.1614 Å step,
+    so the saddle is unresolved - ¶384's situation exactly. **But ¶386's reason
+    for withdrawing a finer grid does not apply here**: ¶386 refused to refine
+    C4x-N1x because the event ran along a coordinate that grid did not drive.
+    Here the event runs along **coordinate 2, which IS driven**, so refining i2
+    between 1.2931 and 1.4545 Å would genuinely resolve it. That is the
+    difference ¶386's rule was stated to capture.
+ 3. **No transition state, no frequencies, no IRC** - an adiabatic potential
+    energy surface, the limitation `no-reaction-coordinate-has-ever-been-computed`
+    says to state rather than remove.
+ 4. **It does not test the thesis's open verb.** `question-does-restraining-asp92-lower-the-barrier`
+    is untouched: this is one arm, with Asp92 in one place. Asp92 being 3.6-6.9 Å
+    from the proton throughout means **this surface cannot test it**, since the
+    residue does nothing here.
+ 5. **Wild-type only.** The mutant arm runs strictly after.
+ 6. ¶393 still holds: `hbar08`-`hbar11` are on `ringopen_h`'s geometries and may
+    not be attached to this grid.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

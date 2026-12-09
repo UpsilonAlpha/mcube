@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶380, ¶381]
-checked: [¶380, ¶381]
+entries: [¶380, ¶381, ¶394]
+checked: [¶380, ¶381, ¶394]
 ---
 
 # The formed acid protonates N1x by itself, once C4x-N1x opens past ~2.6 Å
@@ -57,6 +57,16 @@ a second zinc that CSR-1 does not have.
 `O01-H03` itself: `ringopen_i` drives arrival at N1x and finds the carboxylate,
 `ringopen_h` drives a water. A surface in C4x-N1x against O01-H03 is what would
 settle it.
+
+**¶394: THAT SURFACE HAS NOW RUN, AND IT INVERTS THE ORDERING ABOVE.**
+`ringopen_d` completed 2026-12-09. Driving `O01-H03` directly transfers H03 to
+N1x at **C-N 1.4861 Å, the ring intact**, for **>= 20.60 kcal/mol**, and the
+cleavage is then downhill with no interior maximum - against **>= 42.31** for
+cleaving first on the same grid. **The donor in this node is confirmed; its
+"once the ring opens" ordering is not required, and "the cost has moved entirely
+onto the cleavage" is withdrawn** - see
+[[protonating-n1x-first-is-cheaper-than-cleaving-first]] and `retractions.md`.
+Both numbers are GFN2, so this is indicated, not established.
 
 ## ¶381: AND THE METAL RETREATS WHILE IT HAPPENS
 
