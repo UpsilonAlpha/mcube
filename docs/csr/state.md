@@ -1556,6 +1556,22 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  **STATED**, every `same_as` resolving to exactly one declared
                  difference; `config.yaml` md5-backed-up to `cc1210cfg.bak`
                  first. site.yaml now 127 sections, 7 regions
+      confirmed  **¶395, read from all 13 live logs within 4 min of submission -
+                 the arm is WELL-POSED and the deletion DID fire.** Arm A:
+                 **132 QM atoms, charge 2, 520 electrons**, identical in all
+                 three. Arm B: **98 QM atoms** (not the ~86 estimated - Arg90 and
+                 Lys226 are 34 atoms between them), **charge 0, 422 electrons,
+                 identical in all TEN** - so the charge invariance along the H03
+                 coordinate is now MEASURED and not just arithmetic, and ¶152's
+                 failure mode is ruled out at both ends. Each deletion names its
+                 residue whole: **A:90 24 atoms +1.0000 e, A:226 22 atoms
+                 +1.0000, A:229 24 atoms +1.0000** (reproducing ¶190's own ARG
+                 record exactly), and **A:93 17 atoms +0.0000** - Gln93 is
+                 NEUTRAL, so what its deletion removes is a dipole field, not a
+                 charge, and the "RQK cations" phrase covers R and K only. The
+                 98-atom regions and the 422-electron counts are byte-identical
+                 between the `cd0_*` and `cd3_*` twins, which is what makes the
+                 two ends one comparison
       bunya      **¶390: CARRIED ACROSS, AND NOT BY HAND. Bunya is at
                  `c8f2ef9` and `ringopen_d` IS THERE** - proved by the gate
                  resolving `scan_ringopen_d` out of
@@ -2095,7 +2111,8 @@ Two structural results and a methods paper.
 | **The run root is `/scratch/user/uquadhik/CSR/CSR_mich`, not `.../CSR`** | `CSR/` holds fifteen `CSR_*` arms and no `protdft` of its own. `run.slurm` puts every non-`md` stage in `protdft/<section>/` **relative to the submit directory**, and the submit directory is the arm. Five path guesses 404'd before a listing settled it (¶395) |
 | **A 2D scan's grid files are `scan_<i2>_<i1>.pdb` - second coordinate FIRST** | `scan.py:293`, `name = f"scan_{k:02d}_{n:02d}.pdb"` with `k` = i2 and `n` = i1. So `hbar09`'s `scan_00_09.pdb` is **i1=9 on row i2=0**, which reads like (0,9). Guessing it the other way round prices the wrong column and every point still converges (¶395) |
 | **`/pun/sys/dashboard/files/fs/<abs>/` with `Accept: application/json` gives DIRECTORY LISTINGS** | `vscode-remote-resource` serves files only. Finding the run root, the grid CSV and the four structures in ¶395 took **zero terminal keystrokes** through this route. `GET` only - it answers `HEAD` with 405 |
-| **`scan_energies.csv` is CRLF, so its last header field is `pdb`** | Indexing the header by the name `pdb` returns -1 and every row's filename reads empty. The data is there; the parser was not (¶395) |
+| **`scan_energies.csv` is CRLF, so its last header field is `pdb
+`** | Indexing the header by the name `pdb` returns -1 and every row's filename reads empty. The data is there; the parser was not (¶395) |
 | **A gate's report may print a name you cannot pass back to it** | `sections.py` takes the section KEY (`ringopen_d`), but its heading, its `WRITTEN` verdict and its `sbatch` line all read `scan_ringopen_d` - `<stage>_<name>`, the OUTPUT DIRECTORY. Passing that back gives `not in site.yaml: scan_ringopen_d` and exit 1. Only `--list`'s first column is the usable name (¶392) |
 | Local tests | `PYTHONPATH=src <mcube-test python> -m pytest -q tests`; MDAnalysis-gated tests only run in the ASH env on Bunya |
 | Reading the GPU queue | `sinfo -p gpu_cuda` showing `mix-` is **PLANNED**, not draining: Slurm is holding those nodes for a higher-priority pending job, which is why a job can sit at reason `Priority` while the partition looks idle. `scontrol show node <n>` prints the real state. `drain$` is a genuinely unavailable node |

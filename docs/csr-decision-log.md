@@ -26628,6 +26628,32 @@ before the write. 127 sections and 7 regions in `site.yaml` after the change.
 header by name, because the file is CRLF and the last header field is `pdb\r`.
 The data is there; the parser was not.
 
+## CONFIRMED AT STARTUP, FROM ALL THIRTEEN LIVE LOGS
+
+Read 4 minutes after submission, before any SCF finished, because the whole of
+arm B is worthless if the deletion silently did nothing:
+
+  * **Arm A: 132 QM atoms, `Charge: 0 -> 2`, 520 electrons**, identical across
+    `dbar01`/`dbar02`/`dbar03`. The region is `*qmreg_michrks_w` as intended.
+  * **Arm B: 98 QM atoms, charge 0, 422 electrons, identical in all ten.** The
+    estimate in the config comment was ~86; Arg90 and Lys226 are **34** atoms
+    between them, not 46. **422 electrons at BOTH ends means the charge
+    invariance along the H03 coordinate is measured, not just asserted** - the
+    arithmetic in `ringopen_d`'s comment is confirmed, and ¶152's
+    wrong-species failure is ruled out at both geometries.
+  * **Every deletion names its residue whole**, and the printed record is the
+    one `confirm_zero_charges` writes: `A:90` 24 atoms **+1.0000 e**, `A:226` 22
+    atoms **+1.0000**, `A:229` 24 atoms **+1.0000** - reproducing ¶190's ARG
+    record to the atom - and `A:93` 17 atoms **+0.0000**.
+  * **Gln93 is NEUTRAL and removes no charge at all.** What its deletion
+    measures is a *dipole* field. So "the RQK cations" is accurate for R and K
+    and wrong for Q, and `rqk-cations-replace-zn2-electrostatically` is right to
+    name only Arg90 and Lys226 as the monovalent cations. Gln93's -0.87 at
+    ¶190 was never a cation's contribution.
+  * The 98-atom QM lists and the `excludeboundaryatomlist` are **byte-identical**
+    between each `cd0_*` and its `cd3_*` twin, which is what makes the two ends
+    one comparison rather than two calculations.
+
 ## WHAT THIS DOES NOT DO
 
 No transition state, no frequencies, no IRC, no free energy, and nothing here
