@@ -1647,3 +1647,51 @@ label is about ligands, not position"*. Never installed, so nothing rests on it.
 scope of the mono-zinc result, Zn2's three roles, the two anionic intermediates,
 and the removal of the `Refutes` edge from our nucleophile, which turned on
 Lisa's reasoning and not on the role split.
+
+## ¶352 - "Out, by measurement: meropenem's 6α-1-hydroxyethyl (recedes 3.449 -> 4.024 Å)"
+
+**WITHDRAWN ¶402, on reasoning this project had already applied twice to the row
+directly above it.** ¶352's candidate set was read along `scan_ringopen`, which
+¶353 flagged as *"a coordinate that forbids the proton to move"*; ¶357 withdrew
+the H03 exclusion on exactly that ground; ¶380 wrote *"'recedes' is the frozen
+proton"* into `no-donor-reaches-the-leaving-nitrogen-along-the-ring-opening` -
+**about H03, in the table row immediately above `mer O1x H5x`, and never about
+O1x/H5x.** A frozen proton recedes whoever carries it.
+
+**And the group is the nearest proton donor to N1x in both frames held locally**,
+nearer than the nucleophile's own proton: `donors_near.py --target C:1:N1x
+--radius 6.0` gives **3.399 Å at 103.8°** on `aspdft_final_nowat` (¶235's
+def2-SVP QM/MM optimisation) and **3.502 Å at 95.7°** on `relax10_nowat`,
+against H03's 4.147 and 5.307. The angles are poor, and ¶351's reactant angle
+read 40.4° and corrected itself to 107.3° once driven, so they are not verdicts
+either.
+
+**Kalita's cheapest branch is a rotation of this substituent, 6.3 ± 0.3
+kcal/mol** - less than half their hypothesis ii - reaching Lisa 2017's
+**second** anionic intermediate, and meropenem carries the same 6α-hydroxyethyl.
+No surface of ours has ever driven it. The group is already inside every QM
+region we use.
+
+## ¶400, ¶401 and the root - "the vacant Zn2 subsite", used as an empty pocket
+
+**TRUE OF THE METAL, FALSE OF THE SITE (¶402).** `csr1-is-mono-zinc-with-zn2-
+vacant` is correct that no metal occupies Zn2 and that this is an inference from
+the engineered construct. What does not follow, and what every cation-substitution
+formulation of the thesis assumes, is that the **pocket** is empty for a distant
+cation to reach across.
+
+Carrying 7UHI's and 5B15's metals into our own def2-SVP QM/MM frame and
+enumerating every heavy atom within 3.0 Å of the canonical Zn2 position finds,
+inside **2.4 Å**: the substrate carbonyl O2x (**1.04 / 1.19 Å**), our zinc
+(1.70 / 1.92), a metal-bound water `HOH D:3171` (1.90 / 2.07), the nucleophile
+O01 (2.19 / 1.97) and the scissile carbon C4x (2.23 / 2.31). The two independent
+fits place their Zn2 positions **0.485 Å** apart and their Zn1 positions
+**0.502 Å** apart, so a 1.2 Å core-CA fit error cannot turn that shell into an
+empty pocket.
+
+**Also corrected: `HOH D:3095` "arrives at the metal and on the wrong side".**
+That phrase is in `no-donor-reaches-the-leaving-nitrogen-along-the-ring-opening`.
+In canonical coordinates the water is **1.24 Å from 5B15's bridging water** and
+**1.32 / 1.73 Å from canonical Zn1** - the position the donor water binds in
+Kalita, in Tripathi & Nair and in Das & Nair. It is the canonical side, not the
+wrong one.

@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶380, ¶381, ¶394, ¶398, ¶399, ¶401]
-checked: [¶380, ¶381, ¶394, ¶398]
+entries: [¶380, ¶381, ¶394, ¶398, ¶399, ¶401, ¶402]
+checked: [¶380, ¶381, ¶394, ¶398, ¶402]
 ---
 
 # The formed acid protonates N1x by itself, once C4x-N1x opens past ~2.6 Å
@@ -46,6 +46,31 @@ is what coordinate 1 breaks"*. **¶357's reasoning is confirmed and the surface
 it was used to justify is not:** `ringopen_i`, which drives the proton's arrival
 at N1x from short C-N, sends it to the substrate's C3 carboxylate instead and
 never performs this transfer at any of its 72 points.
+
+## ¶402: THIS DONOR WAS NEVER COMPARED WITH A WATER, AND THE SET IS SHORT BY TWO
+
+**The identity is well measured and the choice was not a comparison.** ¶369's
+water-relay surface **broke** rather than losing, and ¶380 showed the break was
+this transfer. In three surfaces the candidate water `D:2550` sat in the QM
+region 2.6 Å from N1x, free to move, and never moved - which is real evidence
+for this node among **the waters we included**, and silent on the one both
+meropenem papers conclude, a water that **diffuses in** and that no relaxed scan
+on a fixed QM region can produce.
+
+**Two untested candidates sit on our own metal, on the canonical positions.**
+`HOH D:3095` lands 1.24 Å from 5B15's bridging water and 1.32/1.73 Å from
+canonical Zn1 - the published donor's own position - and `HOH D:3171` lands
+1.90/2.07 Å from canonical Zn2; both are metal ligands in ¶235's def2-SVP QM/MM
+structure (2.24 and 2.09 Å) and both are 5.0 Å from N1x **in a reactant**, which
+is where both papers' donors also start.
+
+**And a third candidate is inside the substrate.** Meropenem's 6α-hydroxyethyl
+is the nearest proton donor to N1x of anything in either local frame - 3.399 Å
+(DFT QM/MM), 3.502 Å (NVT) - **nearer than H03 itself**. ¶352 excluded it on
+the frozen-proton defect that ¶357 withdrew for H03 one table row above it, and
+Kalita's cheapest branch is a rotation of that same substituent at
+**6.3 ± 0.3 kcal/mol** (`retractions.md`,
+[[question-what-protonates-the-leaving-nitrogen]]).
 
 ## What it does not say
 

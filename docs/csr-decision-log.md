@@ -27790,6 +27790,268 @@ formulation since, mine included.
 **Not done.** No reroot. The proposed root is withdrawn pending the one
 measurement that decides between it and the dual-role claim.
 
+¶402 - WHY THE SUBSTRATE'S ACID AND NOT A WATER: IT WAS NEVER A COMPARISON.
+AND THE CANONICAL METALS, CARRIED IN, PUT A METAL-BOUND WATER ON THE PUBLISHED
+DONOR'S OWN POSITION IN OUR OWN SITE
+================================================================================
+
+The user, 2026-12-11: *"why did we choose the substrate's acid over bulk water?
+is this valid in other mechanisms perhaps? how much of an assumption is it? You
+can do a quick geometry check with the canonical metals, yes."*
+
+Three answers and one measurement. Nothing was submitted; everything here is
+read off files already on disk, plus two deposited structures read through the
+Bunya dashboard with no terminal input.
+
+## 1. HOW THE ACID CAME TO BE THE DONOR, FROM THE RECORD
+
+**It was never chosen over a water. The water's coordinate broke, and the break
+turned out to be the acid firing by itself.**
+
+  * ¶352 enumerated the candidates with `donors_near.py` rather than monitoring
+    them: `HOH D:2550`, `HOH D:1902`, the vacated Zn1 position, Ser186 OG in;
+    Lys226 and meropenem's 6α-hydroxyethyl out.
+  * ¶354 chose **D:2550** on a stated criterion - the only water with one
+    hydrogen to Asp92 OD2 (1.892 Å, 157.2°) and the other toward N1x (2.652 Å),
+    i.e. the Wat2 analogue - and put it in the QM region, 129 -> **132 atoms**.
+  * ¶369 ran both hypotheses on the same grid shape. `ringopen_i` (the acid,
+    129 atoms) converged 72/72. `ringopen_h` (the water relay, 132 atoms, D:2550
+    in QM) produced a **70.6 kcal/mol step between adjacent points 0.12 Å
+    apart** and was unreadable. ¶369 recorded the right verdict at the time:
+    *"Hypothesis iii is untested, not refuted: its coordinate failed."*
+  * ¶380 re-read the step. It **is** the acid transfer - H03 on O01 at i1=9,
+    on N1x at i1=10 - **with the water coordinate untouched at 2.5956 Å across
+    both points**. The grid built to drive a water donor recorded the acid doing
+    the job unasked.
+  * ¶394/¶398 then drove `O01-H03` itself on the 132-atom surface, D:2550 still
+    in QM, and got the same transfer at DFT.
+
+**So the evidence for the acid is stronger than "a scan failed" sounds.** In
+three surfaces the chosen candidate donor water sat **in the QM region, 2.6 Å
+from the leaving nitrogen, free to move**, and it never moved; the substrate's
+own proton went instead, unforced and downhill, and twice more under def2-SVP.
+That is a real result about donor identity among the waters we included.
+
+## 2. WHAT IT IS NOT EVIDENCE FOR
+
+**Completeness.** No water-mediated route to N1x has a computed barrier on this
+system - not a high one, not any. And the route the literature actually
+concludes cannot be produced by the instrument we used:
+
+  * Kalita (¶401): *"the second stage is facilitated by diffusion of a water
+    molecule into the active site"*; waters ~6 Å from Zn1 in ES and **~3 Å in
+    EI**.
+  * Tripathi & Nair on **meropenem** in NDM-1, quoted by Kalita: *"a bulk water
+    molecule coordinates to Zn1(2+) and protonates N4 in EI"*.
+  * Das & Nair 2017, also meropenem: donor **W2, a bulk water that diffuses in
+    after ring opening and coordinates Zn1**.
+
+A relaxed scan on a fixed QM region cannot produce a water that is not in the
+region, which this project already wrote down as ¶207's fourth reason the field
+uses PMFs. So the assumption is not "the acid is the donor" - that is measured -
+it is **"no cheaper route exists through a water that arrives"**, and that is
+untested for a structural reason rather than an oversight. It is also untested in
+the only state where it is supposed to act: every candidate census we have is on
+a **reactant**, and both papers put the donor water's approach in the
+**intermediate**.
+
+## 3. IS THE ACID ROUTE VALID ELSEWHERE? YES - AND IT IS OUTCOMPETED, NOT EXCLUDED
+
+Kalita's hypothesis ii is this exact chemistry on L1, a B3: *"the formed
+C6-carboxylic acid transfers its proton intramolecularly to N4"*, **ΔG‡ 14.7 ±
+0.4 kcal/mol**, under their **15.2** ceiling from k_cat 43.7 s^-1. So it is a
+**kinetically competent published route** that their own cheaper branches beat -
+the diffusing water, and a 6α-hydroxyethyl rotation at **6.3 ± 0.3**. Nobody
+has shown the acid route cannot be the dominant one in a different site, and a
+mono-zinc site with a different coordination sphere is exactly where the balance
+could move. What has **no** precedent in any paper is the variant our own
+`ringopen_i` computed: H03 relayed onto meropenem's **own C3 carboxylate** O4x
+(¶380).
+
+## 4. THE GEOMETRY CHECK: METHOD, AND WHY IT CAN BE BELIEVED TO ~1.2 Å AND NO BETTER
+
+`7UHI.pdb` (L1 + intact moxalactam, the only crystallographic B3 Michaelis
+complex) and `5B15.pdb` (SMB-1 + hydrolysed doripenem) were read from
+`/scratch/user/uquadhik/refs` through the dashboard files route, filtered to
+chain-A CA atoms, the zincs and any water within 4 Å of a zinc. Needleman-Wunsch
+over CA, Kabsch with outlier rejection at max(3.0, 2*RMSD) - `refstruct.py`'s own
+`align`/`kabsch`/`superpose_pairs`, imported, not reimplemented - then the metals
+carried into our frame. Run twice, against **`relax10_nowat.pdb`** (the 10 ns
+restrained NVT endpoint) and **`aspdft_final_nowat.pdb`** (¶235's def2-SVP QM/MM
+optimisation).
+
+    fit                                   core      core CA RMSD
+    7UHI -> ours                          221/258      1.22 Å
+    5B15 -> ours                          219/254      1.25 Å
+
+**The internal consistency check, which is what licenses any of this.** The two
+deposits are independent enzymes at 32% identity, fitted separately. In our
+frame their canonical positions land:
+
+    7UHI Zn1 - 5B15 Zn1      **0.502 Å**
+    7UHI Zn2 - 5B15 Zn2      **0.485 Å**
+    Zn1 - Zn2 (7UHI/5B15)      3.174 / 3.584 Å
+
+So the canonical subsites are reproducible in our frame to **half an ångström**,
+against a 3.2-3.6 Å separation. **A difference of ~1 Å or less below means
+nothing; a difference of 2 Å or more is real.** Every reading below is graded on
+that.
+
+## 5. OUR METAL IS SIX-COORDINATE AND IT CARRIES TWO WATERS - AT DFT, NOT JUST MM
+
+`refstruct.py shell`, run on both local frames:
+
+    relax10 (10 ns NVT, MM)        aspdft_final (def2-SVP QM/MM)
+      HOH D3095  2.02               O01  (hydroxide)  1.91
+      O01  (hydroxide)  2.04        HOH D3171         2.09
+      HOH D3171  2.05               His164 NE2        2.09
+      His164 NE2  2.13              His88 NE2         2.14
+      His88 NE2   2.18              HOH D3095         2.24
+      O2x  (carbonyl)  2.61         O2x (carbonyl)    2.50
+
+**Both waters survive the QM/MM optimisation**, so this is not the MM-coordination
+artefact the project has diagnosed four times (¶120, ¶130, ¶186, ¶191) and not
+an artefact of the 3 Å restraints. The product (`prodpull_nowat`) keeps **three**
+waters on the metal and no ligand oxygen at all.
+
+## 6. WHAT THE CANONICAL POSITIONS LAND ON, ENUMERATED RATHER THAN MONITORED
+
+Every heavy atom of protein, substrate, nucleophile and kept water within 3.0 Å
+of each canonical position, on `aspdft_final` (the DFT frame). Not "how far is X
+from Zn2" for an X chosen in advance - **what is there**:
+
+    canonical Zn1 (7UHI / 5B15)        canonical Zn2 (7UHI / 5B15)
+      HOH D3095   1.32 / 1.73            **O2x carbonyl  1.04 / 1.19**
+      His164 NE2  1.67 / 1.22            our Zn          1.70 / 1.92
+      our Zn      2.05 / 1.91            HOH D3171       1.90 / 2.07
+      O1x (6α-OH) 2.93 / -               O01 nucleophile 2.19 / 1.97
+      His88 NE2   3.15 / 2.83            C4x scissile C  2.23 / 2.31
+                                         Lys226 CE       - / 2.80
+
+    canonical bridging water (5B15 only)
+      our Zn      1.21     HOH D3095   1.24     HOH D3171   2.12
+      O2x         2.12     O01         2.88
+
+### (a) The metal sits between the two canonical positions - reproduced twice more
+
+Our Zn is **2.05 / 1.91 Å** from canonical Zn1 and **1.70 / 1.92 Å** from
+canonical Zn2, on the DFT frame, and 1.87 / 1.76 and 1.77 / 2.04 on `relax10`.
+¶284 got 1.87 / 1.76 and 1.77 / 2.04 on the **crystal-derived pose**. So the
+finding survives 10 ns of MD and a DFT QM/MM optimisation unchanged, and
+`our-single-metal-sits-between-the-canonical-zn1-and-zn2-positions` is now
+measured on three structures rather than one. **The Zn1/Zn2 label remains a
+statement about ligands, not position.**
+
+### (b) THE Zn2 SUBSITE IS NOT VACANT. THE REACTING GROUP IS IN IT.
+
+Within 2.4 Å of the canonical Zn2 position sit the substrate carbonyl, our
+metal, a metal-bound water, the nucleophile oxygen and the scissile carbon. A
+1.2 Å fit error cannot turn that into an empty pocket. **"Zn2 is vacant" is true
+of a metal and false of the site**, and the difference matters, because every
+cation-substitution formulation of the thesis - including the root - pictures a
+distant cation reaching across an empty pocket to do Zn2's electrostatic work.
+There is nothing to reach across.
+
+### (c) THE CARBONYL HAS CHANGED SUBSITES, AND THIS IS NOT INHERITED FROM THE TRANSFER
+
+Measured in 7UHI's **own frame**, so no fit enters it: moxalactam's carbonyl
+**O1 is 2.533 Å from Zn1 and 4.094 from Zn2**; its leaving **N1 is 2.671 from
+Zn2**; its carboxylate **O8 is 2.650 from Zn2**. Canonically the carbonyl is
+1.56 Å **nearer Zn1**.
+
+Ours is **2.4 Å nearer Zn2** - O2x at 1.04/1.19 from the Zn2 position against
+3.51/3.66 from the Zn1 position. That is a ~4 Å swing in the difference, three
+times the fit error. And it is **not** an artefact of ¶156's ligand transfer:
+the pose was transferred from 7UHI, where the carbonyl is on the **Zn1** side,
+so whatever moved it moved it against its inheritance.
+
+### (d) OUR NUCLEOPHILE IS 2.9 Å OFF THE CANONICAL NUCLEOPHILE POSITION, AND A
+### SPECTATOR WATER IS ON IT
+
+¶284 §7 said the nucleophile position *"has no experimental precedent at all"*.
+Quantified on the DFT frame: our O01 is **2.88 Å** from 5B15's bridging-water
+position, displaced to the Zn2 side (1.97-2.19 Å from canonical Zn2). What is
+**on** the canonical nucleophile position instead is `HOH D:3095` - **1.24 Å**
+from the bridging water, **1.32/1.73** from canonical Zn1 - a water bound to our
+own metal at 2.24 Å and taking no part in the chemistry.
+
+**That re-reads a bullet already in the record the other way up.**
+`no-donor-reaches-the-leaving-nitrogen-along-the-ring-opening` says *"A water
+does arrive at the metal and on the wrong side: HOH D:3095 closes to Zn-O 2.403
+Å ... while sitting 5.052 Å from N1x."* In canonical coordinates that is not the
+wrong side. **It is the side the published donor water binds on**, and the only
+thing wrong with it is its distance from the nitrogen in a reactant - which is
+the state in which both papers also have their donor far away.
+
+### (e) EVEN A REAL Zn2 WOULD NOT REACH OUR LEAVING NITROGEN AT THIS GEOMETRY
+
+Canonical Zn2 to our N1x: **3.40 / 3.40 Å**, against 7UHI's own Zn2-N1 of
+**2.671**. Canonical Zn2 to our carboxylate O4x: **3.72 / 3.54**, against 7UHI's
+Zn2-O8 of **2.650**. Both gaps are ~0.75-1.1 Å, i.e. **at or inside the fit's own
+resolution**, so the honest statement is "no closer than canonical, and possibly
+up to an ångström further", not a finding. Read with (c), the picture is a
+substrate whose amide end has rolled away from the Zn2 subsite while its
+carbonyl rolled into it.
+
+## 7. AND THE NEAREST PROTON DONOR TO N1x IS MEROPENEM'S OWN 6α-HYDROXYETHYL
+
+`donors_near.py --target C:1:N1x --radius 6.0`, both local frames:
+
+    donor                 aspdft (DFT QM/MM)        relax10 (MM)
+    mer O1x  H5x          **3.399 Å  103.8°**      **3.502 Å   95.7°**
+    OH  O01  H03            4.147    126.0°           5.307    50.5°
+    HOH D3095 H2            4.706    102.9°           4.696   103.7°
+    HOH D3171 H1            4.818     95.2°           4.866    94.7°
+    SER A:186 HG            5.081    102.3°           5.061   101.5°
+    ASN A:41  HD22          5.370    155.9°           5.428   156.3°
+    LYS A:226               not within 6 Å            not within 6 Å
+
+**The 6α-OH is the nearest proton donor to the leaving nitrogen of anything in
+the structure, on both frames, nearer than the nucleophile's own proton** - and
+Lys226's exclusion is reproduced a fifth time, now on a DFT structure.
+
+¶352 ruled that group out, in one parenthesis: *"meropenem's
+6α-1-hydroxyethyl (recedes 3.449 -> 4.024 Å)"*. **That exclusion rests on the
+defect this project has already retracted twice for the row directly above it.**
+¶353 flagged the whole candidate set as read along `scan_ringopen`, *"a
+coordinate that forbids the proton to move"*; ¶357 withdrew the H03 exclusion on
+exactly that ground; ¶380 wrote *"'recedes' is the frozen proton"* into the node
+- **about H03, in the table row immediately above O1x/H5x, and never about
+O1x/H5x.** A frozen proton recedes whoever carries it.
+
+**And the literature points at that group twice.** Kalita's cheapest branch is a
+**6α-hydroxyethyl rotation at 6.3 ± 0.3 kcal/mol**, less than half their
+hypothesis ii, reaching Lisa's **second** anionic intermediate - and meropenem
+carries the same substituent. Lisa 2017's C-2-protonated branch is absent from
+our record entirely (¶400).
+
+## 8. WHAT THIS DOES TO THE ARGUMENT
+
+  * The donor's **identity** among the waters we modelled is well measured and
+    unchanged. The **completeness** of the donor set is not, and §7 names a
+    candidate inside our own substrate that was excluded on retracted reasoning.
+  * `csr1-is-mono-zinc-with-zn2-vacant` is right about the metal and its
+    *"Consequence for the mechanism"* paragraph needs the qualifier in §6(b):
+    there is no second metal, but there is no empty pocket either.
+  * The root's picture - cations reaching across a vacant subsite - is
+    geometrically wrong about the subsite, independently of ¶398's energetics.
+    The rival, `the-metal-can-both-carry-the-nucleophile-and-stabilise-the-
+    leaving-nitrogen`, gains §6(a)-(d): one metal whose own coordination sphere
+    spans both canonical subsites, holding the nucleophile and the carbonyl, with
+    waters on the positions the two canonical metals' ligands occupy.
+  * **Nothing here is a barrier.** ¶333's rule applies throughout: a distance is
+    not an energy, and none of §§4-7 says what anything costs.
+
+## 9. WHAT WOULD TEST IT, NAMED AND NOT RUN
+
+¶342's rule - name the existing measurement that fails to answer the question.
+For the 6α-OH route: no surface has ever driven `O1x-H5x` against `C4x-N1x`;
+`ringopen_i` drives arrival at N1x and finds the C3 carboxylate, `ringopen_h`
+drives a water, `ringopen_d` drives O01-H03. The group is already in every QM
+region we use, so the route needs **no new region and no new structure** - which
+is also why its exclusion was cheap to leave standing. **Not proposed here**: the
+def2-SVP column and the TS chain are mid-flight, and ¶386's rule stands.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

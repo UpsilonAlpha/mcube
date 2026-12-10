@@ -1,8 +1,8 @@
 ---
 type: claim
 status: supported
-entries: [¶22, ¶39, ¶40, ¶107, ¶131, ¶208]
-checked: [¶40, ¶107, ¶131]
+entries: [¶22, ¶39, ¶40, ¶107, ¶131, ¶208, ¶402]
+checked: [¶40, ¶107, ¶131, ¶402]
 ---
 
 # CSR-1 is mono-zinc: the Zn2 site is vacant in the wild type, with Lys226 in it
@@ -23,6 +23,19 @@ wild-type crystals corroborate it from two further directions.
 **Consequence for the mechanism:** there is no second metal to stabilise the
 anionic leaving nitrogen, and no bridging position for the hydroxide. That is
 the half of the canonical mechanism this enzyme does not have.
+
+**¶402: VACANT OF A METAL, NOT OF ANYTHING - AND THE DIFFERENCE IS LOAD-BEARING.**
+Every cation-substitution formulation of the thesis pictures a distant cation
+reaching across an empty Zn2 pocket. Carrying 7UHI's and 5B15's metals into
+¶235's def2-SVP QM/MM frame and enumerating every heavy atom within 3.0 Å of the
+canonical Zn2 position finds, inside **2.4 Å**: the substrate carbonyl O2x
+(**1.04 / 1.19 Å**), our zinc (1.70 / 1.92), a metal-bound water `HOH D3171`
+(1.90 / 2.07), the nucleophile O01 (2.19 / 1.97) and the scissile carbon C4x
+(2.23 / 2.31). The two independent fits place their Zn2 positions **0.485 Å**
+apart, so a 1.2 Å core-CA fit error cannot empty that shell. **The reacting
+group is in the pocket.** This node's claim about the metal is untouched; what is
+withdrawn is the use of "vacant" to license an empty-pocket picture
+(`retractions.md`).
 
 ## Supports
 - [[thesis-mechanism-differs-from-canonical-b3]]

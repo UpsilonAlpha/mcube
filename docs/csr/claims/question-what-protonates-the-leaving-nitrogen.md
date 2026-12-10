@@ -1,11 +1,66 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401]
-checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401, ¶402]
+checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398, ¶402]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
+
+## ¶402: THE ACID WAS NEVER CHOSEN OVER A WATER, AND THE CANDIDATE SET IS SHORT
+## BY TWO - ONE OF THEM INSIDE THE SUBSTRATE
+
+**How the acid became the donor, from this project's own record.** ¶354 picked
+`HOH D:2550` on a stated criterion and put it in QM (129 -> **132 atoms**).
+¶369 then ran both hypotheses on the same grid shape: the acid's surface
+converged 72/72 and the water relay's **broke** - a 70.6 kcal/mol step between
+adjacent points 0.12 Å apart - and ¶369 recorded the right verdict,
+*"untested, not refuted"*. ¶380 re-read that step and it **is** the acid
+transferring, **with the water coordinate untouched at 2.5956 Å across both
+points**. So the comparison never happened; the water grid's failure was the acid
+firing unasked.
+
+**That is better evidence than it sounds, and it is evidence about one thing
+only.** In three surfaces the chosen donor water sat in the QM region, 2.6 Å
+from N1x, free to move, and did not move. **Identity among the waters we
+included: measured.** Completeness: not. No water-mediated route to N1x has a
+computed barrier on this system - not a high one, not any - and the route both
+meropenem papers conclude is a water that **diffuses in**, which a relaxed scan
+on a fixed QM region cannot produce (¶207's fourth reason the field uses PMFs).
+Every census we have is on a **reactant**; both papers put the donor's approach
+in the **intermediate**, Kalita's waters going ~6 Å from Zn1 in ES to **~3 Å in
+EI**.
+
+**Two candidates that are in our own structures and have never been tested.**
+Canonical metals carried into ¶235's def2-SVP QM/MM frame (two independent fits
+agreeing to 0.485-0.502 Å):
+
+  * **`HOH D:3095` is on the canonical donor's position.** 1.24 Å from 5B15's
+    bridging water, 1.32/1.73 Å from canonical Zn1, and bound to our own metal
+    at 2.24 Å. The node
+    [[no-donor-reaches-the-leaving-nitrogen-along-the-ring-opening]] calls its
+    arrival *"on the wrong side"*; in canonical coordinates it is the side
+    Kalita's, Tripathi & Nair's and Das & Nair's donor water binds on. 5.01 Å
+    from N1x **in the reactant**.
+  * **`HOH D:3171` is on the canonical Zn2 position** (1.90/2.07 Å), also on the
+    metal at 2.09 Å, 5.00 Å from N1x. Both waters survive the QM/MM
+    optimisation, so neither is an MM artefact.
+
+**And the nearest proton donor to N1x in both local frames is meropenem's own
+6α-hydroxyethyl** - 3.399 Å at 103.8° (DFT QM/MM), 3.502 Å at 95.7° (NVT
+endpoint) - **nearer than the nucleophile's own H03** (4.147 / 5.307), with
+Lys226 outside 6 Å for the fifth time. ¶352 excluded that group in a parenthesis
+*"(recedes 3.449 -> 4.024 Å)"*, which is the exact defect ¶353 flagged, ¶357
+withdrew for H03 and ¶380 wrote up as *"'recedes' is the frozen proton"* - **one
+table row above it, never applied to it** (`retractions.md`). Kalita's cheapest
+branch of all is a **6α-hydroxyethyl rotation at 6.3 ± 0.3 kcal/mol**, on a
+substituent meropenem shares, reaching Lisa's second anionic intermediate.
+
+**What would test it, named and not proposed.** No surface has driven `O1x-H5x`
+against `C4x-N1x`: `ringopen_i` drives arrival at N1x and finds the C3
+carboxylate, `ringopen_h` drives a water, `ringopen_d` drives O01-H03. The group
+is already inside every QM region we use, so the route needs no new region and no
+new structure.
 
 ## ¶401: KALITA READ IN FULL - THEIR ANSWER IS A DIFFUSING WATER, NOT HYPOTHESIS ii
 

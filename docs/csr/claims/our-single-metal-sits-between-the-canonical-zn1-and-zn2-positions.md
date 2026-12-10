@@ -2,11 +2,39 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶284]
-checked: [¶284]
+entries: [¶284, ¶402]
+checked: [¶284, ¶402]
 ---
 
 # Our single metal sits between the two canonical metal positions, and on top of the canonical nucleophile position
+
+**¶402: REPRODUCED ON TWO FURTHER STRUCTURES, ONE OF THEM QM/MM AT DFT, AND
+THE FIT'S RESOLUTION IS NOW MEASURED.** ¶284 had this on the crystal-derived
+pose. Carrying the same two deposits in by the same method gives, on
+`relax10_nowat` (10 ns restrained NVT) **1.87 / 1.77** and **1.76 / 2.04 Å**, and
+on `aspdft_final_nowat` (¶235's def2-SVP QM/MM optimisation) **2.05 / 1.70** and
+**1.91 / 1.92 Å**. The finding survives 10 ns of MD and a DFT optimisation
+unchanged.
+
+**And the two fits agree far better than either's own RMSD.** 7UHI and 5B15 are
+independent enzymes at 32% identity, fitted separately (core 221/258 at 1.22 Å,
+219/254 at 1.25 Å). In our frame their canonical positions land **0.502 Å**
+apart (Zn1) and **0.485 Å** apart (Zn2). So the subsites are reproducible here
+to half an ångström against a 3.17-3.58 Å separation: **a difference of ~1 Å
+means nothing and one of 2 Å or more is real**, which is the grading every
+reading off this fit now needs.
+
+**¶402 ADDS A FOURTH CONSEQUENCE, AND IT IS THE ONE THAT MATTERS FOR THE THESIS.**
+Our metal is six-coordinate at DFT - O01 1.91, `HOH D3171` 2.09, His164 NE2 2.09,
+His88 NE2 2.14, `HOH D3095` 2.24, O2x 2.50 - and **its own ligands occupy both
+canonical subsites**: `HOH D3095` lands **1.24 Å** from 5B15's bridging water and
+1.32/1.73 from canonical Zn1, while `HOH D3171` lands **1.90/2.07 Å** from
+canonical Zn2. Both waters survive the QM/MM optimisation, so this is not the
+MM-coordination artefact diagnosed in ¶120, ¶130, ¶186 and ¶191. **One metal's
+coordination sphere spans the positions two metals' ligands occupy in L1 and
+SMB-1**, which is a stronger statement than "between them" and is the geometric
+form of the rival node
+[[the-metal-can-both-carry-the-nucleophile-and-stabilise-the-leaving-nitrogen]].
 
 Canonical metals carried into our frame by the CA superpositions of
 [[ser186-is-the-canonical-carboxylate-anchor]]:

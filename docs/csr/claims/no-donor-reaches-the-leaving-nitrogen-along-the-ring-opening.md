@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶352, ¶369, ¶380]
-checked: [¶352, ¶369]
+entries: [¶352, ¶369, ¶380, ¶402]
+checked: [¶352, ¶369, ¶402]
 ---
 
 # No proton donor reaches transfer geometry at the leaving nitrogen, on either leg
@@ -23,6 +23,18 @@ against ¶281's recorded Ser186 OG-HG···O01 of 1.696 Å, which it returns at 
                        transfers to N1x unforced at C-N 2.6806 Å -
                        see [[the-formed-acid-protonates-n1x-once-the-ring-opens]]**
     mer O1x   H5x      3.449 → 4.024 Å, 107.5 → 104.1°   recedes
+                       **¶402: SO IS THIS ONE, AND FOR THE SAME REASON
+                       AS THE ROW ABOVE.** The correction ¶353/¶357/¶380
+                       applied to H03 was never applied here, one row
+                       down the same table. On both frames held
+                       locally this group is the **nearest proton
+                       donor to N1x of anything** - 3.399 Å at 103.8°
+                       on `aspdft_final_nowat` (def2-SVP QM/MM) and
+                       3.502 Å at 95.7° on `relax10_nowat` - nearer
+                       than H03's own 4.147 / 5.307. And Kalita's
+                       cheapest branch is a 6α-hydroxyethyl rotation
+                       at **6.3 ± 0.3 kcal/mol**, on a substituent
+                       meropenem shares. See `retractions.md`
     SER A:186 HG       4.016 Å at 150.8°, then leaves      right angle, too far
     LYS A:226 NZ       never within 6 Å                    excluded
 
@@ -43,6 +55,17 @@ Measured with `attack_geom.py` on the same frames:
   to Zn-O **2.403 Å**, in from the 2.507-2.741 Å resting band
   ([[the-waters-near-zn1-are-second-shell-not-ligands]]), while sitting **5.052 Å
   from N1x**.
+  **¶402: "THE WRONG SIDE" IS THE CANONICAL SIDE.** Carried into canonical
+  coordinates this water is **1.24 Å** from 5B15's bridging water and **1.32 /
+  1.73 Å** from canonical Zn1 - the position the donor water binds in Kalita, in
+  Tripathi & Nair and in Das & Nair - and it is on our own metal at 2.24 Å in the
+  def2-SVP QM/MM structure, not only transiently in a scan. The only thing
+  against it is its distance from the nitrogen **in a reactant**, and both papers
+  have their donor far away in the reactant too: Kalita's waters are ~6 Å from
+  Zn1 in ES and **~3 Å in EI**. A second metal-bound water, `HOH D3171`, sits on
+  the canonical **Zn2** position (1.90 / 2.07 Å) and is 5.00 Å from N1x.
+  **Neither has ever been tested as the donor, and no census of ours has ever
+  been taken in the intermediate.**
 
 ## Why this is the expected result and not a defect
 

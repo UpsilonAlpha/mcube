@@ -1,8 +1,8 @@
 ---
 type: thesis
 status: open
-entries: [¶107, ¶111, ¶148, ¶150, ¶156, ¶190, ¶394, ¶395, ¶397, ¶398]
-checked: [¶107, ¶111, ¶150, ¶395, ¶397, ¶398]
+entries: [¶107, ¶111, ¶148, ¶150, ¶156, ¶190, ¶394, ¶395, ¶397, ¶398, ¶402]
+checked: [¶107, ¶111, ¶150, ¶395, ¶397, ¶398, ¶402]
 ---
 
 # The RQK cations supply electrostatically what the absent Zn2 would have provided
@@ -11,6 +11,25 @@ checked: [¶107, ¶111, ¶150, ¶395, ¶397, ¶398]
 reroot it").** It replaces [[thesis-lys226-restrains-asp92-in-place-of-zn2]],
 which it entails and which is kept as a claim, and it is the hypothesis this
 project has called central since ¶107.
+
+**¶402: THE PICTURE BEHIND BOTH FORMULATIONS IS GEOMETRICALLY WRONG ABOUT THE
+SUBSITE.** "Cations at the vacant Zn2's ligand positions substitute
+electrostatically for the missing metal" presupposes a pocket for them to reach
+into. Carrying 7UHI's and 5B15's metals into ¶235's def2-SVP QM/MM frame - two
+independent fits whose canonical positions agree to **0.485-0.502 Å** - and
+enumerating every heavy atom within 3.0 Å of canonical Zn2 finds, inside
+**2.4 Å**: the substrate carbonyl O2x (**1.04 / 1.19 Å**), our zinc (1.70 /
+1.92), a metal-bound water (1.90 / 2.07), the nucleophile O01 (2.19 / 1.97) and
+the scissile carbon (2.23 / 2.31). **The reacting group occupies the Zn2
+subsite**, and the metal's own coordination sphere spans both canonical subsites
+(`retractions.md`,
+[[our-single-metal-sits-between-the-canonical-zn1-and-zn2-positions]]).
+
+Arg90 NH1 is 3.67/3.95 Å from canonical **Zn1** and Lys226 NZ is 4.10/3.87 Å
+from canonical **Zn2**, reproducing ¶284 - near, and 4 Å is not in the site. So
+the cations sit beside positions that are already filled by the substrate, the
+nucleophile and the metal's waters. **This is independent of ¶398's energetics
+and it cuts the same way.**
 
 **What the root asserts, stated apart from ¶107's wording below, because the two
 are not the same and the difference is refuted.** The root is: *cations at the

@@ -1,10 +1,36 @@
 ---
 type: claim
 status: open
-entries: [¶283, ¶401]
+entries: [¶283, ¶401, ¶402]
 ---
 
 # One zinc can carry the nucleophile and stabilise the leaving nitrogen at once, so neither cation is needed for the chemistry
+
+**¶402: A FOURTH MEASUREMENT, AND IT IS GEOMETRIC RATHER THAN ENERGETIC.**
+Carrying 7UHI's and 5B15's metals into ¶235's def2-SVP QM/MM frame and
+enumerating every heavy atom within 3.0 Å of each canonical position:
+
+    canonical Zn2 holds, in OUR structure      canonical Zn1 holds
+      O2x carbonyl     **1.04 / 1.19 Å**        HOH D3095   1.32 / 1.73 Å
+      our Zn             1.70 / 1.92            His164 NE2  1.67 / 1.22
+      HOH D3171          1.90 / 2.07            our Zn      2.05 / 1.91
+      O01 nucleophile    2.19 / 1.97            O1x (6α-OH) 2.93
+      C4x scissile C     2.23 / 2.31            His88 NE2   3.15 / 2.83
+
+**The single metal's own coordination sphere spans both subsites**: O01 and O2x
+on it, `HOH D3095` on the canonical bridging-water position (**1.24 Å** from it),
+`HOH D3171` on the canonical Zn2 position. That is this node's claim in
+structural form - one ion doing what two ions' ligand sets do - and it is
+measured at DFT rather than inferred from a pose.
+
+**Two sharpenings against this node, both honest.** (1) In the canonical
+Michaelis complex the carbonyl is on the **Zn1** side (7UHI's own frame: O1 2.533
+Å from Zn1, 4.094 from Zn2); ours is 2.4 Å nearer **Zn2**. So the carbonyl half
+of "both jobs" is being done from the wrong subsite, not from Zn1's.
+(2) Canonical Zn2 is **3.40 Å** from our N1x against 7UHI's own Zn2-N1 of 2.671,
+so **even a real Zn2 placed in our structure would not reach our leaving
+nitrogen** at this geometry - but that gap is at the fit's resolution and is not
+a finding.
 
 **¶401: THIS IS THE LIVE RIVAL TO THE ROOT, AND THREE MEASUREMENTS NONE OF WHICH
 WAS COLLECTED FOR IT NOW SUPPORT IT.** It has been `open` since ¶283 on a pose
