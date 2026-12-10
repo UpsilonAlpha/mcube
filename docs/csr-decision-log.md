@@ -27416,6 +27416,178 @@ attribution; `neither-aspartate-coordinates...`'s 3.00 A and its CLOSER claim.
 compute. They found one error of mine in a flagship result and three in records
 that have passed every validator run for weeks.
 
+¶400 - LISA 2017, READ IN FULL: IT DOES NOT SAY WHAT WE CITED IT FOR, AND IT DOES
+NOT SAY WHAT THE REVIEWER READ IT FOR EITHER
+================================================================================
+
+The user, 2026-12-10: *"Yes, read both"* - Lisa 2017 and Kalita, before any
+rerooting. **Lisa is read.** All main text, figure legends, Discussion and
+Methods verbatim from PMC5599593; the reference list and the Supplementary
+Information were not. **Kalita could not be read at all** (section F).
+
+## A. THE ATTRIBUTION WE CARRIED IS WRONG, AND ¶399 WAS RIGHT TO FLAG IT
+
+**"Rate-determining", "rate determining", "rate-limiting" and "rate limiting"
+do not occur anywhere in Lisa 2017.** The nearest things in the paper are
+*"with the aim of reducing the hydrolysis rate"* and *"determine the individual
+rate constants for formation/disappearance of intermediate species"*. So
+*"that intermediate is long-lived and its decay is rate-determining (Lisa 2017;
+Das & Nair 2017)"* was mis-attributed on **both** halves - ¶353 had already
+withdrawn the Das & Nair half. What the paper does say is *"**Protonation of EI1
+is faster than protonation of EI2 in all MβLs**"*, which singles out neither
+decay as a bottleneck.
+
+## B. BUT Zn2's ROLE IS CONFIRMED, AND IT IS BROADER THAN WE CLAIMED
+
+Lisa gives Zn2 **three** jobs, verbatim: *"playing a central role in substrate
+binding"*; *"in providing electrostatic stabilisation for the negative charge of
+**two** ring opened anionic intermediate species"*; and *"activating the proton
+donor in one of the productive branches"*. **Two anionic intermediates, not
+one** - EI1 = EI_WAT, N-protonated; EI2 = EI, protonated at C-2. So the vacant
+Zn2 costs this enzyme **three** functions and the map had been accounting for
+one and a half.
+
+## C. THE CRITICAL FINDING: LISA's MONO-ZINC ARGUMENT IS Zn2-SPECIFIC AND DOES
+## NOT REACH US
+
+Lisa does say attack is slower in mononuclear enzymes - *"The lack of
+accumulation of the Michaelis complex in the reaction catalysed by bi-Zn(II)
+enzymes reveals that the step involving the nucleophilic attack (ES → EI1) is
+**faster** in these enzymes compared to mono-Zn(II) species"*, with
+*"Mono-Zn(II) enzymes additionally reveal accumulation of the Michaelis
+complex"*, caught by **rapid-freeze-quench XAS at 10 ms**.
+
+**And it gives its own reason, which is the whole point:** *"The nucleophile in
+bi-Zn(II) MβLs is the hydroxide moiety bound to the **Zn1** ion that is lacking
+in the mono-Zn(II) variants."*
+
+**Every mononuclear enzyme in the paper has its metal at Zn2** - GOB-18 *"with
+the metal ion located in the Zn2 (DHH) site"*, *"a Gln residue at position 116
+... impairing metal binding at the Zn1 site"*; Sfh-I by the general *"active
+mono-Zn(II) MβLs with the metal ion located in the Zn2 site"* - and **the paper
+never considers a mononuclear enzyme whose metal is at Zn1.** Its QM/MM is
+**bi-Zn NDM-1 only** (SIESTA/PBE + Amber99, from 4rbs and 4eyl, QM = His116,
+His118, Asp120, His196, Cys221, His263 and hydrolysed meropenem), so it supplies
+**no mono-zinc computational precedent of any kind**. Substrate is **imipenem**;
+meropenem is assayed once, on bi-Zn NDM-1.
+
+**So the reframing the direction reviewer proposed in ¶399 is WRONG on the one
+paper it rests on.** It read Lisa's slow attack as our best agreement with the
+literature, making leg 1's 24.535/30.133 a success rather than the "inversion"
+¶396 filed. It is neither: **Lisa's slow attack is caused by the absence of
+Zn1, and CSR-1 has Zn1** ([[csr1-zinc-sits-at-zn1]]). The result does not
+transfer. Both reviewers quoted that sentence correctly and neither checked its
+scope; **two concurring agent reads were not a verification, exactly as ¶399
+said.**
+
+## D. AND THE SAME SENTENCE DISSOLVES A STANDING REFUTATION OF OUR OWN
+## NUCLEOPHILE - THE BEST OUTCOME OF THE WHOLE REVIEW
+
+`the-published-mono-zinc-mechanism-has-no-metal-activated-nucleophile` carried a
+`Refutes` edge onto [[nucleophile-is-zn-bound-water-with-neutral-lys226]], on
+the reading that Lisa's *"nucleophile activation in mono-Zn(II) enzymes does not
+involve the metal site"* is *"precisely what that sentence says does not happen"*
+for us. **It is not about us.** The generalisation is scoped to Zn2-occupied
+mononuclear enzymes and blames the **missing Zn1**. CSR-1 has Zn1, so **Lisa's
+own reasoning predicts a metal-activated nucleophile here** rather than
+forbidding one.
+
+With [[b1-monozinc-bcii-carries-its-metal-at-zn1]] (¶265) and Meini 2015's
+*"confirmed that the Zn2 ion is not required to provide an active nucleophile at
+neutral pH"*, **our nucleophile choice is now supported from two directions
+instead of contradicted by one.** Edge removed; the node keeps the narrow,
+correct claim that no published mono-zinc mechanism operates at an occupied Zn1
+site in a B3 enzyme - which is novelty, not disagreement.
+
+## E. WHAT LISA ACTUALLY ESTABLISHES FOR THIS PROJECT: CSR-1 IS THE MIRROR IMAGE
+
+      Lisa's mono-Zn MβLs (GOB-18, Sfh-I)     CSR-1
+      ----------------------------------------------------------------
+      metal at Zn2                             metal at **Zn1**
+      NO metal-activated nucleophile           nucleophile ON the metal
+      Zn2 binds substrate                      **Lys226** binds substrate
+      Zn2 stabilises two anions                **nothing** stabilises them
+      Zn2 activates a proton donor             **nothing** does
+      attack slow -> ES accumulates            unknown, and NOT predicted
+                                               by this paper
+
+**That is a sharper statement of this enzyme's novelty than the map has, and it
+is sourced.** CSR-1 keeps the half of the di-zinc machinery that makes the
+nucleophile and loses the half that handles the substrate and the anion.
+
+## F. KALITA IS STILL UNREAD, AND ONE THING THE DATA RECORD DOES TELL US
+
+Four routes: the Bristol research portal **403**, Europe PMC **403**, the ACS
+article page **403** (via the DOI's 302), and **Zenodo record 19741262 at 200**.
+Zenodo carries the simulation inputs, not the paper, but its description is
+quotable and says: the repository holds *"the converged path to obtain the PMF
+for the **enamine formation** reaction using the ASM"*.
+
+**Two things follow.** ¶357's description of the method as *"adaptive-string free
+energies"* is **right** - ASM is the adaptive string method, and ¶399 listed
+that as unconfirmed. And the free energy the paper converges is for **enamine
+formation**, which is a **faropenem** product channel, not amide hydrolysis to a
+single product. That reinforces ¶399: this is not a meropenem precedent, and
+**no node may draw a new inference from it until it is read**. The remaining
+route is institutional access, which is the user's to use.
+
+## G. THE ROOT I RECOMMEND, AND WHY IT IS NOT MINE TO INSTALL
+
+**Proposed:** `csr1-retains-the-zn1-nucleophile-and-lacks-zn2s-catalytic-roles`
+- *CSR-1's single metal sits at Zn1, so it keeps a metal-activated nucleophile
+that published mono-zinc MβLs lack; the vacant Zn2 leaves substrate anchoring
+to Lys226 and leaves the anionic intermediates and the proton donor with nothing
+to stabilise or activate them. Broad binding, poor turnover.*
+
+**What it keeps from the current root.** The phenotype clause - *"well enough to
+bind substrate, not well enough to turn it over"* - survives untouched, and
+¶397 measures the binding half: Lys226 NZ to the substrate carboxylate at
+**3.135-3.671 Å** across 96 frames, the only cation contact with the substrate
+inside 4 Å on either leg. **Lisa names substrate binding as Zn2's first role**,
+so that substitution is now a literature-anchored claim and not just ours.
+
+**What it drops.** "Cations" plural, the joint-charge picture (dead since ¶153,
+refuted energetically in ¶398), and the assumption that the Zn2-site residues
+do anything catalytic - ¶398 measured Lys226 at **+6.632**, raising the energy.
+Arg90's **-10.630** moves out of the thesis and becomes what it is: a
+**second-shell field at a Zn1 ligand position**, which is a different claim
+about a different site.
+
+**AND IT CONVERTS THE HARDEST FACT IN THE MAP INTO A PREDICTION.**
+`restoring-the-zn2-site-drastically-improves-catalysis` quotes Krco 2023 that
+Q93H/K226H *"drastically improves the catalytic efficiency to a level comparable
+to that of other B3 MBLs"* while R118H gives only *"a modest improvement"*. The
+current root cannot explain the first - if Lys226 were a working stand-in,
+restoring Zn2 should not transform the enzyme - and that node calls it *"the
+hardest fact in the map for the thesis"*. **The proposed root predicts both:**
+restoring Zn2 adds three absent catalytic functions, so the effect is dramatic;
+completing Zn1 adds no function the enzyme lacked, only metal affinity, so the
+effect is modest. Two mutagenesis data points, both explained, neither used to
+build the hypothesis. (The **qualitative** statements are Krco main text and
+verified; the numeric fold changes are from the supplement ¶399 demoted and are
+NOT relied on here.)
+
+**Not installed.** This synthesis is mine, made after both reviewers finished,
+so **no independent reader has seen it** - which is the failure mode this
+project worries about most (`premise-errors-need-a-reader`). ¶396's reroot was
+the user's explicit decision and this one should be too. The nodes Lisa settles
+are corrected in this commit; `type: thesis` has not moved.
+
+## THE LEDGER
+
+**Settled.** Lisa 2017's scope, its three roles for Zn2, its two anionic
+intermediates, and that its mono-zinc result is Zn2-specific. The `Refutes` edge
+on our nucleophile is removed with a sourced reason. ¶399's two "unverified"
+items on Lisa are now verified - one confirmed, one refuted.
+
+**Overturned.** The Lisa half of the rate-determining attribution; the reading
+that Lisa contradicts our nucleophile; ¶399's note that the "adaptive-string"
+method description was unconfirmed.
+
+**Still open.** Kalita, on institutional access. The root. And whether anything
+accumulates a Michaelis complex here, which is a stopped-flow measurement and
+somebody else's to make.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

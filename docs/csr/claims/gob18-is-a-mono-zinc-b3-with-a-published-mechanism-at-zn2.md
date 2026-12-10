@@ -2,7 +2,7 @@
 type: observation
 status: supported
 evidence: literature
-entries: [¶279]
+entries: [¶279, ¶400]
 checked: [¶279]
 ---
 
@@ -29,6 +29,13 @@ monometallic at **Zn2 (DHH)** with an unusual Zn1 (Gln116), while CSR-1 is
 monometallic at **M1** with **two histidines and an arginine**. So the claim has
 to be about the site and its ligand set, not about the metal count. See
 [[the-novelty-is-a-monometallic-m1-site-with-two-histidines-and-an-arginine]].
+
+**¶400: Lisa 2017 is now read in full and its own assignment is unambiguous** -
+*"This enzyme can be active either as a bi-Zn(II) or as a mononuclear enzyme with
+the metal ion located in the Zn2 (DHH) site"*, with *"a Gln residue at position
+116 ... impairing metal binding at the Zn1 site"* - and the mononuclear Michaelis
+complex is evidenced in **solution** by rapid-freeze-quench XAS at 10 ms, not from
+a deposit. So the assignment no longer depends on 5K0W.
 
 **One check outstanding.** The 2010 JBC GOB paper and the 2016 ASM GOB structure
 paper both returned HTTP 403 and were not read. A secondary source placed GOB's

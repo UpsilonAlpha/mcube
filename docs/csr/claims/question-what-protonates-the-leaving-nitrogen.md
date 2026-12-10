@@ -1,11 +1,38 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400]
 checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
+
+## ¶400: LISA 2017 READ IN FULL - THE ATTRIBUTION WAS WRONG, THE ROLE IS RIGHT
+
+**"Rate-determining" and "rate-limiting" do not occur in Lisa 2017 at all**, so
+this question's *"its decay is rate-determining (Lisa 2017; Das & Nair 2017)"* was
+mis-attributed on both halves (¶353 had already withdrawn the Das & Nair half).
+What the paper does say is that *"Protonation of EI1 is faster than protonation of
+EI2 in all MβLs"* - which singles out neither decay as the bottleneck.
+
+**Zn2's ROLE, however, is confirmed and is broader than this question assumed.**
+Lisa assigns Zn2 three jobs, verbatim: *"playing a central role in substrate
+binding"*, *"in providing electrostatic stabilisation for the negative charge of
+**two** ring opened anionic intermediate species"*, and *"activating the proton
+donor in one of the productive branches"*. **Two anionic intermediates, not one**
+(EI1 = EI_WAT, N-protonated; EI2 = EI, C-2-protonated). So the vacant Zn2 costs
+CSR-1 three functions, and this question is about the third.
+
+**And the step Lisa calls slow in mononuclear enzymes is the ATTACK, for a reason
+that does not apply to us.** *"The lack of accumulation of the Michaelis complex
+in the reaction catalysed by bi-Zn(II) enzymes reveals that the step involving the
+nucleophilic attack (ES → EI1) is faster in these enzymes compared to mono-Zn(II)
+species"* - because *"the hydroxide moiety bound to the **Zn1** ion ... is lacking
+in the mono-Zn(II) variants"*. **CSR-1 has Zn1.** Lisa's mononuclear enzymes are
+all Zn2-occupied and it never considers a Zn1-occupied one, so the slow-attack
+result does **not** transfer here, and leg 1's 24.535/30.133 is neither agreement
+with it nor contradiction of it. Its substrate is **imipenem**; meropenem is
+assayed once, on bi-Zn NDM-1.
 
 ## ¶398: THE DONOR IS UNCHANGED, BUT THE COST AND ITS LOCATION BOTH MOVE
 

@@ -1,7 +1,7 @@
 ---
 type: claim
 status: unsupported
-entries: [¶107, ¶124, ¶265, ¶334]
+entries: [¶107, ¶124, ¶265, ¶334, ¶400]
 checked: [¶107, ¶124]
 ---
 
@@ -44,6 +44,19 @@ et al. 1998 published a Zn1-Lewis-acid hydroxide mechanism for that species
 mechanism at CSR-1 metal position does exist, and the node title is false as
 written. The B1 subgroup was never checked - the node reasoned from B2 CphA,
 GOB-18 and Sfh-I only.
+
+**¶400: LISA 2017 IS NOW READ IN FULL, AND IT CLOSES THE CHECK THIS NODE ASKED
+FOR - IN THIS NODE'S FAVOUR, FOR B3.** What it needed was *"the Lisa 2017 paper
+read for its solution-state evidence"*. Read: GOB-18 is assigned to Zn2 in the
+paper's own words (*"with the metal ion located in the Zn2 (DHH) site"*, with
+*"a Gln residue at position 116 ... impairing metal binding at the Zn1 site"*);
+the Michaelis complex is caught by **rapid-freeze-quench XAS at 10 ms**, which is
+solution-state evidence independent of any deposit; and **no mononuclear enzyme
+with its metal at Zn1 appears anywhere in the paper.** So the GOB-18 premise no
+longer rests on a description the deposit cannot evidence.
+
+**But ¶265's refutation still stands and the title is still false**, because B1
+mono-zinc BcII is at Zn1. Lisa does not reach B1 mononuclear species.
 
 **The narrow form that survives, and is still worth having:** no published
 mono-zinc mechanism operates at a **two-histidine** Zn1 site. BcII Zn1 is
