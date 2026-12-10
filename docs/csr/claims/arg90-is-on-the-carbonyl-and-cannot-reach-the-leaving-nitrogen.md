@@ -2,11 +2,36 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶283]
-checked: [¶283]
+entries: [¶283, ¶397]
+checked: [¶283, ¶397]
 ---
 
 # Arg90 sits on the carbonyl oxygen, anti to the leaving nitrogen, and cannot stabilise it
+
+**¶397 NARROWS THIS NODE, AND THE HALF THAT GOES IS THE TITLE'S FIRST CLAUSE.**
+The 2.984 A contact below is measured on the **crystal-derived pose**, whose
+ligand is 7UHI's MX0 and whose atoms are therefore named `O1`/`N1`. In that pose
+¶283 itself records **Zn-O1 = 3.153 A**: the carbonyl is **off the metal**, which
+is why an arginine can hold it at 2.98. In the QM/MM Michaelis lineage that
+produced both barriers - whose ligand is `mer`, with the `*x` names - the **metal**
+holds the carbonyl at **1.86-2.24 A** and Arg90 NH1 is **5.140-6.547 A** from it
+across the route, 3.776-6.547 over all 96 frames. Its actual substrate contact
+there is **O1x at 3.243-4.582 A**. The two are alternative descriptions of the
+same site and only one of them has a barrier attached, so **"carbonyl
+polarisation" must not be quoted as Arg90's role in this enzyme** - see
+`retractions.md`.
+
+**The negative half is CONFIRMED and is now much better supported.** Arg90 cannot
+reach the leaving nitrogen: NH1-N1x is **6.990-7.786 A** across all 112
+structures of both legs, never once inside 6.9 A.
+
+**And ¶397 replaces the role this node assigned with a measured one.** On the four
+frames of the route, Arg90 NH1 closes on **O01** from 6.606 to **5.221 A** in the
+single step where H03 leaves that oxygen and makes it anionic, while retreating
+1.362 A from O2x. That is through-space stabilisation of developing charge, it is
+¶395's **-10.630 kcal/mol**, and it is not a contact: 5.2 A is Arg90's closest
+approach to O01 anywhere. See [[neither-cation-coordinates-the-zinc]] and
+[[lys226-is-the-substrate-carboxylate-anchor]].
 
 Measured in the crystal-derived pose:
 

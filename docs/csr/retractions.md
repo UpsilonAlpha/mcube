@@ -1338,6 +1338,31 @@ artefact); and +48.129 / +60.318 as the benchmark the concerted path must beat,
 since that needs one surface and not one geometry. Withdrawn: `hbar08`-`hbar11`
 as points ON `ringopen_d`'s grid, and any Δ-correction built on them.
 
+## ¶283 - "the carbonyl is off the metal, with Arg90 polarising it at 2.98 A instead", "the arginine's role is carbonyl polarisation"
+
+**POSE-BOUND, narrowed by ¶397 on 2026-12-10.** The 2.984 A contact is real and is
+measured on the **crystal-derived pose**, whose ligand is 7UHI's MX0 - hence the
+`O1`/`N1` atom names, which are not our `mer`'s `*x` names. That pose has
+**Zn-O1 = 3.153 A**, ¶283's own number: the carbonyl is off the metal there, which
+is the condition under which an arginine can hold it.
+
+**In the lineage that produced every barrier it is the METAL that holds the
+carbonyl.** Measured over 112 optimised structures: Zn-O2x **1.86-2.24 A**, Arg90
+NH1-O2x **5.140-6.547** on the route and 3.776-6.547 over all 96 ring-opening
+frames, with Arg90's actual substrate contact being **O1x at 3.243-4.582 A**.
+`aspxtb8_nowat.pdb` contains only `mer`, verified, so the two sets of numbers are
+two different ligands in two different poses and not a disagreement about one.
+
+**Do not quote "Arg90 polarises the carbonyl" as a property of CSR-1.** It is a
+property of a pose in which the metal has let the carbonyl go.
+
+**What survives.** The node's negative half - Arg90 cannot reach the leaving
+nitrogen - is confirmed far more strongly than ¶283 could: NH1-N1x **6.990-7.786
+A** across all 112 structures. And ¶397 supplies the role ¶283 was reaching for,
+measured on the route: Arg90 closes 1.385 A onto **O01** in the step that makes
+that oxygen anionic, which is ¶395's -10.630 kcal/mol, and is through-space rather
+than a contact.
+
 ## ¶190 - "Arg90, Lys226, Arg229 and Gln93 all go to MM, so the RQK set can be decomposed by charge deletion as one set"
 
 **NEVER APPLIED TO THE LIVE LINEAGE, and the headline reads as though it were.

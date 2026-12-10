@@ -26751,6 +26751,161 @@ which is the same failure as ¶395's correction one level down. The root's
 already acknowledges, so check 4 will not fire on the root the day it becomes
 `supported`.
 
+¶397 - WHAT ARG90 AND LYS226 ACTUALLY DO, over all 112 optimised structures
+of both legs. NEITHER POSITIONS THE ZINC. Lys226 alone positions the substrate,
+with one ammonium doing two jobs. And Arg90 does NOT polarise the carbonyl -
+that reading belongs to a pose where the metal does not hold it.
+================================================================================
+(2026-12-10, user: *"I want you to find what role arg and lys play in positioning
+the zinc ion and substrate"*. No new QM: `cation_contacts.py` over structures
+already on disk, 96 `scan_ringopen_d` frames and 16 `scan_attack` frames.)
+
+## METHOD, AND WHY IT NEEDED A SCRIPT
+
+`scan`'s `monitor` takes atom PAIRS chosen before the run, so it can only watch
+contacts somebody already suspected. `ringopen_d` monitors **Lys226 on one
+substrate oxygen and Arg90 on nothing at all**; `scan_attack` monitors Lys226 on
+the nucleophile and Arg90 on nothing. So a cation's grip could tighten or let go
+across 96 points with nothing recording it, which is ¶380's lesson in a new
+place.
+
+`docs/csr/cation_contacts.py` enumerates the other way round: name the residues
+and the atoms they might be holding, and it reports every polar side-chain atom
+against every target, per frame, with min/mean/max/range/first/last over the
+set. Stdlib only, the same PDB reader as `attack_geom.py`, no defaults.
+**Verified before use against ¶281's five recorded Lys226 distances on
+`aspxtb8_nowat.pdb`, which it reproduces exactly** - NZ-Zn 5.044, NZ-O2x 4.650,
+NZ-N1x 5.594, NZ-O01 5.177, NZ-Asp92 OD2 2.749 - and cross-checked on leg 1
+against the scan's own monitor, where it gives Lys226 NZ-O01 5.219-5.401 against
+the monitor's 5.26-5.40.
+
+## 1. NEITHER CATION POSITIONS THE ZINC. Not in one of 112 structures.
+
+Closest approach of either cation to the metal **anywhere on either leg**:
+
+    Lys226 NZ - Zn      4.248 - 5.133 (leg 2)    4.930 - 5.032 (leg 1)
+    Arg90  NH1 - Zn     4.720 - 5.540 (leg 2)    5.518 - 5.758 (leg 1)
+    Arg229 NE  - Zn     7.629 - 9.148
+    Gln93  OE1 - Zn     6.238 - 6.590
+
+A Zn-N bond is **2.0-2.2 Å**. The nearest either cation comes is **4.248 Å**,
+which is more than twice a bond and outside any coordination shell this project
+has ever counted. **The crystal says the same**: 6NC5 puts Arg90 (its Arg118)
+NH1 at **4.02 Å** from ZN302, whose four ligands are His87 NE2 2.22, His163 NE2
+2.09, HOH485 1.90 and HOH493 2.14
+([[arg90-stands-at-the-third-zn1-ligand-position]]).
+
+**So the metal's position in CSR-1 is set by two histidines plus solvent and
+substrate, and both cations are second shell throughout.** The answer to "what
+role do they play in positioning the zinc" is: **none by coordination, and
+nothing we have measured shows any other kind.**
+
+**The one live possibility, stated as a hypothesis and not a result.** Both
+cations are +1 against a +2 metal at 4.2-5.8 Å, so whatever they do to the metal
+is **repulsive**, and ¶284 measured our metal sitting **between** the canonical
+Zn1 and Zn2 positions - 1.87 Å from 7UHI's Zn1 and 1.77 from its Zn2, a pair only
+3.17 Å apart - rather than at Zn1. A cation where canonical B3 has its third
+Zn1 histidine would push the metal exactly that way. **Nobody has measured the
+DIRECTION of that displacement**, and it is cheap: carry a canonical Zn1 into our
+frame as ¶284 already did and ask whether our metal lies on the far side of it
+from Arg90's guanidinium. Until that is done, "the arginine displaces the metal"
+is an idea, and this entry does not claim it.
+
+## 2. LYS226 ALONE POSITIONS THE SUBSTRATE, AND DOES TWO JOBS WITH ONE AMMONIUM
+
+Lys226 NZ to the substrate's C3 carboxylate O4x, across every structure:
+
+    leg 1, 16 frames    3.441 - 3.625   range **0.184 Å**
+    leg 2, 96 frames    3.135 - 3.671   range **0.536 Å**
+
+**It is the only cation contact with the substrate inside 4 Å anywhere on either
+leg.** For comparison, over the same 96 frames: Arg229 sits at 5.462-5.849 Å
+from O3x and 7.172-7.487 from O4x, Gln93 never comes inside 5.739 of either, and
+Arg90 is 9.088-11.065 Å away - at the other end of the molecule.
+
+**And the same ammonium holds Asp92 at the same time**: NZ-OD2 **2.632-2.752 Å**
+over leg 1 and **2.640-3.569** over leg 2, never breaking. So Lys226 is
+simultaneously the substrate's carboxylate anchor and the aspartate's restraint,
+which is the two theses in one contact pair - the positioning claim
+([[thesis-lys226-restrains-asp92-in-place-of-zn2]]) and the anchoring half of the
+root, held by one side chain at two of its own hydrogen bonds.
+
+**This recovers ¶150's "anchor" finding on a lineage that survives.** ¶150 found
+a 0.08 Å clamp and ¶156 retracted it, because all 45 of its points descended from
+a docked pose 5.15 Å from the experimental mode. These 112 structures are the
+QM/MM Michaelis lineage that produced both barriers. **But the ORDERING inverts:**
+¶150 had Arg229 closer than Lys226 in every structure, and here Lys226 is closer
+by **2.3 Å** and Arg229 is not a contact at all. So the two-cation clamp is gone
+for good and what replaces it is a **single-point anchor by Lys226**.
+
+## 3. ARG90 DOES NOT POLARISE THE CARBONYL, AND THE NODE THAT SAYS SO IS POSE-BOUND
+
+`arg90-is-on-the-carbonyl-and-cannot-reach-the-leaving-nitrogen` is `supported`,
+feeds the root, and rests on **Arg90 NH1 - O1 = 2.984 Å**, from which it concludes
+*"the arginine's role is carbonyl polarisation"*. In the live lineage:
+
+    Arg90 NH1 - O2x (the beta-lactam carbonyl)   5.140 - 6.547 on the route
+                                                 3.776 - 6.547 over all 96
+    Zn      - O2x                                1.86 - 2.24
+    Arg90 NH1 - O1x (its ACTUAL substrate contact)  3.243 - 4.582
+
+¶283's `O1`/`N1` are the **MX0 ligand's** atom names - 7UHI's ligand carried into
+our frame - not our `mer`'s. `aspxtb8_nowat.pdb` contains only `mer` and the `*x`
+names, verified. And in that pose ¶283 itself records **Zn-O1 = 3.153 Å**: the
+carbonyl is **off** the metal, which is precisely why an arginine could hold it at
+2.98. In the lineage that produced every barrier the **metal** holds the carbonyl
+at 1.86-2.24 Å and Arg90 is 5-6.5 Å away. **The two are alternative descriptions
+of the same site and only one of them has a barrier attached.**
+
+**What survives, and it is now much better supported.** The node's NEGATIVE half -
+Arg90 cannot reach the leaving nitrogen - is confirmed across all 112 structures:
+NH1-N1x **6.990-7.786 Å**, never once inside 6.9. That half needed 112 structures
+and now has them.
+
+## 4. WHAT THEY ACTUALLY DO: FOLLOW THE CHARGE, OR FAIL TO
+
+This is the part that joins ¶395's energies to the geometry, and it is measured on
+the four frames of the route itself (i1=0, i2 = 0 -> 3, GFN2 0.000 / 3.723 /
+17.812 / **20.599**):
+
+    Arg90  NH1 - O01     6.907   6.630   6.606   **5.221**    closes **1.385 Å**
+    Arg90  NH1 - O2x     5.594   5.157   5.140     6.502      retreats 1.362
+    Arg90  NH1 - O1x     3.561   3.346   3.346     3.392      steady
+    Lys226 NZ  - O01     5.248   4.518   4.360     **4.721**   retreats 0.361
+    Lys226 NZ  - O4x     3.409   3.218   3.161     **3.135**   tightens 0.274
+    Lys226 NZ  - OD2     2.640   2.852   2.797     2.736      holds
+
+**The i2 = 2 -> 3 step is the one where H03 leaves O01**, making that oxygen
+anionic, and it is the step that costs the barrier. In that single step **Arg90's
+guanidinium closes 1.385 Å onto the oxygen that is acquiring the charge**, while
+**Lys226's ammonium moves 0.361 Å away from it** and tightens instead on a
+carboxylate whose charge is not changing.
+
+**That is ¶395's decomposition explained**: Arg90 **-10.630** kcal/mol (lowers the
+barrier), Lys226 **+6.632** (raises it). The cation that tracks the developing
+charge stabilises the top; the one that does not, and that is anchored to
+something static, does not. Neither does it by contact - Arg90 is 5.2 Å from O01
+even at its closest - so this is through-space stabilisation, which is exactly the
+mechanism the root hypothesis names and NOT the anchoring mechanism it names.
+
+## WHAT THIS CHANGES, AND WHAT IT DOES NOT
+
+**The root's two halves come apart in a new way.** The root says the cations take
+over Zn2's **substrate-anchoring** role while failing its **catalytic** one.
+Measured: the anchoring is real and is **Lys226's alone**; the catalytic
+contribution is real, is **Arg90's alone**, and is the opposite sign to Lys226's.
+So the set does not act as a set in either role, and ¶395's decision to decompose
+the residues individually was necessary twice over.
+
+**Still unmeasured, and named rather than assumed:** the direction of the metal's
+displacement relative to Arg90 (§1 above); anything at all about either cation in
+a di-zinc background, which is the mutant arm; and whether the Lys226 anchor
+survives a reactant pose closer than 6.11 Å to 7UHI's mode, since all 112
+structures descend from the one this project has.
+
+**All of it is `ours` and none of it is a crystal.** The only experimental number
+in this entry is 6NC5's 4.02 Å, and it agrees with our 4.72-5.76.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
