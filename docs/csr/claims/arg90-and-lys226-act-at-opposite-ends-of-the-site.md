@@ -2,11 +2,31 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶107, ¶111, ¶153, ¶197]
-checked: [¶107, ¶111, ¶153, ¶197]
+entries: [¶107, ¶111, ¶153, ¶197, ¶397, ¶398]
+checked: [¶107, ¶111, ¶153, ¶197, ¶397, ¶398]
 ---
 
 # Arg90 and Lys226 act at opposite ends of the site, so they do not jointly replace one charge
+
+**¶398 CONFIRMS THIS ENERGETICALLY, WHERE IT PREVIOUSLY HAD ONLY GEOMETRY.** Ten
+def2-SVP `sp` jobs deleted the four cations' MM point charges one at a time at
+both ends of leg 2's proton-transfer step (`zero_charges_qm_only`, 98-atom
+region, charge 0, 422 electrons, every deletion verified after the SCF). The
+contributions, positive = raises the energy of the step:
+
+      Arg90  **-10.630**      Lys226  **+6.632**      Gln93 -3.807   Arg229 +2.303
+
+**Opposite signs on the same step.** Their sum is **-3.998**, so the set-wise
+deletion ¶190 specified would have returned one modest number and hidden both -
+which is why ¶395 ran the five conditions individually. ¶397 supplies the
+geometry behind the signs: Arg90 NH1 closes **1.385 A** onto O01 in the step that
+makes that oxygen anionic, while Lys226 NZ **retreats 0.361 A** from it and
+tightens on the substrate carboxylate instead.
+
+**What this does and does not extend.** It extends this node from "they stand at
+opposite ends" to "they act in opposite directions", a stronger refutation of the
+joint-charge reading. It does **not** reach the rate-limiting point: ¶398's arm A
+moved the column maximum to i2=2 and no deletion was run there.
 
 Measured in `QM_MM_opt_last.pdb` and carried in the log's central-hypothesis
 block: **Arg90 NH1 is 4.41 A from the zinc** and 5.13 A from the nucleophile,

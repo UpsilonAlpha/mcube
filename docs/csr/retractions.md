@@ -1424,3 +1424,55 @@ are measured and unaffected; and the thesis, which is about **positioning Asp92*
 and is helped rather than hurt - see ¶394. **Not yet established:** that
 protonation-first really is cheaper, because both numbers are GFN2 and ¶384
 measured GFN2 understating this surface by 12.4 kcal/mol.
+
+## ¶394 / ¶395 - "¶394 predicts both ~0", this project's own pre-registered prediction for the charge-deletion decomposition
+
+**WRONG ON BOTH, measured by ¶398.** Arg90 reads **-10.630 kcal/mol** and
+Lys226 **+6.632** - wrong in magnitude on the first and **wrong in sign** on the
+second. The prediction was mine, pre-registered in ¶395 beside the hypothesis's
+own, and recorded here rather than left inside the entry that made it.
+
+**The reasoning that failed, because it will recur.** ¶394 observed that neither
+cation is in contact with anything that changes along leg 2's step and inferred
+that neither contributes to it. **Distance is not contribution.** Arg90 never
+comes closer than 5.221 Å to O01 and still supplies -10.6 kcal/mol, through
+space, by closing 1.385 Å onto that oxygen in the step that makes it anionic
+(¶397). A field falls off as 1/r and a contact criterion does not.
+
+**What survives.** ¶394's structural findings are untouched: H03 reaches N1x
+with the amide intact, no anionic nitrogen is formed on this route, and Asp92 and
+`D:2550` are idle along it. The half-prediction that the ANIONIC-NITROGEN leg of
+the hypothesis has nothing to act on also survives - what fails is the inference
+from that to "both cations read zero".
+
+## ¶384 - "GFN2 understates THIS surface by 12.4 kcal/mol", used as the direction of GFN2's error
+
+**NOT A DIRECTION, measured by ¶398.** On the i1=0 column at the same level
+(wB97X-V/def2-SVP, `*qmreg_michrks_w`, 132 atoms) the def2-SVP minus GFN2
+difference runs **-2.644 at i2=1, +5.166 at i2=2, -7.987 at i2=3**. The error is
+signed both ways within a single column, so it cannot be removed by an offset,
+and it **misranks two adjacent points by 10.366 kcal/mol**.
+
+**What survives.** The 12.4 kcal/mol itself, as one measured difference at one
+geometry (i1=9), and the use ¶394 made of it - that a GFN2-only ordering is
+*indicated and not established*. What must not be carried forward is the
+sentence's shape: "GFN2 understates" is not a property of this surface.
+
+## ¶394 / ¶395 - i2=3 as the top of the i1=0 column, and ">= 20.60 kcal/mol" as the cost of the protonation route
+
+**SUPERSEDED by ¶398.** At def2-SVP the column maximum is **i2=2 at 22.978
+kcal/mol** and i2=3 sits **10.366 below it**, at 12.612. GFN2 had the
+proton-arrived geometry highest; DFT has the in-flight geometry highest, which is
+where a proton transfer's maximum belongs.
+
+**Consequences.** ¶395 chose `scan_03_00` for arm B *"at the maximum
+(+20.599)"*; it is not the maximum, so ¶398's decomposition is of the
+reactant-to-proton-arrived step and **not of the barrier**. And ¶394's *">=
+20.60"* is not the route's cost: neither 20.599 nor 22.978 is a transition-state
+energy, because the i2 = 2->3 step crosses a **1.434 Å discontinuity** in
+H03-N1x and the saddle is inside it, off the grid.
+
+**What survives.** That the proton goes first with the amide intact; that a
+maximum exists on the column at DFT, which ¶394 could not say; and the GFN2
+ordering 20.599 vs 42.311, which is a like-for-like comparison ¶398 does not
+touch.

@@ -26906,6 +26906,213 @@ structures descend from the one this project has.
 **All of it is `ours` and none of it is a crystal.** The only experimental number
 in this entry is 6NC5's 4.02 Å, and it agrees with our 4.72-5.76.
 
+¶398 - THE def2-SVP COLUMN MOVES THE MAXIMUM, AND THE TWO CATIONS PULL IN
+OPPOSITE DIRECTIONS
+================================================================================
+
+All thirteen of ¶395's `sp` jobs finished (the user, 2026-12-10: *"Wait for all
+13"*). Every one exits `[DONE]`, every one at wB97X-V/def2-SVP, and the startup
+validation ¶395 recorded four minutes in held to the end.
+
+## HALF 1 - ARM A: THE i1=0 COLUMN AT def2-SVP, AND THE MAXIMUM IS NOT WHERE GFN2 PUT IT
+
+`dbar01`/`dbar02`/`dbar03` = **34406720 / 34406721 / 34406722**, walltimes
+**5686.6 / 4668.1 / 5990.3 s** (1:34:47, 1:17:48, 1:39:50) against an 8 h wall,
+each on 64 cores. Referenced to **`hbar00`** (34300454, 6331.1 s), which ¶393
+licenses - the two sections' (0,0) points agree to 3.1e-7 Eh - and ¶342 forbids
+re-running. All four logs: **132 QM atoms, charge 2, 520 electrons, def2-svp,
+1283 basis functions**, identical.
+
+      i2   O01-H03*  H03-N1x     sp_energy (Eh)        def2-SVP     GFN2    diff
+      ---------------------------------------------------------------------------
+      0     0.9703     2.465   -5393.830373748208       0.000      0.000   +0.000
+      1     1.1317     2.525   -5393.828653990485       1.079      3.723   -2.644
+      2     1.2931     2.564   -5393.793755858889    **22.978**   17.812   +5.166
+      3     1.4545   **1.130** -5393.810275040943      12.612   **20.599** -7.987
+
+(* the restrained coordinate, step 0.1614 Å; `H03-N1x` is `d_4256_4210`, a
+monitor, read from `scan_ringopen_d/scan_energies.csv`. kcal/mol relative to
+i2=0 within each level.)
+
+**(a) There is a barrier on this column, and it is 22.978 kcal/mol.** ¶394 could
+only say *">= 20.60"* and could not say whether DFT would keep a maximum at all.
+It does.
+
+**(b) The maximum MOVES, from i2=3 to i2=2.** GFN2 had the proton-arrived
+structure as the top of the column; def2-SVP puts the in-flight structure
+**10.366 kcal/mol above it**.
+
+**(c) The monitor says why, and it is the physically sensible answer.** `O01-H03`
+is driven 0.9703 -> 1.4545 Å while `H03-N1x` sits at 2.465 / 2.525 / 2.564 and
+then **jumps to 1.130**. So at i2=2 the proton has been pulled off the oxygen and
+has NOT reached the nitrogen - it is dangling - and at i2=3 it has arrived. A
+proton transfer's maximum belongs at the in-flight point and its product below
+it, which is the shape def2-SVP gives. **GFN2's shape, with the arrived state
+highest on the column, is the suspect one.**
+
+**(d) Neither 22.978 nor 20.599 is a transition-state energy.** The i2 = 2->3
+step crosses a **1.434 Å discontinuity** in `H03-N1x`; the saddle lies inside
+that step and is not on the grid. 22.978 is the energy of one sampled geometry.
+What it rules out is the reading that the climb stops at 20.599.
+
+**(e) GFN2's error on this column is signed BOTH WAYS: -2.644, +5.166, -7.987.**
+It cannot be removed by an offset, and it **misranks two adjacent points by
+10.366 kcal/mol**. ¶384's *"GFN2 understates this surface by 12.4"* was one
+direction at one geometry and **does not generalise even along one column**
+(`retractions.md`). Any future use of GFN2 ordering on this surface has to carry
+that.
+
+**(f) Does protonation-first still beat cleavage-first? The honest answer is
+that nothing here tests it.** The ordering rests on **20.599 vs 42.311**, which
+is GFN2 against GFN2 on one grid, and this entry changes neither number.
+**No def2-SVP point exists anywhere on the cleavage-first column**, so the
+ordering is still untested at DFT, exactly as ¶394's own caveat said. The
+protonation column's DFT top being 22.978 rather than 20.599 narrows the
+like-for-like GFN2 margin from 21.712 to nothing - because 22.978 and 42.311 are
+**different levels and may not be subtracted**. What can be said: the largest
+GFN2 error ever measured on this surface is ¶384's 12.4 kcal/mol, and the
+cleavage-first margin at GFN2 is 21.7, so **the ordering survives on the only
+comparison that is allowed, is indicated and not established, and this entry
+does not establish it either.** Settling it costs a def2-SVP point on the
+cleavage-first column; not proposed here.
+
+**(g) The limit of what was bought.** Three points. The column's DFT shape is
+resolved for **i2 <= 3 only**. GFN2 has i2 = 4-7 at 15.443 / 11.003 / 7.786 /
+5.975, all below i2=3 - but def2-SVP just reordered two adjacent points by 10.4
+kcal/mol, so a DFT point above 22.978 further along the column **cannot be ruled
+out on these data**. And all four are single points **on GFN2-optimised
+geometries**: nothing on this column has ever been optimised at DFT.
+
+**Scale, and as illegitimate as every other time.** 22.978 kcal/mol read as a
+free energy at 298 K would be ~1e-4 s^-1, one turnover per ~3 h. These are
+potential energies on a constrained grid with no zero-point, no entropy and no
+DFT optimisation. The number fixes a scale and nothing else, and the kinetics
+stay out of the simulation work.
+
+## HALF 2 - ARM B: THE DECOMPOSITION, COMPLETE, AND THE TWO CATIONS OPPOSE EACH OTHER
+
+`cd0_*`/`cd3_*` = **34406723-34406732**, all ten `[DONE]`, walltimes 1969-3321 s.
+All ten: **98 QM atoms, charge 0, 422 electrons, def2-svp, 995 basis functions**
+- so the charge invariance along the H03 coordinate is measured at both ends and
+in every condition. Every deletion reports **`verified_after_run: True`**:
+**A:90 24 atoms +1.0000 e, A:93 17 atoms +0.0000 e, A:226 22 atoms +1.0000 e,
+A:229 24 atoms +1.0000 e**, by `zero_charges_qm_only` (`scope: qm_mm`), and the
+two `*_ref` jobs report no deletion, as they must.
+
+      condition   scan_00_00 (Eh)        scan_03_00 (Eh)
+      ------------------------------------------------------
+      ref         -4856.515758996689     -4856.519276418350
+      Arg90       -4856.4965582225195    -4856.483136353567
+      Gln93       -4856.533178580345     -4856.530628593293
+      Lys226      -4856.369169194417     -4856.383254865890
+      Arg229      -4856.506866444763     -4856.514053334709
+
+Re-derived from those ten values, not from any recalled number.
+dE(X) = [cd3_ref - cd3_X] - [cd0_ref - cd0_X] as ¶395 pre-registered it;
+positive = X raises the energy of the step.
+
+      residue   field, reactant   field, i2=3        dE
+      --------------------------------------------------------------
+      Arg90          -12.049         -22.678     **-10.630**  lowers
+      Gln93          +10.931          +7.124        -3.807    lowers
+      Lys226         -91.986         -85.355      **+6.632**  RAISES
+      Arg229          -5.580          -3.278        +2.303    raises
+      --------------------------------------------------------------
+      sum -5.503          Arg90 + Lys226 = -3.998
+      reference reactant -> i2=3 on the 98-atom surface: **-2.207**
+
+**(a) THE TWO CATIONS ACT IN OPPOSITION.** Arg90 **-10.630**, Lys226 **+6.632**.
+They do not act as a set in either direction. This **confirms
+[[arg90-and-lys226-act-at-opposite-ends-of-the-site]] energetically**, where it
+had only geometry - ¶107's two cations at opposite ends of the site, measured as
+two contributions of opposite sign on the same step.
+
+**(b) A SET-WISE DELETION, AS ¶190 SPECIFIED IT, WOULD HAVE RETURNED ≈-4.0 AND
+HIDDEN BOTH.** Arg90 + Lys226 = **-3.998**: indistinguishable from Arg90 alone
+being modest, from Lys226 being inert, from both being small. ¶395's decision to
+run the five conditions **individually rather than as one set** - three extra
+jobs per end - is what made the result legible, and it was taken for exactly this
+reason (*"individually rather than set-wise because the two cations are known to
+act at opposite ends and a set could read ~0 by cancellation"*). **Six jobs
+bought a sign that two would have cancelled.**
+
+**(c) ¶394's PRE-REGISTRATION IS WRONG ON BOTH, AND IT IS MINE.** ¶394 predicted
+both would read **~0**; ¶395 recorded that prediction against the hypothesis's
+own. Arg90 is **-10.630** - not ~0 - and Lys226 is **+6.632**, **wrong in
+sign**. The reasoning was that neither cation participates in leg 2's step, which
+was read off distances; a residue 5-6 Å away with no contact can still contribute
+10 kcal/mol through space, and ¶397 shows exactly how. Logged in
+`retractions.md`.
+
+**(d) THE HYPOTHESIS'S OWN PREDICTION IS HALF RIGHT.** ¶107 and the root
+predicted Arg90 and Lys226 both **large and negative**. Arg90 is. Lys226 is large
+and **positive**. Half a prediction is not a confirmation, and the half that
+fails is the anchoring cation.
+
+**(e) Gln93's -3.807 is not a cation's contribution.** 17 atoms, **+0.0000 e**
+removed: what the deletion removes is a dipole field. Neither is ¶190's -0.87.
+The phrase "the RQK cations" covers R and K only.
+
+**(f) THE MECHANISM IS ALREADY MEASURED - see ¶397, which this entry cites
+rather than re-deriving.** On these four frames **Arg90 NH1 closes 1.385 Å onto
+O01** in the i2 = 2->3 step, the step that strips H03 off that oxygen and makes
+it anionic, while **Lys226 NZ retreats 0.361 Å** from it and tightens instead on
+the substrate carboxylate (3.409 -> 3.135 Å), whose charge is not changing.
+Neither does it by contact: Arg90's closest approach to O01 anywhere on the
+column is **5.221 Å**. The sign of each contribution is the sign of its motion
+relative to the charge that forms.
+
+**(g) WHAT THESE TEN JOBS DECOMPOSE - AND HALF 1 NARROWS IT.** The two
+structures are `scan_00_00` and `scan_03_00`, chosen when `scan_03_00` was the
+column maximum. **At def2-SVP it is not the maximum**, it is 10.366 below i2=2.
+So this is a decomposition of the **reactant -> proton-arrived** change, a
+state-to-state quantity, and **not of the barrier**. The standing caveat already
+required that wording - the reference difference on arm B's own surface is
+**negative, -2.207 kcal/mol**, so "contribution to the barrier" was always
+strictly "contribution to a reactant-to-top energy change" - and half 1 removes
+the word "top" as well. **A barrier decomposition would need five more `sp`
+points at `scan_02_00`.** Not run, not proposed in this entry.
+
+Which also means **¶394's claim that neither cation participates in the
+rate-limiting step is still untested at the rate-limiting point**: no deletion
+was run at i2=2. What is now known is that both participate in the step as a
+whole, with opposite signs.
+
+**(h) ¶207 IS KEPT, AND IT EARNS ITSELF HERE.** Arm B shares a surface with
+nothing on 132 or 129 atoms; **no `cd*_ref` was subtracted from `hbar00` or any
+`dbar0*` anywhere above.** And the reason is now visible rather than asserted:
+the identical pair of geometries gives **-2.207 kcal/mol on the 98-atom surface**
+and **+12.612 on the 132-atom one**. Taking Arg90 and Lys226 out of QM (and the
+charge from 2 to 0 with them) **changes the sign** of the reactant-to-product
+energy change for the same geometric step. Two models of one event, not a
+contradiction - and the plainest demonstration this project has of why the bar
+exists.
+
+**(i) The caveat travels with the numbers, unchanged.** Deleting a point charge
+measures a **field, not an interaction**, and omits the polarisation a quantum
+Lys226 would have at 2.640-2.852 Å from a QM Asp92 (¶397's values on these four
+frames). A quantum Lys226 could be larger in magnitude or different in sign
+again; nothing here bounds that.
+
+## THE LEDGER
+
+**Settled.** A barrier exists on the protonation column at def2-SVP (22.978).
+The decomposition ¶190 specified in 2026-11 has been run, at both ends, and the
+two cations oppose each other.
+
+**Overturned.** i2=3 as the top of its column; ¶384's one-directional reading of
+GFN2's error; ¶394's prediction of ~0 for both cations.
+
+**Still open.** Where the saddle is inside the i2 = 2->3 step - the `scan` ->
+`ts` route of record (¶336) is what finds it, and this column says where to
+start it. Whether protonation-first beats cleavage-first at DFT. What the four
+residues do to the actual barrier at i2=2. And the root hypothesis, which is now
+**half supported and half refuted by its own decisive test**.
+
+**The cost.** Arm A 16,345 core-seconds × 64 = ~291 core-hours; arm B 23,679 s
+× 64 = ~421 core-hours. ~712 core-hours for both halves, inside one 8 h window
+on eleven nodes.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

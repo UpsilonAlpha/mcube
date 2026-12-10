@@ -1,8 +1,8 @@
 ---
 type: thesis
 status: open
-entries: [¶107, ¶111, ¶148, ¶150, ¶156, ¶190, ¶394, ¶395]
-checked: [¶107, ¶111, ¶150, ¶395]
+entries: [¶107, ¶111, ¶148, ¶150, ¶156, ¶190, ¶394, ¶395, ¶397, ¶398]
+checked: [¶107, ¶111, ¶150, ¶395, ¶397, ¶398]
 ---
 
 # The RQK cations supply electrostatically what the absent Zn2 would have provided
@@ -33,10 +33,10 @@ both lysine-free, against **4.28** in 6DQH, which has the lysine. The lysine
 makes no measurable difference to the distance its own thesis is about, and the
 decisive structure - lysine absent **and** the M2 site empty - does not exist.
 That node's own conclusion is that it "is untestable on the current structural
-record", and a root that cannot be tested cannot organise a map. **This root has
-its decisive test RUNNING**: ¶395's ten `sp` jobs (34406723-32) decompose Arg90,
-Gln93, Lys226 and Arg229 at both ends of leg 2, which is the measurement ¶190
-specified and nothing has ever supplied the geometry for until now.
+record", and a root that cannot be tested cannot organise a map. **This root had its decisive test RUN, and it came back HALF SUPPORTED AND
+HALF REFUTED** - see the ¶398 block below. ¶395's ten `sp` jobs (34406723-32)
+are the measurement ¶190 specified and nothing had ever supplied the geometry
+for; they finished 2026-12-10.
 
 The project's central hypothesis (¶107): Arg90 and Lys226, both monovalent
 cations at metal-ligand positions, between them supply the +2 the absent Zn2
@@ -77,12 +77,45 @@ unblocked, before ¶190 itself was read - see `retractions.md` on ¶190.
 coordinate ¶190 required, and a new region `michaelis_s_w` (`*qmreg_michrks_w`
 minus Arg90 and Lys226, **charge 0**) puts all four cations in MM at last. Ten
 `sp` jobs (**34406723-32**, 2026-12-10) delete Arg90, Gln93, Lys226 and Arg229
-one at a time by `zero_charges_qm_only` at the reactant (+0.000) and at the
-maximum (+20.599). **Pre-registered:** this node predicts Arg90 and Lys226
-LOWER the barrier, negative and large; ¶394 predicts both read ~0. Positive means
-the residue raises it. The caveat travels with the number - deleting a point
-charge measures a field, not an interaction, and omits the polarisation a
-quantum cation would have had at Lys226's 2.8-3.0 A from a QM aspartate.
+one at a time by `zero_charges_qm_only` at the reactant (+0.000) and at what was
+then taken for the maximum (+20.599). **Pre-registered:** this node predicts
+Arg90 and Lys226 LOWER the barrier, negative and large; ¶394 predicts both read
+~0. Positive means the residue raises it. The caveat travels with the number -
+deleting a point charge measures a field, not an interaction, and omits the
+polarisation a quantum cation would have had at Lys226's 2.6-2.9 A from a QM
+aspartate.
+
+**¶398 SETTLES THAT PRE-REGISTRATION, AND SPLITS THIS ROOT DOWN THE MIDDLE.**
+Measured, in kcal/mol, positive = raises the energy of the step:
+**Arg90 -10.630, Gln93 -3.807, Lys226 +6.632, Arg229 +2.303.**
+
+  * **The prediction above is HALF RIGHT.** Arg90 is large and negative, as this
+    node predicted. **Lys226 is large and POSITIVE** - it raises the energy of
+    the step it was predicted to lower. ¶394's rival prediction of ~0 for both
+    is wrong on Arg90 and wrong in sign on Lys226 (`retractions.md`).
+  * **The two cations act in OPPOSITION, so the joint-charge reading is refuted
+    a second time, now energetically.** Their sum is **-3.998**, so a set-wise
+    deletion as ¶190 specified would have hidden both. See
+    [[arg90-and-lys226-act-at-opposite-ends-of-the-site]], whose `Refuted by`
+    edge below is now carried by energies as well as distances.
+  * **The electrostatic mechanism this root asserts is CONFIRMED for Arg90 and
+    in the wrong direction for Lys226.** ¶397: on the route Arg90 NH1 closes
+    **1.385 A** onto O01 in the step that makes it anionic, from no closer than
+    5.221 A - through space, exactly the substitution this root names - while
+    Lys226 NZ **retreats 0.361 A** from that oxygen and tightens on a
+    carboxylate whose charge is not changing.
+  * **So the root's two halves have come apart.** The ANCHORING is real and it
+    is **Lys226's alone** ([[lys226-is-the-substrate-carboxylate-anchor]], the
+    only cation contact with the substrate inside 4 A on either leg). The
+    electrostatic CATALYTIC contribution is real and it is **Arg90's alone**,
+    and of the opposite sign to the anchor's. Neither residue does both jobs,
+    and the set does not act as a set in either.
+  * **What this is NOT a decomposition of.** ¶398's arm A moved the column
+    maximum from i2=3 to **i2=2**, so `scan_03_00` is not the top; these numbers
+    decompose the reactant -> proton-arrived change, not the barrier, and the
+    reference difference on the 98-atom surface is itself **negative (-2.207)**.
+    Whether the same signs hold at the real maximum is **unmeasured**: no
+    deletion was run at i2=2.
 
 **¶394 has already taken one leg off the prediction above, and it is this node's
 own leg.** The hypothesis is that the cations fail to stabilise **the anionic

@@ -1572,6 +1572,51 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  98-atom regions and the 422-electron counts are byte-identical
                  between the `cd0_*` and `cd3_*` twins, which is what makes the
                  two ends one comparison
+      landed     **¶398: ALL 13 DONE, and BOTH halves changed what was expected.**
+                 **Arm A** (34406720-22, walltimes 5686.6/4668.1/5990.3 s on an
+                 8 h wall; 132 atoms, charge 2, 520 e, 1283 bf in all three and
+                 in `hbar00`): the i1=0 column at def2-SVP is **0.000, 1.079,
+                 22.978, 12.612** against GFN2's 0.000, 3.723, 17.812, 20.599.
+                 **THE MAXIMUM MOVES FROM i2=3 TO i2=2** - 22.978, with the
+                 proton-arrived structure **10.366 BELOW it**. `scan_energies.csv`
+                 says why: `O01-H03` is driven 0.9703 -> 1.4545 Å while
+                 `H03-N1x` sits at 2.465/2.525/2.564 and then **jumps to 1.130**,
+                 so i2=2 is the proton IN FLIGHT and i2=3 is ARRIVED. A proton
+                 transfer's maximum belongs at the in-flight point; **GFN2's
+                 shape is the suspect one**. GFN2's error is signed BOTH WAYS
+                 (-2.644, +5.166, -7.987), so ¶384's "understates by 12.4" is
+                 not a direction (`retractions.md`) and **neither 22.978 nor
+                 20.599 is a transition-state energy** - the 2->3 step crosses a
+                 1.434 Å discontinuity and the saddle is inside it, off the grid.
+                 The protonation-vs-cleavage ordering rests on 20.599 vs 42.311,
+                 GFN2 against GFN2, which this does NOT touch; **no def2-SVP
+                 point exists on the cleavage-first column, so the ordering is
+                 still untested at DFT**, indicated and not established. Three
+                 points were bought: the DFT shape is resolved for i2 <= 3 only,
+                 on GFN2-optimised geometries. **Arm B** (34406723-32, all ten
+                 98 atoms / charge 0 / 422 e / 995 bf, every deletion
+                 `verified_after_run: True`): dE = **Arg90 -10.630, Gln93 -3.807,
+                 Lys226 +6.632, Arg229 +2.303**, positive = raises.
+                 **THE TWO CATIONS ACT IN OPPOSITION** - confirming
+                 `arg90-and-lys226-act-at-opposite-ends-of-the-site`
+                 energetically where it had only geometry - and **a set-wise
+                 deletion as ¶190 specified would have returned -3.998 and
+                 hidden both**. ¶107's prediction (both large and negative) is
+                 **half right**; **¶394's (both ~0) is wrong on Arg90 and wrong
+                 in SIGN on Lys226**, owned in `retractions.md`. ¶397 supplies
+                 the mechanism: Arg90 NH1 closes 1.385 Å onto O01 as it turns
+                 anionic, Lys226 NZ retreats 0.361 Å and tightens on a
+                 carboxylate whose charge is static; neither by contact. **What
+                 it is NOT:** `scan_03_00` is not the maximum, so this decomposes
+                 reactant -> proton-arrived, a state-to-state change, and NOT the
+                 barrier - the reference difference on arm B's own surface is
+                 **-2.207 kcal/mol, negative**, and a barrier decomposition would
+                 need five more points at `scan_02_00` (not run). **¶207 kept:**
+                 no `cd*_ref` was subtracted from `hbar00` or `dbar0*`, and the
+                 bar earns itself - the same geometry pair reads **-2.207 on 98
+                 atoms and +12.612 on 132**, opposite signs for one event.
+                 Caveat unchanged: a deleted point charge is a field, not an
+                 interaction. Cost ~712 core-hours
       bunya      **¶390: CARRIED ACROSS, AND NOT BY HAND. Bunya is at
                  `c8f2ef9` and `ringopen_d` IS THERE** - proved by the gate
                  resolving `scan_ringopen_d` out of
