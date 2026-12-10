@@ -1,18 +1,38 @@
 # CSR-1: the argument map
 
-The claims that bear on **one thesis**: *Lys226 replaces Zn2's positioning role
-in CSR-1, holding Asp92 off Zn1 - which is what lets a mono-zinc B3 hydrolyse at
-all* ([[thesis-lys226-restrains-asp92-in-place-of-zn2]]). **Reworded 2026-12-03
-(¶374)** from "... by restraining Asp92, allowing MBL activity", whose last
-clause a published result refuted; the thesis node records what changed and what
-stayed refuted.
+The claims that bear on **one thesis**: *cations at the vacant Zn2's ligand
+positions substitute electrostatically for the missing metal - well enough to
+bind substrate, not well enough to turn it over*
+([[rqk-cations-replace-zn2-electrostatically]]), the hypothesis this project has
+called central since ¶107.
 
-**The thesis was sharpened on 2026-11-06** from "CSR-1's wild-type mechanism is
-different from the canonical B3 mechanism", which is kept as a claim
-([[thesis-mechanism-differs-from-canonical-b3]]) because the new thesis entails
-it. The old one is a negative claim and cannot be the content of a paper on its
-own; the positive claim about the lysine can, and it names a mechanism, so its
-premises can be listed and checked - which is what the map is for.
+**REROOTED HERE 2026-12-10 (¶396, the user's decision)** from the narrower
+*"Lys226 replaces Zn2's positioning role in CSR-1, holding Asp92 off Zn1"*,
+which is kept as a claim ([[thesis-lys226-restrains-asp92-in-place-of-zn2]]) and
+which the new root entails. The reason is testability, and both halves of it are
+measured. ¶285 put the aspartate at **4.20 and 4.12 Å from the M1 metal without
+the lysine and 4.28 with it**, so the lysine makes no measurable difference to
+the distance its own thesis is about, and the decisive structure - lysine absent
+and the M2 site empty - does not exist; that node's own conclusion is that it is
+untestable on the current structural record. The R-Q-K hypothesis instead has
+its decisive test **running** as of ¶395: ¶190's charge-deletion decomposition
+of Arg90, Gln93, Lys226 and Arg229 at both ends of leg 2.
+
+**The operative wording is the broad one, and the distinction is load-bearing.**
+[[arg90-and-lys226-act-at-opposite-ends-of-the-site]] is a `supported`
+refutation of the hypothesis *as ¶107 literally worded it* - "between them
+supply the +2", two cations standing in for one ion at one position - and in its
+own words it leaves "the broader idea that cations substitute for Zn2
+electrostatically" standing. The root is the broad claim; the geometric
+joint-charge picture is dead and must not come back. The root carries its
+`Refuted by` edge for that reason.
+
+**The map was rerooted once before**, on 2026-11-06, from "CSR-1's wild-type
+mechanism is different from the canonical B3 mechanism"
+([[thesis-mechanism-differs-from-canonical-b3]]), which both later theses entail
+and which is kept as a claim. A negative claim cannot be the content of a paper
+on its own; a positive one names a mechanism, so its premises can be listed and
+checked - which is what the map is for.
 
 One markdown file per node, typed links between them, and a validator that
 checks the result. The format is generic: `../../argmap/GUIDE.md` describes the

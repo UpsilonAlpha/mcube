@@ -1,5 +1,5 @@
 ---
-type: thesis
+type: claim
 status: open
 entries: [¶216, ¶22, ¶40, ¶107, ¶178, ¶209, ¶214]
 checked: [¶40, ¶107, ¶178]
@@ -17,9 +17,28 @@ project calls that one the **intersite Ser**, and the aspartate installed there
 by the lab's S214D mutant the **intersite Asp**. The claim below is unchanged -
 only the label is.
 
-The root of this map, replacing the broader
-[[thesis-mechanism-differs-from-canonical-b3]], which this entails and which is
-kept as a claim.
+**DEMOTED FROM ROOT TO CLAIM, 2026-12-10 (¶396, the user's decision).** The
+root of this map is now [[rqk-cations-replace-zn2-electrostatically]], the
+project's central hypothesis since ¶107, which this claim supports as one
+specific mechanism: the lysine is the Zn2-position cation doing a **positioning**
+job rather than a charge-supplying one. This node was itself the root from
+2026-11-06, having replaced the broader
+[[thesis-mechanism-differs-from-canonical-b3]], which it entails and which is
+also kept as a claim.
+
+**The reason for the demotion is already in this node, in the ¶285 block below**,
+and it is not a retraction. The lysine makes **no measurable difference** to the
+Asp-to-M1 distance - 4.20 and 4.12 Å without it, 4.28 with it - the decisive
+structure does not exist, and this node's own conclusion is that the thesis "is
+untestable on the current structural record". A root that cannot be tested
+cannot organise a map; the broader hypothesis can be and is being tested (¶395),
+so it takes the root and this becomes the claim beneath it. **What is unchanged:**
+the structural half is still measured at 1.10 Å resolution, the causal verb is
+still the open question, and [[question-does-restraining-asp92-lower-the-barrier]]
+is still the named gap. **One consequence to watch:** this node's `Requires`
+list is no longer the *thesis's* premise set, so check 3 stops enforcing it and
+only check 3b will, once this node is `supported`. The premises did not become
+less load-bearing; the validator just watches them less closely.
 
 **The argument in one line.** Canonical B3 enzymes hold Asp92's carboxylate on a
 second zinc at ~2.1 A, which parks it ~4 A from Zn1 and leaves Zn1's sphere free
@@ -121,6 +140,7 @@ its own metal, which `refine_12` shows at **2.13 Å** - rather than on the
 Asp-to-M1 distance, which the lysine does not control.
 
 ## Supports
+- [[rqk-cations-replace-zn2-electrostatically]]
 - [[thesis-mechanism-differs-from-canonical-b3]]
 
 ## Supported by

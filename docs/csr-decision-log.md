@@ -26663,6 +26663,94 @@ the DFT maximum could sit on this column, and if the DFT column's shape differs
 from the GFN2 one the honest reading is that the column needs scoring at DFT
 throughout. Arm B measures a classical field, not an interaction energy.
 
+¶396 - THE MAP IS REROOTED ON THE R-Q-K HYPOTHESIS. The lysine thesis is
+demoted to a claim beneath it, on testability and nothing else.
+================================================================================
+(2026-12-10, user: *"Yes, reroot it"*, answering ¶395's question. Second reroot
+in the project's history; the first was 2026-11-06.)
+
+## THE ROOT
+
+`type: thesis` now sits on **`rqk-cations-replace-zn2-electrostatically`** -
+*cations at the vacant Zn2's ligand positions substitute electrostatically for
+the missing metal, well enough to bind substrate and not well enough to turn it
+over.* `thesis-lys226-restrains-asp92-in-place-of-zn2` is `type: claim`, with a
+`Supports` edge to the new root. Validator: **one thesis, no findings**, 31
+notes, and check 3 now reports *"every premise the thesis requires, transitively
+(7), reaches an observation"* against the new root.
+
+This returns the map to what the log has called the project's central hypothesis
+since ¶107, and to what the user said they understood the thesis to be when
+they challenged my statement of it on 2026-12-09.
+
+## WHY, AND IT IS ONE REASON
+
+**Testability.** ¶285 measured the aspartate in place, with no superposition:
+**4.20 Å** from the M1 metal in 6NC5 and **4.12** in `refine_16`, both
+lysine-free, against **4.28** in 6DQH, which has the lysine. The lysine makes no
+measurable difference to the distance its own thesis is about. ¶285 did not
+refute the thesis - in both lysine-free structures the aspartate is held out by
+an M2 metal it coordinates at 1.95-2.13 Å, which does the restraining job in the
+lysine's absence - but it left the node's own conclusion standing: *"this thesis
+is untestable on the current structural record"*, because the decisive structure
+(lysine absent **and** M2 empty) does not exist and cannot be made from the
+deposits we hold.
+
+**A root that cannot be tested cannot organise a map.** The R-Q-K hypothesis can
+be, and as of ¶395 it is being: ten `sp` jobs decomposing Arg90, Gln93, Lys226
+and Arg229 at both ends of leg 2, which is the measurement ¶190 specified and
+which nothing supplied a geometry for until yesterday.
+
+## WHAT THE REROOT DOES NOT DO, STATED BECAUSE A REROOT LOOKS LIKE A VERDICT
+
+1. **Nothing is retracted.** The lysine claim's structural half is still measured
+   at 1.10 Å resolution in a metal-bound crystal, its causal verb is still the
+   open question, and `question-does-restraining-asp92-lower-the-barrier` is
+   still the named gap. A demotion is a change of position in the tree, not of
+   status.
+2. **It does not make the root more likely to be true.** The root is `open`, its
+   support is *"thin, all of it ours"*, and it carries a **standing `Refuted by`
+   edge** from `arg90-and-lys226-act-at-opposite-ends-of-the-site`, which is
+   `supported`. The reroot buys a testable root, not a better-supported one.
+3. **It does not revive the joint-charge picture, and this is the part most
+   likely to be misread.** The refuter kills ¶107's literal *"between them
+   supply the +2"* - two cations standing in for one ion at one position - and
+   says in its own words that it leaves *"the broader idea that cations
+   substitute for Zn2 electrostatically"* standing. **The root is the broad
+   claim.** Both the root node and the claims `README.md` now state the operative
+   wording separately from ¶107's, so the two cannot be conflated again.
+4. **¶394 has already taken one leg off the root's prediction.** The hypothesis
+   is that the cations fail to stabilise the **anionic nitrogen**; on the
+   cheapest route no anionic nitrogen is ever formed. The pKa half is untouched.
+   And the root's closing prediction - *"a larger effect on ring opening than on
+   nucleophilic attack"* - is inverted on the numbers we have: attack is
+   24.535/30.133 and ring opening >=20.599.
+
+## ONE ENFORCEMENT CONSEQUENCE, WORTH KNOWING BEFORE IT BITES
+
+Check 3 enforces **the thesis's** transitive `requires`. The lysine node's
+nine-premise list is no longer that set, so the two premises unique to it -
+`asp92-on-zn1-interferes-with-hydrolysis` (open, and the user's stated priority)
+and `question-does-restraining-asp92-lower-the-barrier` - **drop out of check 3's
+scope** and are watched only by check 3b, which fires once that node is
+`supported`. The premises did not become less load-bearing; the validator just
+watches them less closely. The new root's `requires` was therefore widened from
+two entries to seven - the lysine root's list minus those two - so the reroot
+does not quietly shrink what is enforced. Recorded in the demoted node too.
+
+## WHAT CHANGED ON DISK
+
+Four nodes and the README: the two theses swapped `type`, the new root gained a
+root block, an operative-wording block, a `Supported by` section and the widened
+`Requires`; the demoted node gained a demotion block and a `Supports` edge;
+`thesis-mechanism-differs-from-canonical-b3`, demoted in the FIRST reroot, had
+its block still naming the lysine thesis as current and now names the real root -
+**a stale pointer left by the 2026-11-06 reroot that survived five weeks**,
+which is the same failure as ¶395's correction one level down. The root's
+`checked` gained ¶107, ¶111 and ¶150, the three overturned sources its body
+already acknowledges, so check 4 will not fire on the root the day it becomes
+`supported`.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

@@ -1,11 +1,42 @@
 ---
-type: claim
+type: thesis
 status: open
 entries: [¶107, ¶111, ¶148, ¶150, ¶156, ¶190, ¶394, ¶395]
-checked: [¶395]
+checked: [¶107, ¶111, ¶150, ¶395]
 ---
 
 # The RQK cations supply electrostatically what the absent Zn2 would have provided
+
+**THE ROOT OF THIS MAP since 2026-12-10 (¶396, the user's decision: "Yes,
+reroot it").** It replaces [[thesis-lys226-restrains-asp92-in-place-of-zn2]],
+which it entails and which is kept as a claim, and it is the hypothesis this
+project has called central since ¶107.
+
+**What the root asserts, stated apart from ¶107's wording below, because the two
+are not the same and the difference is refuted.** The root is: *cations at the
+vacant Zn2's ligand positions substitute electrostatically for the missing
+metal - well enough to bind substrate, not well enough to turn it over.* The
+root is **NOT** ¶107's literal *"between them supply the +2"*, which is a
+geometric picture of two cations standing in for one ion at one position.
+[[arg90-and-lys226-act-at-opposite-ends-of-the-site]] is a `supported`
+refutation of exactly that reading, and says in its own words that what it
+removes is "the geometric picture of two cations standing in for one ion at one
+position", leaving "the broader idea that cations substitute for Zn2
+electrostatically" standing. **The `Refuted by` edge below is kept for that
+reason, and the joint-charge reading must not come back.**
+
+**Why this root rather than the lysine one.** The lysine thesis is narrower - it
+is one mechanism by which one of these cations substitutes, a *positioning* job -
+and ¶285 left it untestable on the structural record: measured in place, the
+aspartate is **4.20 Å** from the M1 metal in 6NC5 and **4.12** in `refine_16`,
+both lysine-free, against **4.28** in 6DQH, which has the lysine. The lysine
+makes no measurable difference to the distance its own thesis is about, and the
+decisive structure - lysine absent **and** the M2 site empty - does not exist.
+That node's own conclusion is that it "is untestable on the current structural
+record", and a root that cannot be tested cannot organise a map. **This root has
+its decisive test RUNNING**: ¶395's ten `sp` jobs (34406723-32) decompose Arg90,
+Gln93, Lys226 and Arg229 at both ends of leg 2, which is the measurement ¶190
+specified and nothing has ever supplied the geometry for until now.
 
 The project's central hypothesis (¶107): Arg90 and Lys226, both monovalent
 cations at metal-ligand positions, between them supply the +2 the absent Zn2
@@ -68,9 +99,19 @@ closing prediction: on the numbers we have, **attack** is the higher barrier
 ## Supports
 - [[thesis-mechanism-differs-from-canonical-b3]]
 
-## Requires
-- [[csr1-is-mono-zinc-with-zn2-vacant]]
+## Supported by
+- [[thesis-lys226-restrains-asp92-in-place-of-zn2]]
+- [[arg90-stands-at-the-third-zn1-ligand-position]]
 - [[lys226-occupies-the-zn2-site]]
+
+## Requires
+- [[canonical-b3-mechanism-is-dizinc-hydroxide]]
+- [[csr1-is-mono-zinc-with-zn2-vacant]]
+- [[csr1-zinc-sits-at-zn1]]
+- [[csr1-hydrolyses-meropenem]]
+- [[lys226-occupies-the-zn2-site]]
+- [[lys226-is-cationic-in-the-resting-enzyme]]
+- [[the-truncated-form-is-the-one-modelled]]
 
 ## Refuted by
 - [[arg90-and-lys226-act-at-opposite-ends-of-the-site]]

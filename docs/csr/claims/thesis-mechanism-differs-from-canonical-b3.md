@@ -6,13 +6,18 @@ entries: [¶22, ¶40, ¶107, ¶124, ¶178, ¶207]
 
 # CSR-1's wild-type mechanism is different from the canonical B3 metallo-beta-lactamase mechanism
 
-**No longer the root of the map.** On 2026-11-06 the project sharpened its
-argument to a specific mechanism - that Lys226 restrains Asp92 in place of the
-missing Zn2 - and that is now the thesis
-([[thesis-lys226-restrains-asp92-in-place-of-zn2]]). This node is kept as a
-claim because it is still held and is still what the broader structural evidence
-supports: it is what the new thesis *entails*, not what it replaces. Its own
-premises below remain the premises of the argument.
+**No longer the root of the map, and the root has moved twice since.** On
+2026-11-06 the project sharpened its argument to a specific mechanism - that
+Lys226 restrains Asp92 in place of the missing Zn2 - and that became the thesis.
+**On 2026-12-10 (¶396, the user's decision) the root moved again, to
+[[rqk-cations-replace-zn2-electrostatically]]**, the broader electrostatic
+hypothesis the project has called central since ¶107, because ¶285 left the
+lysine claim untestable on the structural record while the R-Q-K hypothesis's
+decisive test is running (¶395). [[thesis-lys226-restrains-asp92-in-place-of-zn2]]
+is now a claim beneath that root. This node is kept as a claim for the reason it
+always was: it is still held, it is what the broader structural evidence
+supports, and it is what **both** later roots *entail* rather than what they
+replace. Its own premises below remain the premises of the argument.
 
 Nothing here is retracted. The change is that "different from canonical B3" is a
 negative claim and cannot be the content of a paper on its own; the positive
