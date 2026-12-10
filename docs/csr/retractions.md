@@ -1338,6 +1338,39 @@ artefact); and +48.129 / +60.318 as the benchmark the concerted path must beat,
 since that needs one surface and not one geometry. Withdrawn: `hbar08`-`hbar11`
 as points ON `ringopen_d`'s grid, and any Δ-correction built on them.
 
+## ¶190 - "Arg90, Lys226, Arg229 and Gln93 all go to MM, so the RQK set can be decomposed by charge deletion as one set"
+
+**NEVER APPLIED TO THE LIVE LINEAGE, and the headline reads as though it were.
+Added ¶395, 2026-12-10, after the headline's reading was quoted to the user as a
+statement of fact.**
+
+¶190 is a **decision**, not a state of the config. It wrote `charge: 0` and the
+cation-free region onto nine **product-lineage** sections - `prodqm`, `prodopt`,
+`recombine`, `expel`, `pstep1`, `pstep2`, `psaddle1`, `psaddle2`, `wtqm`.
+**¶191, the next entry, killed that lineage**: the substrate dissociated over
+100 ns, and `prodqm` and `wtqm` were never submitted. The Michaelis family that
+carries every piece of live work never received the decision, so as of
+2026-12-10 `*qmreg_michrks` (129) and `*qmreg_michrks_w` (132) **both still
+contain `90: ARG, 226: LYS`**.
+
+**Why that cost something.** ¶190's own body says charge deletion *"cannot reach
+a residue that is already quantum"*, so with the live region unchanged only
+Gln93 and Arg229 were ever measurable - which is exactly what ¶190 reports. But
+`rqk-cations-replace-zn2-electrostatically` carried the **headline's** reading,
+"all four of R, Q, K and Arg229 are in MM as of ¶190", as current fact, and that
+paragraph was read out to the user on 2026-12-09 as evidence that the central
+hypothesis's decisive test was blocked only on a reaction coordinate. It was
+blocked twice. **A node citing an entry is not that entry.**
+
+**What survives, which is the whole entry minus the tense.** The decision itself
+is sound and ¶395 finally applies it to the Michaelis lineage, as the new region
+`michaelis_s_w` at charge 0. ¶190's two numbers stand as single-geometry QM-MM
+interaction energies - Gln93 **-0.87**, Arg229 **+44.34** - together with
+¶190's own warning about them: *"an absolute QM-MM interaction at one geometry is
+not a catalytic contribution, which is the error Arg229's +44.34 would be if
+quoted as one."* So does ¶190's requirement that the deletions run at **both**
+ends of a coordinate, which ¶395 is the first run to satisfy.
+
 ## ¶380 / ¶381 - "the donor question is answered and the cost has moved entirely onto the cleavage", "the cost is the cleavage, not the protonation"
 
 **INVERTED by ¶394**, on the surface ¶380 itself asked for: *"A surface in

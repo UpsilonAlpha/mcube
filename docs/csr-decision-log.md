@@ -26449,6 +26449,194 @@ predicts.
  6. ¶393 still holds: `hbar08`-`hbar11` are on `ringopen_h`'s geometries and may
     not be attached to this grid.
 
+¶395 - THIRTEEN SINGLE POINTS RUNNING AT ONCE: leg 2's winning route priced at
+def2-SVP, and the four cations decomposed at both ends of it. AND A CORRECTION -
+the blocker I told the user was absent is the one ¶190 spent its whole entry on.
+================================================================================
+(2026-12-10, user: *"Run the def2-SVP singlepoints and charge deletion -
+simultaneously if possible"*, after five questions on the record. Jobs
+**34406720-34406732**, all 13 RUNNING across eleven nodes within 7 s of submission.)
+
+## THE CORRECTION, FIRST, BECAUSE IT WAS SAID TO THE USER
+
+On 2026-12-09 I told the user that ¶190's charge-deletion decomposition - the
+named test of their own central hypothesis - *"was blocked only by the absence of
+a reaction coordinate"*, and quoted `rqk-cations-replace-zn2-electrostatically`
+verbatim: **"What it is not blocked on: the method. All four of R, Q and K and
+Arg229 are in MM as of ¶190 precisely so the set can be decomposed as one."**
+
+**¶190's own entry says the opposite, and says it in its first paragraph.**
+
+> Charge deletion cannot reach a residue that is already quantum - electrostatic
+> embedding has removed its MM charges, and `zero_charges` refuses it by name
+> (¶153). Arg90 and Lys226 were inside the QM region in **all eleven systems**,
+> so of the four cations around the site only Gln93 (-0.87 kcal/mol) and Arg229
+> (+44.34) were ever measurable. The paper's thesis is what **R, Q and K** do in
+> place of the second zinc, and the method chosen to test it could reach only
+> the Q.
+
+¶190 then *decided* to move Arg90 and Lys226 to MM at `charge: 0` - and wrote
+that onto **nine sections of the PRODUCT lineage**: `prodqm`, `prodopt`,
+`recombine`, `expel`, `pstep1`, `pstep2`, `psaddle1`, `psaddle2`, `wtqm`. **¶191
+killed that lineage the next day** - the substrate dissociated, `prodqm` and
+`wtqm` were never submitted - and **the live Michaelis family never received the
+decision at all.** `*qmreg_michrks` and `*qmreg_michrks_w` both still carry
+`90: ARG, 226: LYS`, which is why `michaelis_s_w` had to be written today.
+
+So there were **two** blockers, not one. The coordinate half of what I said is
+right and is ¶190's own words - *"the deletions still have to be run at both ends
+of a reaction coordinate: an absolute QM-MM interaction at one geometry is not a
+catalytic contribution, which is the error Arg229's +44.34 would be if quoted as
+one"* - and leg 2 supplies both ends for the first time. The method half was
+wrong, and the node I read it out of is wrong. Entered in `retractions.md`.
+
+**The lesson is the one `check-record-not-memory` already states and I applied to
+the wrong object.** I checked the ARGMAP before asserting, and quoted it
+accurately. The argmap node was 200-odd entries stale on a point its own cited
+entry settles. **A node citing ¶190 is not ¶190**, and the rule has to read:
+before quoting a node's claim about what is possible, open the entry it cites.
+This is the same shape as ¶391's lesson one level up - a generality audit that
+greps for names misses a constant - and as ¶388's.
+
+## WHAT RAN, AND WHY EACH ARM EARNS ITS CORES
+
+`ringopen_d` (34328151, ¶394) settled the SHAPE: the proton goes before the
+cleavage. The full surface, all 96 points, `*` = not converged:
+
+          i1 =     0      1       2       3      4      5      6      7      8      9     10     11
+    i2=0       0.000  2.693   8.549  15.723 23.038 29.888 36.400 42.311 28.787 31.997 68.248* 26.487
+    i2=1       3.723  4.869   9.242  14.755 21.474 30.029 27.761* 13.862  8.658  5.977  6.948 11.011
+    i2=2      17.812 18.953  23.345  28.742 33.970 38.712 43.006 46.088 48.984 -2.213* -4.870 -3.183
+    i2=3      20.599 19.733  15.378  11.188  6.866  2.360 -2.031 -6.269 -10.283 -12.750 -13.577 -11.594
+    i2=4      15.443  9.531   5.580   2.000 -1.589 -5.142 -8.551 -12.160 -15.249 -17.145 -17.456 -15.765
+    i2=5      11.003  4.846   0.603  -2.775 -6.691 -10.362 -13.563 -16.499 -19.317 -21.180 -21.726 -20.483
+    i2=6       7.786  1.502  -2.866  -6.768 -10.416 -13.812 -16.724 -19.182 -21.738 -23.639 -24.289 -23.645
+    i2=7       5.975 -0.371  -4.844  -8.831 -12.242 -15.880 -18.932 -21.174 -23.240 -25.060 -25.865 -25.534
+
+**The i1=0 column is the route and all eight of its points converged**, maximum
+at **i2=3, +20.599**, after which the i2=3 row falls monotonically with no
+interior maximum. The three failures all sit off it.
+
+### Arm A - `dbar01`/`dbar02`/`dbar03`, 34406720-22
+
+¶353's pre-registered item 4, in its own words: *"Nothing from this grid is a
+quotable barrier. It is GFN2... the row it nominates then needs def2-SVP `sp`
+points like `hbar*`."* ¶384 measured GFN2 understating **this** surface by 12.4
+kcal/mol at i1=9 (+47.881 against +60.318) and ¶379 puts its error on this system
+at 0.3-14.5. The whole protonation-first conclusion currently rests on
+20.599 < 42.311 at that level, so the column is scored where the maximum could
+move: i2 = 1, 2 and 3, **referenced to `hbar00`, already paid for** (34300454).
+¶393 is what licenses that reference - `ringopen_d`'s and `ringopen_h`'s (0,0)
+points agree to **3.1e-7 Eh** - and ¶342 is why (0,0) was not re-run.
+
+### Arm B - `cd0_*` and `cd3_*`, 34406723-32
+
+Ten single points: five conditions - no deletion, then **Arg90, Gln93, Lys226,
+Arg229** deleted one at a time - at **both** ends, `scan_00_00.pdb` (+0.000) and
+`scan_03_00.pdb` (+20.599, the maximum, proton on N1x, ring intact).
+
+**New region `michaelis_s_w`** = `*qmreg_michrks_w` minus Arg90 and Lys226,
+**`charge: 0`** stated on all ten sections and never inherited (¶190's
+arithmetic; ¶152 is the entry where an inherited charge converged an SCF on the
+wrong species while looking normal). Every residue in it is a residue
+`*qmreg_michrks_w` already resolved on this exact structure, so
+`build_qm_region`'s silent-drop hazard adds no new risk here - a subset cannot
+introduce a name that did not match.
+
+**`zero_charges_qm_only`, not `zero_charges`**, and `qmmm.py:266-275` says why in
+its own comment: `zero_charges` removes the residue from the MM-MM electrostatics
+too, so its difference carries an MM environment term that moved between two
+structures for reasons unrelated to the chemistry, whereas `zero_charges_qm_only`
+touches only the point charges the QM code sees and is *"the one that survives
+being differenced between structures along a reaction coordinate"*. This arm
+differences between structures. `zero_charges` is in every `require.unset` here
+so the wrong key cannot be set by hand later.
+
+**Individually, not as one set, and this departs from ¶190's wording on
+purpose.** ¶190 said *"the whole set is decomposed the same way"*, meaning one
+method for all four - which is honoured. But a single set-wise deletion would be
+one number, and `arg90-and-lys226-act-at-opposite-ends-of-the-site` is a
+`supported` node: two contributions of opposite sign could sum to ~0 and look
+like no effect. Five conditions cost two extra jobs and remove that reading
+entirely. The set is recoverable as the sum, to the accuracy of the QM density's
+response.
+
+### WHAT IT MEASURES, written down before the answers arrive
+
+For residue X,
+
+    dE(X) = [E(cd3_ref) - E(cd3_X)] - [E(cd0_ref) - E(cd0_X)]
+
+is X's electrostatic contribution to leg 2's barrier. **Positive means X RAISES
+the barrier.** The hypothesis (¶107) predicts Arg90 and Lys226 LOWER it,
+negative and large. **¶394 predicts both read ~0**: no anionic nitrogen is ever
+formed for a cation to stabilise, Lys226 is ~5.4 A from N1x and never moves,
+Arg90 is on the carbonyl at the other end, and Asp92 and HOH D:2550 are idle
+across the whole column. The control runs either way - a control is never gated
+on the outcome it is testing.
+
+**CAVEAT that belongs in the result and not only here.** Deleting a point charge
+measures a *field*. It omits the polarisation and charge transfer a quantum
+cation would have had, and Lys226 salt-bridges Asp92 at 2.8-3.0 A with Asp92 in
+QM, where that omission is not small. The number is a decomposition of the
+classical embedding field, not of the full interaction - the standard limitation
+of the method, and exactly why ¶190 kept computational mutagenesis
+(Arg90->Ala/His, Lys226->Ala/His, plus the 6DR8-like triple as a di-zinc
+control) as the structural test and a second campaign.
+
+**¶207 applies and is stated in the config:** arm B's energies are on an 86-ish
+atom QM subsystem and share a surface with **nothing** on 132 or 129 atoms.
+`cd*_ref` must never be subtracted from `hbar00` or any `dbar0*`. Only the
+within-arm matched differences mean anything, which is all a decomposition needs.
+
+## THE GATE, AND THE CONFIG
+
+`mcube sections <site> $(cat list) --dry-run` then `--submit`, both EXIT=0, all
+13 passing. Worth recording what the report showed, because it is the gate doing
+the job it was built for: every one of the 5-6 keys each section reads came out
+**STATED**, not inherited - so no `charge`, region or `rigid_water` is one base-block
+edit away from changing meaning - and every `same_as` resolved to exactly **one**
+declared difference: `pdb_file` for the `dbar*` trio against `hbar00` (read from
+**config.yaml**, i.e. what the finished job actually ran), `zero_charges_qm_only`
+for the four `cd0_*` deletions against `cd0_ref`, and `pdb_file` for each
+`cd3_*` against its `cd0_*` twin. ¶323's rule enforced declaratively.
+
+`config.yaml` backed up to `/scratch/user/uquadhik/cc1210cfg.bak` first, md5 matched
+before the write. 127 sections and 7 regions in `site.yaml` after the change.
+
+## THREE OPERATIONAL FACTS THAT COST TIME TODAY
+
+1. **The run root is `/scratch/user/uquadhik/CSR/CSR_mich`, not `.../CSR`.**
+   `CSR/` holds fifteen `CSR_*` run directories and no `protdft` of its own, so
+   five path guesses 404'd before a listing settled it. `run.slurm` puts every
+   non-`md` stage in `protdft/<section>/` **relative to the submit directory**,
+   and the submit directory is the arm, not the project.
+2. **`/pun/sys/dashboard/files/fs/<abs path>/` with `Accept: application/json`
+   gives DIRECTORY LISTINGS**, which `vscode-remote-resource` cannot. Everything
+   in this entry up to the first terminal keystroke - finding the run root, the
+   grid CSV, the four structures - was done through it with **zero terminal
+   input**. The bridge doc promoted this route on 2026-12-08 and it earned the
+   promotion again.
+3. **A 2D scan's grid files are `scan_<i2>_<i1>.pdb`, second coordinate FIRST.**
+   `scan.py:293`: `name = f"scan_{k:02d}_{n:02d}.pdb"` where `k` is the i2 index
+   and `n` the i1 index. `hbar09`'s `scan_00_09.pdb` is i1=9 on row i2=0, which
+   reads like (0,9) and is (9,0). Guessing this the other way round would have
+   priced four points on the wrong column and every one of them would have
+   converged.
+
+**Also:** the `pdb` column of `scan_energies.csv` reads empty if you index the
+header by name, because the file is CRLF and the last header field is `pdb\r`.
+The data is there; the parser was not.
+
+## WHAT THIS DOES NOT DO
+
+No transition state, no frequencies, no IRC, no free energy, and nothing here
+touches leg 1. Arm A prices a GFN2 maximum at DFT on the geometry GFN2 chose -
+¶378's rule is satisfied only in the weak sense that three points bracket where
+the DFT maximum could sit on this column, and if the DFT column's shape differs
+from the GFN2 one the honest reading is that the column needs scoring at DFT
+throughout. Arm B measures a classical field, not an interaction energy.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

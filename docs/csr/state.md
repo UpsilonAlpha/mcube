@@ -1520,6 +1520,42 @@ formula O14946 N383 H31231 C1358 Na26 Cl28 S6 Zn1.
                  understating THIS surface by 12.4 kcal/mol.** The ordering is
                  indicated, not established; def2-SVP on the i1=0 column is what
                  would settle it
+      the price  **¶395: THIRTEEN `sp` JOBS RUNNING AT ONCE, 34406720-34406732**
+                 (2026-12-10, user: *"Run the def2-SVP singlepoints and charge
+                 deletion - simultaneously if possible"*), all 13 RUNNING across
+                 eleven nodes within 7 s, `*bar_submit` = 64 cores / 128 G / 8 h.
+                 **Arm A, `dbar01`/`dbar02`/`dbar03` (34406720-22):** the i1=0
+                 column at wB97X-V/def2-SVP on `*qmreg_michrks_w` (132),
+                 charge 2, **referenced to `hbar00`**, which ¶393 licenses
+                 (the two sections' (0,0) points agree to 3.1e-7 Eh) and ¶342
+                 forbids re-running. The column at GFN2 is 0.000, 3.723,
+                 **17.812, 20.599 (max)**, 15.443, 11.003, 7.786, 5.975 - all
+                 eight converged - so three points bracket where the DFT maximum
+                 can sit. **Arm B, `cd0_*`/`cd3_*` (34406723-32):** ¶190's
+                 charge-deletion decomposition, at **both** ends as ¶190
+                 required - `scan_00_00.pdb` (+0.000) and `scan_03_00.pdb`
+                 (+20.599). New region **`michaelis_s_w`** = `*qmreg_michrks_w`
+                 minus Arg90 and Lys226, **`charge: 0` STATED on all ten**,
+                 because charge deletion cannot reach a residue that is already
+                 quantum and the live `michrk*` family never received ¶190's
+                 decision (`retractions.md` on ¶190). `zero_charges_qm_only`,
+                 never `zero_charges`, per `qmmm.py:266-275` - only the QM-MM
+                 form survives being differenced between structures. Five
+                 conditions per end (none, Arg90, Gln93, Lys226, Arg229),
+                 individually rather than set-wise because the two cations are
+                 known to act at opposite ends and a set could read ~0 by
+                 cancellation. **Pre-registered:** dE(X) = [cd3_ref - cd3_X] -
+                 [cd0_ref - cd0_X]; positive = X raises the barrier; ¶107
+                 predicts Arg90 and Lys226 large and negative, ¶394 predicts
+                 both ~0. **¶207:** arm B shares a surface with NOTHING on 132
+                 or 129 atoms, so `cd*_ref` must never be subtracted from
+                 `hbar00` or `dbar0*`. **Caveat:** deleting a point charge
+                 measures a field, not an interaction, and omits the
+                 polarisation a quantum Lys226 would have at 2.8-3.0 Å from a QM
+                 Asp92. Gate: EXIT=0 on `--dry-run` and `--submit`, every key
+                 **STATED**, every `same_as` resolving to exactly one declared
+                 difference; `config.yaml` md5-backed-up to `cc1210cfg.bak`
+                 first. site.yaml now 127 sections, 7 regions
       bunya      **¶390: CARRIED ACROSS, AND NOT BY HAND. Bunya is at
                  `c8f2ef9` and `ringopen_d` IS THERE** - proved by the gate
                  resolving `scan_ringopen_d` out of
@@ -2056,6 +2092,10 @@ Two structural results and a methods paper.
 | Running a command in the browser shell | do **not** type it: put it in an editor tab and use ctrl+shift+p → "Terminal: Run Selected Text In Active Terminal", which writes the selection into the pty with real Enters and no truncation. Typed newlines are not Enter, and long typed payloads truncate silently. Write the script without quotes, braces or parentheses, because monaco auto-pairs them |
 | The browser shell **blocks** while a command runs | typing the next command sends it to the running command's stdin. Wait for the output file |
 | Scratch | 269/300 GB and 655k/1M inodes on 2026-11-03, after ten redundant `.dcd` files were deleted (6 GB). Both have headroom now; the inode count had been the tighter one at 889k |
+| **The run root is `/scratch/user/uquadhik/CSR/CSR_mich`, not `.../CSR`** | `CSR/` holds fifteen `CSR_*` arms and no `protdft` of its own. `run.slurm` puts every non-`md` stage in `protdft/<section>/` **relative to the submit directory**, and the submit directory is the arm. Five path guesses 404'd before a listing settled it (¶395) |
+| **A 2D scan's grid files are `scan_<i2>_<i1>.pdb` - second coordinate FIRST** | `scan.py:293`, `name = f"scan_{k:02d}_{n:02d}.pdb"` with `k` = i2 and `n` = i1. So `hbar09`'s `scan_00_09.pdb` is **i1=9 on row i2=0**, which reads like (0,9). Guessing it the other way round prices the wrong column and every point still converges (¶395) |
+| **`/pun/sys/dashboard/files/fs/<abs>/` with `Accept: application/json` gives DIRECTORY LISTINGS** | `vscode-remote-resource` serves files only. Finding the run root, the grid CSV and the four structures in ¶395 took **zero terminal keystrokes** through this route. `GET` only - it answers `HEAD` with 405 |
+| **`scan_energies.csv` is CRLF, so its last header field is `pdb`** | Indexing the header by the name `pdb` returns -1 and every row's filename reads empty. The data is there; the parser was not (¶395) |
 | **A gate's report may print a name you cannot pass back to it** | `sections.py` takes the section KEY (`ringopen_d`), but its heading, its `WRITTEN` verdict and its `sbatch` line all read `scan_ringopen_d` - `<stage>_<name>`, the OUTPUT DIRECTORY. Passing that back gives `not in site.yaml: scan_ringopen_d` and exit 1. Only `--list`'s first column is the usable name (¶392) |
 | Local tests | `PYTHONPATH=src <mcube-test python> -m pytest -q tests`; MDAnalysis-gated tests only run in the ASH env on Bunya |
 | Reading the GPU queue | `sinfo -p gpu_cuda` showing `mix-` is **PLANNED**, not draining: Slurm is holding those nodes for a higher-priority pending job, which is why a job can sit at reason `Priority` while the partition looks idle. `scontrol show node <n>` prints the real state. `drain$` is a genuinely unavailable node |

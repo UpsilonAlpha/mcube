@@ -1,7 +1,8 @@
 ---
 type: claim
 status: open
-entries: [¶107, ¶111, ¶148, ¶150, ¶156, ¶190]
+entries: [¶107, ¶111, ¶148, ¶150, ¶156, ¶190, ¶394, ¶395]
+checked: [¶395]
 ---
 
 # The RQK cations supply electrostatically what the absent Zn2 would have provided
@@ -27,8 +28,42 @@ that would quantify it, has never been run, because the deletions must be run at
 **both** ends of a reaction coordinate that does not exist
 ([[no-reaction-coordinate-has-ever-been-computed]]).
 
-**What it is not blocked on:** the method. All four of R, Q, K and Arg229 are in
-MM as of ¶190 precisely so the set can be decomposed as one.
+**¶395 CORRECTS THE PARAGRAPH THAT STOOD HERE, AND THE DECOMPOSITION IS NOW
+RUNNING.** What stood here was: *"What it is not blocked on: the method. All four
+of R, Q, K and Arg229 are in MM as of ¶190 precisely so the set can be decomposed
+as one."* **That is false, and ¶190's own first paragraph says so:** charge
+deletion cannot reach a residue that is already quantum, Arg90 and Lys226 were
+inside the QM region in **all eleven systems**, and *"of the four cations around
+the site only Gln93 (-0.87 kcal/mol) and Arg229 (+44.34) were ever measurable"*.
+¶190 *decided* to move the two cations out and wrote `charge: 0` onto nine
+PRODUCT-lineage sections; **¶191 killed that lineage** and the live `michrk*`
+family never received the decision, so `*qmreg_michrks_w` still carries
+`90: ARG, 226: LYS`. There were **two** blockers and this node named one. The
+paragraph was quoted to the user on 2026-12-09 as evidence the test was
+unblocked, before ¶190 itself was read - see `retractions.md` on ¶190.
+
+**¶395 removes both blockers.** `ringopen_d` supplies the two ends of a
+coordinate ¶190 required, and a new region `michaelis_s_w` (`*qmreg_michrks_w`
+minus Arg90 and Lys226, **charge 0**) puts all four cations in MM at last. Ten
+`sp` jobs (**34406723-32**, 2026-12-10) delete Arg90, Gln93, Lys226 and Arg229
+one at a time by `zero_charges_qm_only` at the reactant (+0.000) and at the
+maximum (+20.599). **Pre-registered:** this node predicts Arg90 and Lys226
+LOWER the barrier, negative and large; ¶394 predicts both read ~0. Positive means
+the residue raises it. The caveat travels with the number - deleting a point
+charge measures a field, not an interaction, and omits the polarisation a
+quantum cation would have had at Lys226's 2.8-3.0 A from a QM aspartate.
+
+**¶394 has already taken one leg off the prediction above, and it is this node's
+own leg.** The hypothesis is that the cations fail to stabilise **the anionic
+nitrogen**. On the cheapest route **no anionic nitrogen is ever formed** - the
+proton arrives at C-N 1.4861 A with the amide intact
+([[protonating-n1x-first-is-cheaper-than-cleaving-first]]) - so there is nothing
+there for a cation to fail at, and neither cation participates in the
+rate-limiting step. The *"depressing the nucleophile's pKa"* half is untouched.
+The broad-binding-poor-turnover asymmetry survives only if the remaining cost
+sits somewhere these measurements can see, and ¶394 also inverts the node's
+closing prediction: on the numbers we have, **attack** is the higher barrier
+(24.535/30.133) and ring opening the lower (>=20.599), not the other way round.
 
 ## Supports
 - [[thesis-mechanism-differs-from-canonical-b3]]
