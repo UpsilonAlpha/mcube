@@ -1476,3 +1476,131 @@ H03-N1x and the saddle is inside it, off the grid.
 maximum exists on the column at DFT, which ¶394 could not say; and the GFN2
 ordering 20.599 vs 42.311, which is a like-for-like comparison ¶398 does not
 touch.
+
+## ¶284 - "3.00 A with the lysine present, 4.12 A with it gone", and the conclusion that the Zn2 aspartate is CLOSER to the M1 metal when the lysine is there
+
+**WITHDRAWN BY ¶285, AND MISSING FROM THIS FILE UNTIL ¶399.** ¶284 obtained the
+3.00 A by **superposing metal-bearing 6NC5 onto metal-free 6DN4** and reading the
+distance from the transplanted metal. Measured in place the distance is
+**4.20 A** (6NC5) / **4.12** (`refine_16`) / **4.28** (6DQH) - see
+`the-zn2-aspartate-is-42-angstroms-from-the-m1-metal-with-or-without-the-lysine`,
+which states the withdrawal in its own body. **It is the same instrument ¶184 was
+voided for**: a metal carried between lattices by superposition.
+
+**Why this entry exists, and it is the point.** The withdrawal was recorded in
+one node's prose and **nowhere else**. The retracted number stayed live, bolded,
+in a different node (`neither-aspartate-coordinates-the-metal-in-our-own-
+crystals`, `supported` / `experimental`) and in that node's own H1, with **no
+`refutes` edge between the two**. Check 2 needs a supported refuter, check 4
+needs an entry in this file, and neither existed, so **the validator reported
+"No findings" for five weeks across a live contradiction between two
+`experimental` nodes.** A correction is not recorded until it is an index row
+here AND an edge in the graph.
+
+**What survives, and it is most of the node.** The in-place measurements are
+untouched and good: in `refine_16` the Zn2 aspartate is **4.12 A** from M1 and
+Ser186-as-Asp **4.13**, in `refine_12` **4.23**, and where a canonical M2 exists
+it takes a metal of its own at **2.06-2.13 A**. So *neither aspartate coordinates
+the M1 metal in either original* stands. The **comparative** claim does not, and
+the confound ¶284 itself flagged - `refine_16`'s second metal is engineered -
+was always the better reason to doubt it.
+
+## ¶397 / ¶398 - "the sign of each contribution is the sign of its motion relative to the charge that forms", and Lys226's +6.632 explained by its retreat from O01
+
+**WRONG INTERVAL, corrected by ¶399.** The charge-deletion difference spans
+**i2 = 0 -> 3**. ¶397's contact table is annotated for the **2 -> 3** sub-step,
+and ¶398 used those annotations to explain the 0 -> 3 quantity. Over the interval
+actually decomposed, **both cations CLOSE on O01** - Arg90 by **1.686 A**,
+Lys226 by **0.527 A**. Lys226 does not retreat from that oxygen at all.
+
+**So the motion-sign rule is void** and the mechanistic account of **+6.632** is
+withdrawn. A naive monopole sum over Lys226's two dominant contacts returns the
+**wrong sign** (-4.4 kcal/mol for the Asp92 bridge, +8.5 for the substrate
+carboxylate), so no cause is attributable from these data.
+
+**What survives.** All ten energies and all four dE values, re-derived twice:
+Arg90 **-10.630**, Gln93 **-3.807**, Lys226 **+6.632**, Arg229 **+2.303**, sum
+-5.503, reference -2.207. The **opposition** between the two cations is an
+arithmetic fact about the measurement and is unaffected. Arg90's account also
+survives, because it closes on O01 over either interval. What is gone is any
+structural story for the lysine's sign. The one observation that matches it is
+that Lys226's field is **-91.986 kcal/mol**, dominated by a **2.640 A** bridge to
+a **quantum** Asp92 that lengthens 0.096 A across the step - a 7% erosion, not a
+story about O01.
+
+## ¶398 - "Settled: a barrier exists on the protonation column at def2-SVP (22.978)", and i2=2 as the column maximum
+
+**WITHDRAWN BY ¶399.** `hop` (¶384) drives the **same** coordinate, C:2:O01 to
+C:2:H03, and in the overlap it and `ringopen_d` are the same geometry family
+(at 1.2824/1.2931 A: H03-N1x **2.548** vs **2.564**, O01-C4x 1.410 vs 1.395,
+O01-N1x 2.466 vs 2.451), agreeing to **1.4 kcal/mol** within each scan's own
+reference. hop then continues on that branch to **+27.027 at 1.3868** and
+**+33.965 at 1.4912 with the proton still on O01**. `ringopen_d` skips
+1.2931 -> 1.4545 in one step and lands on the **transferred** branch (H03-N1x
+**1.130**).
+
+**i2=2 and i2=3 are therefore on DIFFERENT BRANCHES**, exactly as ¶384 said of
+hop's own points 5 -> 6. Neither 20.599 nor **22.978** is the top of anything;
+22.978 is the last sampled point on a branch that was still rising. ¶398(d)
+nearly said this - *"neither is a transition-state energy"* - and ¶398(a) and
+its ledger line undid it.
+
+**What survives, and one thing is strengthened.** The def2-SVP energies
+themselves (0.000 / 1.079 / 22.978 / 12.612) and the finding that **GFN2
+misranks i2=2 against i2=3 by 10.366 kcal/mol**, which is now better explained -
+they are two branches, not two points on one curve. **Leg 2's barrier is
+unmeasured and >= 22.978.** The protonation-first ordering is **not refuted** -
+¶207 forbids setting hop's 33.965 against `ringopen_d`'s 42.311 - but it is **no
+longer indicated**, because its 21.7 kcal/mol margin is measured against a
+maximum that was never sampled.
+
+## Kalita et al., ACS Catal 2026, 16, 21177 - cited throughout as the L1 precedent for meropenem-like chemistry
+
+**THE SUBSTRATE IS FAROPENEM, A PENEM. Established ¶399**, from the University
+of Bristol research portal and the ACS title: *"Hydration Changes are Essential
+for Efficient Breakdown of **Faropenem** by the L1 Metallo-β-lactamase"*. The
+volume, issue, pages and authors in our citation are correct; **the substrate was
+never written down in this project**, and meropenem was assumed.
+
+**Why it bites.** ¶357 retracted ¶352 and ¶356 on this paper and earned the rule
+*"subclass is not a detail"*. Substrate class is not either. Faropenem's reaction
+yields *"alternative enamine and imine products"* on the paper's own abstract,
+and the paper presents carbapenems as an **extrapolation** - *"a framework for
+understanding hydrolysis of other carbapenems with similar binding modes"*.
+
+**And the mechanism we cite it for may not be its mechanism.** The accessible
+abstract's headline is that **a water molecule diffuses into the active site and
+is essential for efficient product formation** - Das & Nair's bulk-water donor,
+not the intramolecular acid transfer we call its "hypothesis ii". **The barriers
+14.7 +/- 0.4 and 26.2 +/- 0.7 kcal/mol, the 15.2 ceiling and the k_cat 43.7 s^-1
+could not be found in anything readable**, and the ACS page refuses automated
+fetches.
+
+**What survives until it is read.** Nothing new may be inferred from it. The
+nodes keep the citation, now with the substrate named, and the *structural*
+observation it was first brought in for - that a 1,3-shift's bad angle relaxes
+once the amide opens - is our own measurement and does not depend on it. **The
+paper is open access**; Bristol's repository and Zenodo record 19741262 carry it.
+
+## ¶107 and others - "that intermediate is long-lived and its decay is rate-determining (Lisa 2017; Das & Nair 2017)"
+
+**THE DAS & NAIR HALF IS REFUTED BY OUR OWN ¶353**, which sits four paragraphs
+above the citing sentence in the same node: *"The only barrier the paper states
+for meropenem is ES->EI1 = 20 kcal/mol ... and the paper makes **no
+rate-determining statement about meropenem**."* Removed in ¶399.
+
+**The Lisa half is UNVERIFIED and contested.** Two independent reviewers report
+that "rate-determining" and "rate-limiting" do not occur in Lisa 2017 at all;
+that what it says of Zn2 is *"providing electrostatic stabilisation for the
+negative charge of two ring opened anionic intermediate species"*; and that its
+kinetic claim concerns the **first** step - *"the step involving the nucleophilic
+attack (ES -> EI1) is faster in these enzymes compared to mono-Zn(II) species"*,
+with *"Mono-Zn(II) enzymes additionally reveal accumulation of the Michaelis
+complex"*. **Two concurring agent reads are not a verification.** PMC5599593 is
+open access; read it before this premise carries any more weight.
+
+**If it is right, it reverses the sign of one of our conclusions.** Leg 1's
+attack at **24.535 / 30.133** being the higher barrier would be **agreement**
+with the only experimental mechanistic study of a mono-zinc B3 with carbapenems,
+where ¶396 and the root node both file it as the thesis's prediction *"inverted
+on the numbers we have"*.

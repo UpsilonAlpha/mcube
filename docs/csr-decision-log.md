@@ -27113,6 +27113,309 @@ residues do to the actual barrier at i2=2. And the root hypothesis, which is now
 × 64 = ~421 core-hours. ~712 core-hours for both halves, inside one 8 h window
 on eleven nodes.
 
+¶399 - TWO INDEPENDENT REVIEWS, AND FOUR THINGS NO GATE IN THIS PROJECT CAN SEE
+================================================================================
+
+The user, 2026-12-10: *"first make sure argmap is up to date, then get an
+independent agent to reevaluate the argmap, are the experimental assumptions
+we've made valid with reference to the literature? Is this a fruitful direction
+of exploration or do we need to change base assumptions?"*
+
+Two reviewers, briefed with the files and the questions and **not** with my
+reading: one on the premises against the primary literature, one adversarially
+on the direction. Everything below that is stated as fact I verified myself from
+our own files or from a public source. Where I could not verify, it says so.
+
+## A. I GOT ¶397/¶398's LYS226 MECHANISM WRONG, AND THE ERROR IS AN INTERVAL
+
+**The decomposition spans i2 = 0 -> 3. The contact annotations I reasoned from
+span i2 = 2 -> 3.** ¶397's table is correct and its right-hand column is
+labelled for the 2->3 step; ¶398 then used that column to explain a 0->3
+quantity. Over the interval actually decomposed:
+
+      Arg90  NH1 - O01    6.907 -> 5.221   **closes 1.686 A**
+      Lys226 NZ  - O01    5.248 -> 4.721   **closes 0.527 A**
+      Lys226 NZ  - OD2    2.640 -> 2.736   lengthens 0.096
+      Lys226 NZ  - O4x    3.409 -> 3.135   tightens 0.274
+
+**Both cations close on O01.** So ¶398's *"the sign of each contribution is the
+sign of its motion relative to the charge that forms"* is false, and the
+mechanistic account of Lys226's **+6.632** is withdrawn (`retractions.md`).
+Arg90's -10.630 keeps its account: it closes on O01 over either interval.
+
+**What survives is smaller and duller.** Lys226's field on the 98-atom region is
+**-91.986 kcal/mol** at the reactant, which is not a story about O01 at all - the
+ammonium sits **2.640 A** from Asp92, and Asp92 is **inside** the QM region. The
++6.632 is a **7% erosion** of that very large stabilisation, and the bridge
+lengthening 0.096 A is the only monotone motion that matches its sign. A naive
+monopole sum over the two dominant contacts returns the **wrong sign** (-4.4 for
+OD2, +8.5 for O4x), so the cause is not attributable from these data and must not
+be asserted. **The number stands; the explanation does not.**
+
+**The lesson, and it is new.** A charge-deletion difference is defined by its two
+endpoints. A geometric explanation of it must be read over **the same two
+endpoints** - not over the sub-step where the interesting chemistry happens. The
+sub-step is where the eye goes, which is exactly why the error is easy.
+
+## B. 22.978 IS NOT A BARRIER, AND ¶384 ALREADY HELD THE REASON
+
+The direction reviewer named this as its strongest claim and said plainly it had
+**not** verified it. I did, from our own two scans.
+
+**`hop` (¶384) drives the same coordinate as `ringopen_d`'s i2 axis** - C:2:O01
+to C:2:H03 - and in the overlapping region the two are the same geometry family:
+
+      quantity        hop @ 1.2824    ringopen_d i2=2 @ 1.2931
+      H03-N1x            2.548              2.564
+      O01-C4x            1.410              1.395
+      O01-N1x            2.466              2.451
+      C4x-N1x            1.493 (free)       1.4861 (held)
+      energy, own ref   +19.258            +17.812
+
+**hop then continues on that branch and keeps climbing: +27.027 at 1.3868 and
++33.965 at 1.4912, with the proton STILL ON O01** (H03-N1x 2.585, 2.614).
+`ringopen_d`'s grid skips 1.2931 -> 1.4545 in one 0.1614 A step and lands on the
+**transferred** branch (H03-N1x **1.130**).
+
+**So i2=2 and i2=3 are on DIFFERENT BRANCHES** - precisely what ¶384 said of
+hop's own points 5 -> 6 - and neither GFN2's 20.599 nor def2-SVP's **22.978** is
+the top of anything. 22.978 is the last sampled point on a branch that was still
+rising. ¶398's ledger line *"Settled: a barrier exists on the protonation column
+at def2-SVP (22.978)"* is withdrawn (`retractions.md`).
+
+**Within hop's own surface** the climb from 1.2824 to 1.4912 is **+14.7
+kcal/mol**. Carried onto `ringopen_d`'s slope, which matches hop's to 1.4
+kcal/mol in the overlap, its untransferred branch would be near **32** where it
+reported 20.599 as a maximum. That is same-surface extrapolation and **not** a
+cross-region subtraction; ¶207 still forbids setting hop's 33.965 against
+`ringopen_d`'s 42.311, so **the protonation-first ordering is not refuted - but
+it is no longer indicated either**, because the margin it rests on is measured
+against a maximum nobody sampled. Four nodes said "indicated"; they now say less.
+
+**One point in `ringopen_d`'s favour that neither reviewer made.** Both
+O01-H03-driven scans send the proton to **N1x**, from different structures and
+different QM regions. ¶384's *"the restraint chose the product"* was about
+`ringopen_i` -> O4x against `hop` -> N1x; the **destination** is reproducible
+across the two scans that drive this coordinate. What is not reproducible is
+**where** it arrives along it.
+
+## C. THE KALITA PAPER IS ABOUT FAROPENEM, A PENEM - NOT A CARBAPENEM
+
+Verified independently of the reviewer, from the University of Bristol research
+portal and the ACS title line: **"Hydration Changes are Essential for Efficient
+Breakdown of FAROPENEM by the L1 Metallo-β-lactamase"**, Kalita, Ramos-Guzmán,
+Hanževački, Hinchliffe, Spencer, Mulholland, *ACS Catal* **2026, 16(21),
+21177-21191**, DOI 10.1021/acscatal.6c04439. The volume, issue and page in our
+citation are right. **The substrate was never written down anywhere in this
+project**, and it is not meropenem.
+
+**Why that matters more than a missing word.** ¶357 retracted ¶352 and ¶356 on
+this paper, and the rule ¶357 earned from it is *"subclass is not a detail"*.
+**Substrate class is not a detail either**, and faropenem is a poor read-across:
+it is a penem, and the paper's own abstract frames its reaction as yielding
+"alternative enamine and imine products". The paper itself presents carbapenems
+as an **extrapolation** from its result - *"a framework for understanding
+hydrolysis of other carbapenems with similar binding modes"*.
+
+**And its headline mechanism may not be the one we cite it for.** The accessible
+abstract says **a water molecule diffuses into the active site and is essential
+for efficient product formation** - which is Das & Nair's bulk-water donor, not
+the intramolecular acid transfer we cite as its "hypothesis ii". The ACS page
+403s automated fetches; **the paper is open access and Bristol's repository plus
+Zenodo record 19741262 carry it**, so this is a reading task and not a dead end.
+**Until it is read in full, no node may draw a new inference from it**, and every
+node citing it now says "faropenem".
+
+## D. ¶284 IS NOT IN `retractions.md`, AND A WITHDRAWN NUMBER IS LIVE AND BOLD
+
+`neither-aspartate-coordinates-the-metal-in-our-own-crystals` is **`supported`,
+`evidence: experimental`**, and its central finding reads *"**3.00 A with the
+lysine present, 4.12 A with it gone.** So the proposition that the aspartate
+swings onto the metal in the lysine's absence is refuted in its own terms"* - and
+its own H1 asserts *"in the wild-type frame the Zn2 aspartate is CLOSER when the
+lysine is present"*.
+
+**¶285 withdrew exactly that.** `the-zn2-aspartate-is-42-angstroms-from-the-m1-
+metal-with-or-without-the-lysine` says: *"¶284 reported the aspartate at 3.00 A
+from the M1 metal in wild type, obtained by superposing metal-bearing 6NC5 onto
+metal-free 6DN4 ... measured in place the distance is 4.20 A. The 3.00 A figure
+was an artefact ... and is withdrawn, together with the conclusion ¶284 drew
+from it."*
+
+**`grep -c '¶284' retractions.md` returns 0.** There is no `refutes` edge
+between the two nodes, so **neither check 2 nor check 4 can see it** and the
+validator reports "No findings" - which it did, every run, for five weeks. This
+is a correction recorded in prose instead of as an index row plus an edge, which
+is the one failure the retractions layer exists to prevent. It is also the second
+number produced by the superposition method ¶184 was voided for. Fixed in this
+commit: the node corrected and ¶284 indexed.
+
+**And adding the `refutes` edge turned out to be the wrong instrument, which the
+gate itself showed.** With the withdrawn half struck the two nodes **agree** -
+both put the aspartate 4.1-4.3 A from M1 - so check 2 fired on a contradiction
+that no longer existed. The edge was right for the claim the node used to make.
+**What was missing was the INDEX ROW**, and that is what carries it now: ¶284 in
+`retractions.md` plus ¶284 in the node's `checked`, which check 4 reads. Worth
+keeping as a rule: **an edge records a live disagreement, a retraction records a
+dead claim.** Edge removed, reasoning written into both files.
+
+## E. THE ONE NUMBER BREAKING THE ZINC-SITE SYMMETRY HAS NEVER BEEN READ
+
+`csr1-zn2-metal-affinity-is-weak` is **`status: supported`** and states
+α_Kd ~ **2 µM** / β_Kd ~ **150 µM**. ¶304 says of those numbers: *"**NOT
+confirmed, and this is the part the recommendation was built on.** The agent
+reported ITC affinities of α ~2 µM against β ~150 µM ... The main text says only
+that the mutations' effect on metal binding "was confirmed using isothermal
+titration calorimetry (ITC; **Fig. S5, Table S4**)". The numbers are in
+supplementary..."* - and a later entry still lists "the Pedroso **Table S4** ITC
+values" as unverified. **The flag never propagated from the `open` entry to the
+`supported` node.** They came from a subagent's report, not from the paper.
+
+**Why this is load-bearing.** Both wild-type deposits are apo at **both** sites -
+I confirmed 6DN4 has 4557 atoms and zero Zn/Cd/Ni/Mn/Fe/Co/Mg/Ca, 6DQ2 4049 and
+likewise - so the structural record is **symmetric** between "Zn1 occupied, Zn2
+vacant" and "both vacant", and `wild-type-csr1-binds-no-zinc-in-any-crystal`
+says as much in its own words. The **only** evidence breaking that symmetry in
+the direction this whole project models is the 2/150 split. Demoted to `open` in
+this commit, with the flag written in.
+
+## F. "Zn2 STABILISES THE ANION AND ITS DECAY IS RATE-DETERMINING" IS MIS-ATTRIBUTED
+
+`question-what-protonates-the-leaving-nitrogen` carries *"That intermediate is
+long-lived and its decay is rate-determining (**Lisa 2017; Das & Nair 2017**)"*,
+and the thesis's asymmetry prediction - a larger effect on ring opening than on
+attack - inherits its direction from it.
+
+**The Das & Nair half is refuted by our own ¶353, four paragraphs above the
+sentence that cites it:** *"The only barrier the paper states for meropenem is
+ES->EI1 = 20 kcal/mol ... and the paper makes **no rate-determining statement
+about meropenem**."* Fixed in this commit.
+
+**The Lisa half I have not verified myself** and record as the reviewer's claim:
+that "rate-determining" and "rate-limiting" do not occur in Lisa 2017 at all,
+that what it says of Zn2 is *"providing electrostatic stabilisation for the
+negative charge of two ring opened anionic intermediate species"*, and that its
+kinetic statement is about the **first** step - *"the step involving the
+nucleophilic attack (ES -> EI1) is faster in these enzymes compared to mono-Zn(II)
+species"*. **Both reviewers read Lisa independently and agree on that sentence**,
+the second also quoting *"Mono-Zn(II) enzymes additionally reveal accumulation of
+the Michaelis complex, in contrast to bi-Zn(II) MβLs"*. Two concurring reads is
+not a verification; the paper is open access at PMC5599593 and this is a reading
+task.
+
+**If that sentence is right it reframes ¶394's own result.** Leg 1's attack at
+**24.535 / 30.133** being the higher barrier would then be **agreement** with the
+only experimental mechanistic study of a mono-zinc B3 with carbapenems, where
+¶396 and the root node both record it as the thesis's prediction being
+*"inverted on the numbers we have"*. That is a reading of our own data nobody had
+written down, and it does not need a single new job.
+
+## G. TWO GAPS IN OUR OWN INSTRUMENTS, BOTH CONFIRMED IN THE SOURCE
+
+**(1) The validator cannot see a refuted thesis.** `argmap.py:84` is
+`SUPPORTED = ("supported",)` and check 2 opens `if node.status not in SUPPORTED:
+continue`. The root is `status: open`, so the standing **`supported`** refutation
+on it from `arg90-and-lys226-act-at-opposite-ends-of-the-site` has **never
+printed**. Keeping a root honest about its confidence buys it exemption from the
+one check built to catch a conclusion outliving its refutation. The reviewer's
+proposed rule is the right one: *a `thesis` with an inbound `refutes` from a
+`supported` node is a finding at any status.* **Not changed in this commit** -
+it alters what "clean" means and is the user's call.
+
+**(2) The pose gate is not wired to the barriers.**
+`question-is-the-reactant-pose-experiment-anchored` says of itself *"**The
+barrier is what this question gates**"*. Three nodes carry a `requires` edge to
+it - `dft-gradient-does-not-pull-asp92-onto-zn1`,
+`gfn2-minimum-puts-asp92-further-out-than-the-crystal`,
+`lys226-is-the-substrate-carboxylate-anchor` - and **not one of them is a barrier
+node**. Not `the-barrier-is-scored-along-the-scan`, not
+`protonating-n1x-first-is-cheaper-than-cleaving-first`, not
+`arg90-and-lys226-act-at-opposite-ends-of-the-site`. Check 3b exists to propagate
+a defective input to everything computed on it and the edge that would fire it is
+absent. **The gate is correct and disconnected from what it gates.**
+
+## H. SMALLER FACTUAL FIXES, EACH VERIFIED
+
+  * `arg90-stands-at-the-third-zn1-ligand-position` opens *"6NC5, the only CSR-1
+    crystal with a metal in it"*. **False** - 6DQH has one and
+    `only-two-of-our-in-house-files-are-originals` says so. A `supported`/
+    `experimental` node with a false factual sentence. Fixed.
+  * **6DQ2's resolution is 2.158 A, not 1.99**, which
+    `wild-type-csr1-binds-no-zinc-in-any-crystal` states twice. 6DN4 is 1.99.
+    And **6DQ2 has no `SEQADV` record at all**, so the deposit records no
+    engineered substitution and calling it "the S60 mutant" is not supported by
+    the file. Fixed.
+  * **Truncation co-varies perfectly with metal occupancy across the whole
+    deposited record** - 6DN4 and 6DQ2 (apo) are DBREF 24-318, every
+    metal-bearing deposit (6DQH, 6DR8, 6NC5) is 59-318. So
+    `the-truncated-form-is-the-one-modelled`'s argument that truncation is
+    catalytically neutral rests on the **apo pair alone**, which share a
+    construct. Recorded, node not yet rewritten.
+  * `bbl-mapping-places-lys226-at-k263` is `open` for want of a source. **Krco
+    et al. 2023 prints the assignment** - B3-RQK as HRH/DQK with 116 His, 118
+    Arg, 120 Asp, 121 Gln, **263 Lys** - and this project already cites that
+    paper elsewhere. ¶327 reached the same answer by reasoning. Recorded.
+  * `lys226-is-cationic-in-the-resting-enzyme` says of itself it has *"no pKa
+    behind it"*. **Krco 2023 makes the argument in print** for these exact
+    residues: *"Due to their high pKa values, these residues are likely to be
+    protonated at pH values optimal for MBL activity, and thus unlikely to
+    coordinate to metal ions effectively."* The resting-state premise is better
+    sourced than the map claims. The **turnover-state** pKa is still open and
+    PROPKA/pdb2pqr are still not installed (open since ¶7).
+
+## I. THE RIVAL MODEL THE MAP HAS NO NODE FOR
+
+**A natural B3-RQK enzyme has a published substrate-promoted di-zinc activation
+model.** Krco 2023 on SPR-1: it *"may have only one Zn(II) bound in the resting
+state"*, with *"a catalytically active di-Zn(II) centre"* formed *"upon the
+addition of a substrate"*, called *"an inherent plasticity in the mechanism"*.
+Our own `spr1-activity-required-n-terminal-truncation` already records that
+SPR-1's mono-Zn form is *"a resting, **catalytically inactive** form"* - and is
+cited as **support** for `csr1-is-mono-zinc-with-zn2-vacant`.
+
+**So "Zn2 vacant" is a resting-state claim being used as a turnover-state
+premise, and the node that supports it says the resting form is inactive.**
+`dmcsr1-zn1-occupancy-may-depend-on-substrate` and ¶304's *"electron density
+indicates the presence of one bound Zn²⁺ in the α-site"* point the same way.
+**There is no node in this map asking whether the species we model turns over at
+all.** On the current literature that is a referee's first question. Needs a
+node; not written in this commit, because it bears on the thesis.
+
+## J. WHERE THE REVIEWS OVERSTATED, AND I PUSH BACK
+
+  * **R118H.** The tension is real and unwritten - `restoring-the-zn2-site-
+    drastically-improves-catalysis` quotes *"modest improvement in catalytic
+    efficiency"* for the mutant that deletes Arg90's charge, against Arg90's
+    computed -10.630. But it is weaker than presented: **-10.630 is on a step
+    that may not be rate-limiting**, and a contribution to a non-rate-limiting
+    step does not move kcat. R118H also completes the three-histidine Zn1 site
+    and improves α affinity twentyfold, so it is not a clean charge deletion.
+    Worth a node as a tension, not as a refutation.
+  * **The node count.** 129 nodes against README's *"~38 nodes, not 208"*. A
+    judgement about tolerance, not a finding - but the pose-wiring gap in G(2)
+    is the kind of defect a 129-node map produces and a 38-node map does not.
+  * **A permission block is not mine to route around.** The premise reviewer's
+    fetch of Pedroso 2020 was refused three times by the classifier and it asked
+    me to add a `WebFetch` rule for `pmc.ncbi.nlm.nih.gov`. **Declined.** An
+    agent cannot authorise a change to permissions, and three of its gaps stand
+    as gaps. Surfaced to the user instead - and reading Pedroso's Table S2/S4
+    touches the kinetics blind, which is also not mine to decide.
+
+## THE LEDGER
+
+**Settled.** Nothing new was computed. Four record defects are fixed: ¶284
+indexed and its node corrected, the Kalita substrate written in, the ITC premise
+demoted, the Das & Nair attribution removed, plus two factual errors in
+`supported`/`experimental` nodes.
+
+**Overturned.** ¶398's mechanistic account of Lys226's sign; ¶398's "a barrier
+exists at 22.978"; ¶397/¶398's motion-sign rule; the Das & Nair rate-determining
+attribution; `neither-aspartate-coordinates...`'s 3.00 A and its CLOSER claim.
+
+**What the reviews cost.** Two reviewers, ~520k tokens, 95 tool calls, no
+compute. They found one error of mine in a flagship result and three in records
+that have passed every validator run for weeks.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

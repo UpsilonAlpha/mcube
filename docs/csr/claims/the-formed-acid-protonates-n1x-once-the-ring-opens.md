@@ -2,7 +2,7 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶380, ¶381, ¶394, ¶398]
+entries: [¶380, ¶381, ¶394, ¶398, ¶399]
 checked: [¶380, ¶381, ¶394, ¶398]
 ---
 
@@ -23,7 +23,8 @@ system fell 70.6 kcal/mol doing it.
 
 ## Why this is the published route and not a surprise
 
-Kalita et al., ACS Catal 2026, 16, 21177, test exactly this on **L1, a B3** -
+Kalita et al., ACS Catal 2026, 16, 21177 test exactly this on **L1, a B3** -
+**but on FAROPENEM, a penem, NOT on a carbapenem (¶399, `retractions.md`)** -
 the same subclass - as their hypothesis ii: *"the formed C6-carboxylic acid
 transfers its proton intramolecularly to N4"*, **ΔG‡ 14.7 ± 0.4 kcal/mol**,
 below their stated ceiling of 15.2 from a kcat of 43.7 s⁻¹. Their transfer also

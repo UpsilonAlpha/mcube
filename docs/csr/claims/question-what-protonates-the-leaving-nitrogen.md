@@ -1,7 +1,7 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399]
 checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398]
 ---
 
@@ -90,6 +90,9 @@ free. Set against the one precedent that is the same chemistry in the same
 subclass:
 
     Kalita 2026, L1 (B3)   intramolecular acid -> N4   ΔG‡ **14.7 ± 0.4**
+      [**FAROPENEM, a penem** - ¶399. The barrier could not be found in
+       anything readable, and the paper's own headline mechanism is a
+       DIFFUSING WATER, not this transfer.]
                            **AFTER amide cleavage**, O-C-N angle free
     Das & Nair 2017, mero  bulk water W2 -> N          **after ring opening**
     Ackerman & Gatti, CphA Wat2 -> N                   **after ring opening**
@@ -201,7 +204,8 @@ different instrument on different structures.
 through a four-membered ring, and the geometry is intrinsic"*. Both halves fail.
 The angle was read along `scan_ringopen`, a coordinate that forbids the proton to
 move - the very defect ¶353 flagged for the candidate waters and did not apply
-here - and the four-membered ring is **what coordinate 1 breaks**. Kalita et al.,
+here - and the four-membered ring is **what coordinate 1 breaks**. Kalita et al.
+(on **faropenem**, not a carbapenem - ¶399),
 ACS Catal 2026, 16, 21177, test exactly this route on **L1, a B3**, as their
 hypothesis ii: *"the formed C6-carboxylic acid transfers its proton
 intramolecularly to N4"*, free energy barrier **14.7 ± 0.4 kcal/mol**, which they
@@ -267,7 +271,7 @@ the nitrogen, 3.899 → 5.064 Å.
 **The half of the canonical mechanism CSR-1 most clearly lacks.** In di-zinc
 B3 enzymes Zn2 stabilises the anionic nitrogen after ring opening; CSR-1's Zn2
 is vacant. That intermediate is long-lived and its decay is rate-determining
-(Lisa 2017; Das & Nair 2017), so whatever substitutes for Zn2 here is
+(**attribution corrected ¶399**: the Das & Nair half is refuted by ¶353 below - that paper makes *no* rate-determining statement about meropenem - and the Lisa 2017 half is UNVERIFIED, two reviewers reporting those words do not occur in it; `retractions.md`), so whatever substitutes for Zn2 here is
 load-bearing for the rate, not a detail.
 
 **What is already excluded.** Lys226 cannot be the donor to N1x in any model

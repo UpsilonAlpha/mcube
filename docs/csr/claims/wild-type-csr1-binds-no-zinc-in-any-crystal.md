@@ -2,14 +2,14 @@
 type: observation
 evidence: experimental
 status: supported
-entries: [¶216]
+entries: [¶216, ¶399]
 checked: [¶216]
 ---
 
 # No crystal of wild-type CSR-1 contains a metal, and the published zinc affinity is micromolar-to-weak
 
-Measured directly from the deposits: **6DN4 (wild type, 1.99 A) and 6DQ2 (S60,
-1.99 A) contain zero metal atoms** - 347 and 63 waters, a phosphate in 6DQ2, no
+Measured directly from the deposits: **6DN4 (wild type, 1.99 A) and 6DQ2
+(2.158 A) contain zero metal atoms** - 347 and 63 waters, a phosphate in 6DQ2, no
 Zn, Cd, Ni, Mn, Fe, Co, Mg or Ca. Pedroso et al. say the same in words: *"no
 metal ions were observed in the crystal structures of CSR-1 and CSR-1trunc"*,
 with ITC giving two sites at **alpha_Kd ~2 uM and beta_Kd ~150 uM**.
@@ -19,7 +19,7 @@ Zinc appears only where a ligand has been engineered back:
 | deposit | 118 [90] | 121 [93] | 254 [226] | metal | Lys NZ-Asp120 | res. |
 | --- | --- | --- | --- | --- | --- | --- |
 | 6DN4 | Arg | Gln | Lys | **none** | 2.99 | 1.99 |
-| 6DQ2 | Arg | Gln | Lys | **none** | 2.83 | 1.99 |
+| 6DQ2 | Arg | Gln | Lys | **none** | 2.83 | **2.158** |
 | 6DQH | **His** | Gln | Lys | 1, at Zn1 | 2.79 | **1.10** |
 | 6NC5 | Arg | **His** | **His** | 6 (Zn1 + engineered Zn2) | no Lys | 2.07 |
 | 6DR8 | **His** | **His** | **His** | 2 (Zn1, Zn2 at occ 0.45) | no Lys | 1.48 |
@@ -45,3 +45,12 @@ but it is an assembly and the paper has to say so.
 
 ## Requires
 - [[csr1-zinc-sits-at-zn1]]
+
+**¶399: two corrections, both from the deposit records.** **6DQ2's resolution
+is 2.158 A, not 1.99** - 6DN4 is the 1.99 - and the figure was wrong in the first
+line and in the table. And **6DQ2 carries no `SEQADV` record at all**, so the
+deposit records no engineered substitution and the label "S60 mutant" is not
+supported by the file; its `SEQRES` and `DBREF` match 6DN4's, and the two differ in
+observed range (29-303 against 46-303), space group (I4 against P3₂21) and
+resolution. **The zero-metal measurement is unaffected** - 6DN4 has 4557 atoms and
+6DQ2 4049, with no Zn, Cd, Ni, Mn, Fe, Co, Mg or Ca in either.
