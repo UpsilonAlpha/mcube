@@ -14,9 +14,21 @@ measured. ¶285 put the aspartate at **4.20 and 4.12 Å from the M1 metal withou
 the lysine and 4.28 with it**, so the lysine makes no measurable difference to
 the distance its own thesis is about, and the decisive structure - lysine absent
 and the M2 site empty - does not exist; that node's own conclusion is that it is
-untestable on the current structural record. The R-Q-K hypothesis instead has
-its decisive test **running** as of ¶395: ¶190's charge-deletion decomposition
-of Arg90, Gln93, Lys226 and Arg229 at both ends of leg 2.
+untestable on the current structural record. The R-Q-K hypothesis instead had its
+decisive test RUN - ¶190's charge-deletion decomposition of Arg90, Gln93, Lys226
+and Arg229 at both ends of leg 2, submitted ¶395 and read in ¶398.
+
+**¶398: that test came back HALF SUPPORTING AND HALF REFUTING, and the root's two
+halves have come apart.** Measured, positive = raises the energy of the step:
+**Arg90 -10.630, Gln93 -3.807, Lys226 +6.632, Arg229 +2.303 kcal/mol.** The
+hypothesis predicted Arg90 and Lys226 both large and negative; Arg90 is, and
+**Lys226 is large and positive**. So the ANCHORING job is real and is Lys226's
+alone, the electrostatic CATALYTIC contribution is real and is Arg90's alone,
+and they have **opposite signs** - the set does not act as a set in either role.
+Their sum is -3.998, so the set-wise deletion ¶190 specified would have hidden
+both. **What it is not:** ¶398's arm A moved the leg-2 column maximum from i2=3
+to i2=2, so these numbers decompose the reactant-to-proton-arrived step and not
+the barrier, and no deletion was run at the real maximum.
 
 **The operative wording is the broad one, and the distinction is load-bearing.**
 [[arg90-and-lys226-act-at-opposite-ends-of-the-site]] is a `supported`

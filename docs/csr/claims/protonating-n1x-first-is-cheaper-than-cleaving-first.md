@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶394]
-checked: [¶394]
+entries: [¶394, ¶398]
+checked: [¶394, ¶398]
 ---
 
 # Protonating N1x first costs half as much as cleaving first, and makes the cleavage barrierless
@@ -49,8 +49,41 @@ and never moves. So this surface **cannot** speak to
 **The ordering is not established, only indicated.** Both numbers are GFN2, and
 ¶384 measured GFN2 understating this same surface by **12.4 kcal/mol** at i1=9
 (+47.881 against def2-SVP's +60.318). The comparison holds only if that error is
-similar on both routes, which is what ¶384 showed it is not. def2-SVP on the
-i1=0 column is the measurement that would settle it.
+similar on both routes, which is what ¶384 showed it is not.
+
+**¶398 RAN THAT MEASUREMENT AND IT DOES NOT SETTLE THE ORDERING - IT MOVES THE
+MAXIMUM.** Three def2-SVP single points (34406720-22, wB97X-V/def2-SVP, same
+132-atom region, charge 2, 520 electrons, referenced to `hbar00` under ¶393's
+licence) complete the i1=0 column:
+
+      i2   O01-H03   H03-N1x   def2-SVP      GFN2       diff
+      0     0.9703    2.465      0.000      0.000     +0.000
+      1     1.1317    2.525      1.079      3.723     -2.644
+      2     1.2931    2.564   **22.978**   17.812     +5.166
+      3     1.4545  **1.130**   12.612   **20.599**   -7.987
+
+  * **The column maximum is i2=2, not i2=3**, and the proton-arrived structure
+    sits **10.366 kcal/mol below it**. The table at the head of this node reads
+    20.60 as the top of the climb; at def2-SVP it is not. i2=2 is the proton **in
+    flight** (pulled off O01, not yet at N1x) and i2=3 is **arrived** - which is
+    the shape a proton transfer should have, so GFN2's shape is the suspect one.
+  * **So the ≥ 20.60 above is not this route's barrier, and 22.978 is not one
+    either.** The i2 = 2->3 step crosses a **1.434 A discontinuity** in H03-N1x;
+    the saddle lies inside that step, off the grid. This node's own "20.60 is a
+    lower bound, not a barrier" was right, and is now right for a second reason.
+  * **The ordering stands, still only indicated, and ¶398 does not improve it.**
+    20.60 vs 42.31 is GFN2 against GFN2 on one grid and ¶398 touches neither
+    number. **No def2-SVP point exists anywhere on the cleavage-first column**,
+    so 22.978 may not be set against 42.31 - different levels. What can be said
+    is that the largest GFN2 error measured on this surface (12.4) is smaller
+    than the 21.7 GFN2 margin.
+  * **And ¶384's error is not a direction.** Along this one column the def2-SVP
+    minus GFN2 difference runs **-2.644, +5.166, -7.987** - both signs, so no
+    offset corrects it, and it misranks two adjacent points by 10.4
+    (`retractions.md`). The sentence above about "that error" having a size on
+    this surface should be read as one measurement at one geometry.
+  * **What was bought:** three points. The DFT shape is resolved for **i2 <= 3
+    only**, as single points on GFN2-optimised geometries.
 
 **20.60 is a lower bound**, not a barrier: the transfer falls inside one grid
 step, there is no saddle optimisation, no frequencies and no IRC

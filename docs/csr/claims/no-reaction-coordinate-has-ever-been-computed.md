@@ -2,11 +2,24 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶1, ¶17, ¶144, ¶207, ¶308, ¶339, ¶341, ¶344, ¶369]
-checked: [¶144, ¶341, ¶344, ¶369]
+entries: [¶1, ¶17, ¶144, ¶207, ¶308, ¶339, ¶341, ¶344, ¶369, ¶398]
+checked: [¶144, ¶341, ¶344, ¶369, ¶398]
 ---
 
 # No reaction coordinate has ever been computed in this project
+
+**¶398 LOCALISES WHAT IS MISSING ON LEG 2, which is the first time this node has
+said anything specific about where.** The def2-SVP column at i1=0 reads 0.000 /
+1.079 / **22.978** / 12.612 kcal/mol, so the maximum is at i2=2 and the
+proton-arrived point is 10.366 below it - and the i2 = 2->3 grid step moves
+H03-N1x from **2.564 to 1.130 A, a 1.434 A jump**. A restrained scan cannot
+resolve a saddle inside a step that large. **So leg 2's missing transition state
+now has an address:** between `scan_02_00` and `scan_03_00`, which is where the
+`scan` -> `ts` route of record (¶336) would be started, and which no finer grid
+has yet been run across.
+
+Leg 1's position is unchanged by this: ¶344 settled it and the limitation there
+is stated, not removed.
 
 **The claim still holds and all three of its original grounds are now
 obsolete - updated 2026-11-26.** There is still no barrier, no transition state,

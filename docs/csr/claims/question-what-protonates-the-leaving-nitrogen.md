@@ -1,11 +1,36 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394]
-checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398]
+checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
+
+## ¶398: THE DONOR IS UNCHANGED, BUT THE COST AND ITS LOCATION BOTH MOVE
+
+The def2-SVP column ¶394 asked for has run (34406720-22). On the i1=0 column
+the energies are **0.000 / 1.079 / 22.978 / 12.612** against GFN2's 0.000 /
+3.723 / 17.812 / 20.599, so **the maximum is at i2=2 - the proton IN FLIGHT -
+and the arrived structure sits 10.366 below it.** The transfer itself is
+downhill from the top at DFT.
+
+**For this question that is good news about the donor and bad news about the
+number.** H03 from O01 is confirmed a third time, now at DFT. But the ≥ 20.60
+this question has carried since ¶394 is not the route's barrier, and neither is
+22.978: the i2 = 2->3 step crosses a **1.434 A discontinuity** in H03-N1x, so
+the saddle is inside one grid step and off the grid
+([[no-reaction-coordinate-has-ever-been-computed]]). **The protonate-first vs
+cleave-first ordering is untouched and still GFN2-only** - no def2-SVP point
+exists on the cleavage-first column - and ¶384's "GFN2 understates by 12.4" is
+**not a direction**: on this column the error is -2.644, +5.166, -7.987
+(`retractions.md`).
+
+**And the thesis link in this question's last section now has a measurement
+against it.** ¶398's charge deletion gives **Arg90 -10.630 and Lys226 +6.632
+kcal/mol** on this step - opposite signs, so the two cations do not jointly
+assist it, and the one that assists is the one 5-6 A away acting through space,
+not the one anchoring the substrate.
 
 ## ¶394: AND THE ORDER IS THE OTHER WAY ROUND - THE PROTON GOES FIRST
 

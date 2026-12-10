@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶380, ¶381, ¶394]
-checked: [¶380, ¶381, ¶394]
+entries: [¶380, ¶381, ¶394, ¶398]
+checked: [¶380, ¶381, ¶394, ¶398]
 ---
 
 # The formed acid protonates N1x by itself, once C4x-N1x opens past ~2.6 Å
@@ -67,6 +67,13 @@ cleaving first on the same grid. **The donor in this node is confirmed; its
 onto the cleavage" is withdrawn** - see
 [[protonating-n1x-first-is-cheaper-than-cleaving-first]] and `retractions.md`.
 Both numbers are GFN2, so this is indicated, not established.
+
+**¶398: the def2-SVP column is now in, and the ≥ 20.60 above is not the
+barrier.** The column maximum moves to **i2=2 at 22.978 kcal/mol**, with the
+proton-arrived structure 10.366 below it, and the saddle falls inside a 1.434 A
+discontinuity between grid points. The donor and the ordering are unchanged -
+the ordering still rests on GFN2 against GFN2, because nothing at DFT has ever
+been computed on the cleavage-first column.
 
 ## ¶381: AND THE METAL RETREATS WHILE IT HAPPENS
 
