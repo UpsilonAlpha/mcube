@@ -1,10 +1,35 @@
 ---
 type: claim
 status: open
-entries: [¶283]
+entries: [¶283, ¶401]
 ---
 
 # One zinc can carry the nucleophile and stabilise the leaving nitrogen at once, so neither cation is needed for the chemistry
+
+**¶401: THIS IS THE LIVE RIVAL TO THE ROOT, AND THREE MEASUREMENTS NONE OF WHICH
+WAS COLLECTED FOR IT NOW SUPPORT IT.** It has been `open` since ¶283 on a pose
+that was never equilibrated; what has arrived since is on the live lineage:
+
+  * **¶284: the metal sits ON the canonical nucleophile position.** 5B15's
+    bridging water, carried across the same superposition, lands **1.05 Å** from
+    our zinc, which is itself 1.87 Å from 7UHI's Zn1 and 1.77 Å from its Zn2 - a
+    pair 3.17 Å apart ([[our-single-metal-sits-between-the-canonical-zn1-and-zn2-positions]]).
+  * **¶394: Zn-N1x CLOSES to 3.651 Å at the top of the cheapest route**, where
+    ¶381's cleavage-first row had it retreating to 4.832. Kalita's L1 has Zn2-N4
+    going 2.78 -> **2.19 Å** across the TS, so our single metal **moves the right
+    way and stops ~1.46 Å short**.
+  * **¶397: the metal holds the carbonyl at 1.86-2.24 Å** in the live `mer`
+    lineage while Arg90 NH1 is 5.140-6.547 Å away. **The table below's "polarises
+    the carbonyl | Arg90 NH1 2.98" row is pose-bound and superseded** - in the
+    direction that favours this node.
+
+**And Kalita sharpens what "both jobs" would have to mean.** In B3 the nucleophile
+*bridges* both metals (*"W1 bridges the two metal ions"*), Zn1 takes the
+C6-carboxylate and Zn2 takes N4 **and** the C3-carboxylate, and *"to cross the TS,
+both Zn(2+) ions need to approach their corresponding amide group coordinating
+atoms"*. A single metal between the two positions would have to do in sequence what
+two do at once. **That is a testable geometric claim and it is not a job for a
+cation.**
 
 In the crystal-derived pose the single metal is **3.254 Å from the leaving
 nitrogen** - too long for a bond in the reactant, but positioned to close as the

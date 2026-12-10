@@ -1,11 +1,35 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401]
 checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
+
+## ¶401: KALITA READ IN FULL - THEIR ANSWER IS A DIFFUSING WATER, NOT HYPOTHESIS ii
+
+All the numbers this node quotes are in the paper and correct (hypothesis i
+**26.2 ± 0.7**, hypothesis ii **14.7 ± 0.4**, ceiling **15.2** from k_cat 43.7
+s^-1), and its D120 reading is verbatim right. **But hypothesis ii is not what
+they conclude:** *"the direct reaction of EI ... involves a large energy barrier;
+the second stage is facilitated by **diffusion of a water molecule into the active
+site**"*, and the imine branch goes by a 6α-hydroxyethyl rotation at **6.3 ± 0.3**,
+cheaper than the 14.7. Waters sit ~6 Å from Zn1 in ES and **~3 Å in EI**.
+
+**And it agrees with the meropenem literature.** *"in accordance with that
+reported by Tripathi and Nair for the hydrolysis of meropenem by NDM-1, in which a
+bulk water molecule coordinates to Zn1(2+) and protonates N4 in EI"*. **Two
+papers, two enzymes, one answer**, and in both the donor water **binds a metal** -
+which is the ¶352 candidate this question named and never pursued: *"the Zn1
+coordination position the attack vacates ... where NDM-1's donor water binds"*,
+with `HOH D:1902` improving 3.243 -> 2.502 Å and 111.6 -> 127.7° as the ring opens.
+
+**So the donor question is NOT settled in our favour by this paper**, and the
+intramolecular route is ours more than theirs. There is also a whole branch
+missing from our record: Lisa's **second** anion, protonated at **C-2**, which
+Kalita reaches by rotating the 6α-hydroxyethyl - a substituent **meropenem also
+has**.
 
 ## ¶400: LISA 2017 READ IN FULL - THE ATTRIBUTION WAS WRONG, THE ROLE IS RIGHT
 

@@ -27588,6 +27588,208 @@ method description was unconfirmed.
 accumulates a Michaelis complex here, which is a stopped-flow measurement and
 somebody else's to make.
 
+¶401 - KALITA READ IN FULL: OUR NUMBERS WERE RIGHT, OUR MECHANISM READING WAS
+WRONG, AND THE ZINC ROLES DO NOT SPLIT THE WAY ¶400 SAID
+================================================================================
+
+The user opened the paper in the browser pane. Read whole from
+`pubs.acs.org/accacs/article/16/21/21177/5448470`. Then two questions from the
+user: *"our current hypothesis posits that the RQK residues replace the role of
+zn2 and could hold the c3 carboxylate and leaving nitrogen, stabilise the
+negative charge of intermediate species, activate the proton donor and so on -
+have we checked/ruled out these functions?"* and *"being a novel monozinc B3,
+that Zn1 and Zn2 function slightly differently in CSR-1. Has this been accounted
+for?"*
+
+## A. ¶399's ALARM ABOUT THIS CITATION WAS HALF FALSE, AND I OWN THAT
+
+**Every number this project quoted from Kalita is in the paper and correct.**
+¶399 recorded them as *"could not be found in anything readable"*, which was
+true of what was readable then and is now withdrawn:
+
+      hypothesis i, D120 -> N4            **26.2 ± 0.7**   "too high"
+      hypothesis ii, C6-acid -> N4        **14.7 ± 0.4**   "markedly more favorable"
+      nucleophilic attack, OH- as W1       10.4 ± 0.3
+      nucleophilic attack, H2O as W1       19.2 ± 0.4
+      experimental ceiling                 **15.2** (k_cat **43.7 s^-1**)
+      final DFT-corrected overall          **16.5**, within 1.3 of experiment
+
+**And our reading of D120 is verbatim right**, against ¶399's worry that it
+"reads the other way": *"while D120 could facilitate the nucleophilic attack,
+it is unlikely to be the direct proton donor for N4 protonation"* and *"D120 is
+not necessarily a general base for the nucleophile but instead positions the
+bridging hydroxide for nucleophilic attack"*. The premise reviewer read the
+**abstract** against the **body**; both statements are in the paper and are
+compatible - D120 exchanges protons back and forth with the substrate's
+C6-carboxylate and stabilises EI, and is separately not the N4 donor.
+
+## B. WHAT IS ACTUALLY WRONG, AND IT IS WORSE THAN A MISSING WORD
+
+**Hypothesis ii is NOT the mechanism this paper concludes.** Three were tested -
+i D120-mediated, ii the C6-acid intramolecular transfer, iii a bulk water - and
+**iii is the answer**: *"The direct reaction of EI, however, involves a large
+energy barrier; the second stage is facilitated by **diffusion of a water
+molecule into the active site**. ... Direct proton transfer from this water to
+the substrate amide nitrogen forms an enamine product."* The route to the imine
+goes by a 6α-hydroxyethyl rotation at **6.3 ± 0.3**, which the paper notes is
+*"substantially lower than the 14.7 kcal·mol-1 barrier calculated for
+intramolecular proton transfer ... tested under hypothesis ii"*.
+
+**So hypothesis ii is a route they tested, found under the k_cat ceiling, and
+did not adopt** - and three nodes plus nine `site.yaml` comments present it as
+"the published route" that validates our own intramolecular transfer.
+
+**And the paper converges with the meropenem literature we already hold.**
+*"This mechanism is in accordance with that reported by Tripathi and Nair for
+the hydrolysis of meropenem by NDM-1, in which a bulk water molecule
+coordinates to Zn1(2+) and protonates N4 in EI, forming the enamine product."*
+Water radial distributions: closest waters **~6 Å** from Zn1 in ES, **~3 Å** in
+EI. **Two papers, two enzymes, one answer: a water diffuses in after cleavage.**
+Our project chose the substrate's own acid, and ¶399 already removed the
+"indicated" from the ordering that choice rested on.
+
+Substrate **faropenem**, a penem; products enamine-Δ² and (2S)-imine-Δ¹.
+Method DFTB3/MM with the adaptive string method, B3LYP-D3/6-31G(d) corrections,
+Py-ChemShell; ES built from **1SML, deliberately not 7A63**, *"the native
+resting state with an intact zinc-bridging solvent species ... thus avoiding any
+bias of the starting point toward the product state"*. QM region **104 atoms,
+charge +1e**: both zincs, faropenem, W1, one water, and the side chains of H116,
+H118, D120, H121, H196, H263.
+
+## C. THE ZINC ROLES, SOURCED - AND ¶400's TABLE IS WRONG ON THE NUCLEOPHILE
+
+**¶400 put the nucleophile on Zn1 alone. In B3 it BRIDGES.** *"W1 bridges the
+two metal ions"*; *"a zinc-bridging hydroxide acts as the nucleophile"*;
+Zn1-Zn2 **3.55 ± 0.12 Å** with hydroxide against **3.71 ± 0.36** with water, the
+former matching 1SML's 3.45 Å. **Zn2 is half of the nucleophile's coordination,
+not merely the other site**, and ¶400's clean "CSR-1 keeps the nucleophile half"
+reading is not available. Withdrawn (`retractions.md`).
+
+The rest of the split, verbatim:
+
+  * **EI:** *"the C6-carboxylate coordinates to Zn1(2+), while the amide nitrogen
+    (N4) and the C3-carboxylate coordinate to Zn2(2+)"*.
+  * **Crossing the TS needs BOTH:** *"to cross the TS, both Zn(2+) ions need to
+    approach their corresponding amide group coordinating atoms. However,
+    Zn2(2+) is the first to change its distance, decreasing from **2.78 Å** in ES
+    to **2.19 Å** in TS"*, while Zn1-O7 shows *"a less pronounced decrease from
+    2.63 Å"*.
+  * **Then they hand over:** *"Zn2(2+) coordination with the newly negatively
+    charged nitrogen (N4) atom remains constant ... On the other hand, Zn1(2+)
+    starts to play a more protagonist role here"* - Zn1-O7 2.60 (TS) -> 2.16
+    (EI) -> **2.08 Å** (EI2).
+  * **Together they hold the intermediate still:** *"The stable coordination
+    described by CV7 and CV8 keeps the intermediate anchored, preventing any
+    distortion during the entry of the displaced apical water."*
+  * **The donor water binds a metal:** in L1 it *"can strongly bind to Zn2(2+) by
+    displacing the C3-carboxylate coordination in EI"*; in NDM-1 it coordinates
+    Zn1.
+
+## D. ANSWER TO THE FIRST QUESTION: FUNCTION BY FUNCTION
+
+      Zn2 function                     checked?   verdict
+      --------------------------------------------------------------------
+      hold the C3 carboxylate          YES        Lys226 DOES, but weakly
+      hold the leaving nitrogen        YES        RULED OUT, four instruments
+      stabilise the anion(s)           NO         never tested - no anion on
+                                                  the route we decomposed
+      activate/position the donor      NO         never asked
+      half of a bridging nucleophile   N/A        ours is terminal, not bridging
+
+  * **C3 carboxylate: checked, affirmative, with a caveat nobody has stated.**
+    ¶397 measures Lys226 NZ-O4x at **3.135-3.671 Å** across 96 frames, the only
+    cation contact with the substrate inside 4 Å on either leg. But Kalita's Zn2
+    *coordinates* that carboxylate; Lys226's is a 3.1-3.7 Å salt bridge, **a
+    full Ångström longer than a metal-oxygen bond**, and ¶111 watched it open to
+    4.26 Å over 50 ps of classical MD. "Replaces the role" overstates it:
+    the contact exists and is weaker.
+  * **Leaving nitrogen: checked and RULED OUT, on four instruments and every
+    lineage.** Lys226 NZ-N1x **4.71-6.92 Å**, mean 5.76, over all 50 `nacqm`
+    frames (¶107); never inside **6 Å** in `donors_near.py`'s enumeration
+    (¶352); **5.405 -> 5.451 -> 5.387 Å, never moves**, along the cleavage row
+    (¶381); Arg90 NH1-N1x **6.990-7.786 Å** over all 112 optimised structures
+    (¶397). Kalita's Zn2 reaches **2.19 Å** at the TS.
+    **No RQK residue goes near the leaving nitrogen on any structure this
+    project has ever produced.** That function is not substituted.
+  * **Anion stabilisation: NOT TESTED, and this is the real gap.** ¶398's charge
+    deletion is the right instrument and was run on leg 2's proton-transfer
+    step - **where no anion ever forms**, because ¶394's route delivers the
+    proton with the amide intact. We measured the cations' electrostatics on a
+    step with no charge to stabilise. On the one route where the anion does form
+    (cleavage-first, ¶381) Lys226 sits 5.4 Å away and never moves, and the ~48
+    kcal/mol climb was read as *"the cost of separating charge with nothing to
+    stabilise it"* - evidence of absence, at GFN2, on a route we set aside.
+    **And Lisa says there are TWO anions** (EI1 N-protonated, EI2 at C-2);
+    Kalita reaches the second by rotating the 6α-hydroxyethyl at 6.3 kcal/mol.
+    **Meropenem has a 6α-hydroxyethyl too, and the C-2 branch appears nowhere in
+    our record.**
+  * **Activating the proton donor: NEVER ASKED.** Our route needs no separate
+    donor, so the question was never put. The material is there though: ¶352
+    found `HOH D:1902` improving as the ring opens (3.243 -> 2.502 Å, 111.6 ->
+    127.7°) and named *"the Zn1 coordination position the attack vacates ...
+    where NDM-1's donor water binds"*. **Kalita and Tripathi & Nair now both say
+    that is the answer**, and in both the donor water **binds a metal** - which
+    is a function no RQK residue has been tested for.
+
+## E. ANSWER TO THE SECOND QUESTION: THE MAP ANSWERED IT IN NOVEMBER AND THE
+## THESIS THEN IGNORED IT - INCLUDING THE ROOT I PROPOSED YESTERDAY
+
+**`our-single-metal-sits-between-the-canonical-zn1-and-zn2-positions` is
+`supported` and says this already.** ¶284 carried the canonical metals into our
+frame: our zinc is **1.87 Å** from 7UHI's Zn1 and **1.77 Å** from its Zn2, a pair
+only **3.17 Å** apart; 5B15 gives 1.76 / 2.04. The node's own words: *"**The
+Zn1/Zn2 label is about ligands, not position.** At this geometry the difference
+between the two sites is smaller than the spread of the fit, which is the
+quantitative form of the user's point (2026-11-14) that the Zn2/Zn1 distinction
+does not matter and what matters is what the metal binds."* And **5B15's
+bridging water, carried across the same fit, lands 1.05 Å from our zinc.**
+
+**So the user raised this on 2026-11-14, it was measured, it is `supported`, and
+it then dropped out of the thesis entirely.** ¶400's table reimported the
+canonical assignment and the root I proposed - *"retains the Zn1 nucleophile and
+lacks Zn2's catalytic roles"* - **presupposes exactly the split this node says
+does not apply.** That is the premise-error-with-a-true-conclusion failure mode
+in my own work, two days running.
+
+**The rival is already a node, and it has been `open` since ¶283.**
+`the-metal-can-both-carry-the-nucleophile-and-stabilise-the-leaving-nitrogen`:
+*"One zinc can carry the nucleophile and stabilise the leaving nitrogen at once,
+**so neither cation is needed for the chemistry**."* Three measurements support
+it and none was collected for it:
+
+  * **¶394: Zn-N1x CLOSES to 3.651 Å at the top of the winning route**, where
+    ¶381's cleavage-first row had it retreating to 4.832. Against Kalita's
+    Zn2-N4 at **2.19 Å** in the TS, our single metal moves **the right way and
+    stops ~1.46 Å short**.
+  * **¶397: the metal holds the carbonyl at 1.86-2.24 Å** in the live lineage,
+    not Arg90 - so this node's own *"polarises the carbonyl | Arg90 NH1 2.98"*
+    row is superseded in the direction that favours the metal doing both jobs.
+  * **¶284: the metal sits on the canonical nucleophile position** (1.05 Å from
+    5B15's bridging water).
+
+**One ion positioned on the nucleophile site, holding the carbonyl, and moving
+toward the leaving nitrogen as the bond breaks.** That is the dual-role claim,
+and it needs no cation substitution at all.
+
+## THE LEDGER
+
+**Settled.** Kalita's numbers, its D120 conclusion, its substrate, its concluded
+mechanism, and the B3 zinc division of labour, all verbatim from the paper.
+
+**Overturned.** ¶399's "numbers could not be found" and its doubt about the D120
+reading; ¶400's placement of the B3 nucleophile on Zn1 alone; the presentation
+of Kalita's hypothesis ii as the published route.
+
+**The two answers.** Of Zn2's four functions, **one is substituted and weakly
+(the C3 carboxylate), one is ruled out (the leaving nitrogen), and two have
+never been tested (the anions, the donor)** - and the instrument we built for
+the third was run on a step containing no anion. Role reassignment **was**
+accounted for, once, in November, and has been absent from every thesis
+formulation since, mine included.
+
+**Not done.** No reroot. The proposed root is withdrawn pending the one
+measurement that decides between it and the dual-role claim.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

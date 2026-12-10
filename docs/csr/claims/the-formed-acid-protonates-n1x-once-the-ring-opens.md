@@ -2,7 +2,7 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶380, ¶381, ¶394, ¶398, ¶399]
+entries: [¶380, ¶381, ¶394, ¶398, ¶399, ¶401]
 checked: [¶380, ¶381, ¶394, ¶398]
 ---
 
@@ -25,6 +25,13 @@ system fell 70.6 kcal/mol doing it.
 
 Kalita et al., ACS Catal 2026, 16, 21177 test exactly this on **L1, a B3** -
 **but on FAROPENEM, a penem, NOT on a carbapenem (¶399, `retractions.md`)** -
+**and ¶401, reading it in full, finds hypothesis ii is NOT the mechanism they
+conclude.** Its 14.7 ± 0.4 is real and under their 15.2 ceiling, but *"the direct
+reaction of EI ... involves a large energy barrier; the second stage is
+facilitated by diffusion of a water molecule into the active site"*, and the imine
+route goes by a 6α-hydroxyethyl rotation at **6.3 ± 0.3**. Their answer is a bulk
+water, agreeing with Tripathi & Nair on **meropenem** in NDM-1. So this node's
+precedent is a route that was tested and set aside -
 the same subclass - as their hypothesis ii: *"the formed C6-carboxylic acid
 transfers its proton intramolecularly to N4"*, **ΔG‡ 14.7 ± 0.4 kcal/mol**,
 below their stated ceiling of 15.2 from a kcat of 43.7 s⁻¹. Their transfer also

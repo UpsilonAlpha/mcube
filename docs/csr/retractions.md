@@ -1576,11 +1576,31 @@ not the intramolecular acid transfer we call its "hypothesis ii". **The barriers
 could not be found in anything readable**, and the ACS page refuses automated
 fetches.
 
-**What survives until it is read.** Nothing new may be inferred from it. The
-nodes keep the citation, now with the substrate named, and the *structural*
-observation it was first brought in for - that a 1,3-shift's bad angle relaxes
-once the amide opens - is our own measurement and does not depend on it. **The
-paper is open access**; Bristol's repository and Zenodo record 19741262 carry it.
+**¶401 READ IT IN FULL AND CORRECTS THIS ENTRY TWICE OVER.** The barriers ARE in
+the paper and match what this project quoted: hypothesis i **26.2 ± 0.7**,
+hypothesis ii **14.7 ± 0.4**, attack 10.4 ± 0.3, ceiling **15.2** from
+k_cat **43.7 s^-1**, DFT-corrected overall 16.5. So *"could not be found in
+anything readable"* is withdrawn. **And the D120 reading was right**, verbatim:
+*"it is unlikely to be the direct proton donor for N4 protonation"*, *"not
+necessarily a general base for the nucleophile but instead positions the bridging
+hydroxide"*. The abstract's "back-and-forth proton-transfer events" is D120
+exchanging with the substrate's C6-carboxylate, a different claim, and both are in
+the paper.
+
+**WHAT IS STILL WRONG IS BIGGER.** The substrate is faropenem, a penem - that
+stands. And **hypothesis ii is not the mechanism the paper concludes**: *"The
+direct reaction of EI, however, involves a large energy barrier; the second stage
+is facilitated by diffusion of a water molecule into the active site."* The imine
+route goes by a 6α-hydroxyethyl rotation at **6.3 ± 0.3**, *"substantially lower
+than the 14.7"*. Our nodes present hypothesis ii as the published route; it is a
+route they tested and **did not adopt**, and their answer agrees with Tripathi &
+Nair on **meropenem** in NDM-1, where *"a bulk water molecule coordinates to
+Zn1(2+) and protonates N4 in EI"*.
+
+**What survives.** The citation, with the substrate named; the 14.7 as the barrier
+for a route that was tested and rejected in favour of a cheaper one; and the
+structural observation it was first brought in for - that a 1,3-shift's bad angle
+relaxes once the amide opens - which is our own measurement.
 
 ## ¶107 and others - "that intermediate is long-lived and its decay is rate-determining (Lisa 2017; Das & Nair 2017)"
 
@@ -1604,3 +1624,26 @@ attack at **24.535 / 30.133** being the higher barrier would be **agreement**
 with the only experimental mechanistic study of a mono-zinc B3 with carbapenems,
 where ¶396 and the root node both file it as the thesis's prediction *"inverted
 on the numbers we have"*.
+
+## ¶400 - "CSR-1 keeps the half of the di-zinc machinery that makes the nucleophile", with the nucleophile assigned to Zn1
+
+**WRONG ABOUT B3, corrected by ¶401 from Kalita's text.** In subclass B3 the
+nucleophile **bridges both zincs**: *"W1 bridges the two metal ions"*, *"a
+zinc-bridging hydroxide acts as the nucleophile"*, with Zn1-Zn2 at
+**3.55 ± 0.12 Å** as hydroxide against 3.71 ± 0.36 as water. **Zn2 is half of the
+nucleophile's coordination sphere**, so there is no "nucleophile half" for a
+mono-zinc enzyme to keep, and ¶400's table misstates the canonical division of
+labour at its most load-bearing row.
+
+**The root ¶400 proposed is withdrawn with it.**
+`csr1-retains-the-zn1-nucleophile-and-lacks-zn2s-catalytic-roles` presupposes the
+canonical Zn1/Zn2 role split, and
+`our-single-metal-sits-between-the-canonical-zn1-and-zn2-positions` - `supported`
+since ¶284 - says that split does not apply here: our metal is **1.87 Å** from
+7UHI's Zn1 and **1.77 Å** from its Zn2, a pair **3.17 Å** apart, and *"the Zn1/Zn2
+label is about ligands, not position"*. Never installed, so nothing rests on it.
+
+**What survives from ¶400.** Everything it established about Lisa 2017 - the
+scope of the mono-zinc result, Zn2's three roles, the two anionic intermediates,
+and the removal of the `Refutes` edge from our nucleophile, which turned on
+Lisa's reasoning and not on the role split.
