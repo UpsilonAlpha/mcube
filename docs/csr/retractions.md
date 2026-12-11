@@ -1695,3 +1695,15 @@ In canonical coordinates the water is **1.24 Å from 5B15's bridging water** and
 **1.32 / 1.73 Å from canonical Zn1** - the position the donor water binds in
 Kalita, in Tripathi & Nair and in Das & Nair. It is the canonical side, not the
 wrong one.
+
+## ¶402 §9 - "the def2-SVP column and the TS chain are mid-flight"
+
+**FALSE, and asserted from memory rather than read (¶403).** The OnDemand
+dashboard's active-jobs listing, read before anything was typed on 2026-12-11,
+held exactly one job: the code-server session itself (34501849 on `bun147`).
+**The queue was empty.** So the compute-discipline reason ¶402 gave for not
+proposing the 6α-hydroxyethyl surface described a cluster state that did not
+exist. The real reason was ¶342's, which ¶402 also gives.
+
+Nothing else in ¶402 depends on it. The surface is now `ringopen_e`, submitted
+and running as job **34504745** (¶403).

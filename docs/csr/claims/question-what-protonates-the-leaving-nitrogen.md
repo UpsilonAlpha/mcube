@@ -1,8 +1,8 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401, ¶402]
-checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398, ¶402]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401, ¶402, ¶403]
+checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398, ¶402, ¶403]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
@@ -56,11 +56,25 @@ table row above it, never applied to it** (`retractions.md`). Kalita's cheapest
 branch of all is a **6α-hydroxyethyl rotation at 6.3 ± 0.3 kcal/mol**, on a
 substituent meropenem shares, reaching Lisa's second anionic intermediate.
 
-**What would test it, named and not proposed.** No surface has driven `O1x-H5x`
-against `C4x-N1x`: `ringopen_i` drives arrival at N1x and finds the C3
-carboxylate, `ringopen_h` drives a water, `ringopen_d` drives O01-H03. The group
-is already inside every QM region we use, so the route needs no new region and no
-new structure.
+**¶403: THAT SURFACE IS NOW RUNNING - `ringopen_e`, job 34504745.** The user,
+*"Yes, scan it"*. It is `ringopen_d` with **two keys changed** and the `require`
+block says so: `same_as ringopen_d except [atoms2, monitor]`, which the gate
+checked as *"13 keys compared, 2 differ"*. Same 132-atom region (**confirmed
+`[INFO] QM atoms: 132`** in the job's own output), same input structure, same
+columns (C4x-N1x 1.486 -> 2.800 Å, 12 points), same window - rows O1x-H5x 0.963
+-> 2.100 Å in 8, stepping **0.1624 Å against `ringopen_d`'s 0.1614**. **The only
+difference between the two surfaces is which proton is driven**, which makes
+this the controlled comparison the acid never had.
+
+**Fixed before the result arrives.** `end2` 2.10 brings the proton to ~1.65 Å of
+an acceptor that starts **3.75 Å from the donor oxygen**, so a formed N-H is NOT
+what this can show - reaching 1.0 Å would need `end2` ~2.75, which is ¶386's
+rule broken. Below ~1.3 Å the transfer completes; 1.4-2.0 Å is a hydrogen bond
+and no transfer; above ~2.5 Å the proton went elsewhere and the monitors say
+where. **And `[C:2:H03, C:1:N1x]` is the validity control**: the acid transfers
+by itself on the shared i2=0 row (¶380), so if it does so here this surface has
+measured the acid again and says nothing about the hydroxyethyl. GFN2
+throughout, so a shape and a ranking, never a barrier (¶378/¶379).
 
 ## ¶401: KALITA READ IN FULL - THEIR ANSWER IS A DIFFUSING WATER, NOT HYPOTHESIS ii
 

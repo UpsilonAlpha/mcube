@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶352, ¶369, ¶380, ¶402]
-checked: [¶352, ¶369, ¶402]
+entries: [¶352, ¶369, ¶380, ¶402, ¶403]
+checked: [¶352, ¶369, ¶402, ¶403]
 ---
 
 # No proton donor reaches transfer geometry at the leaving nitrogen, on either leg
@@ -34,7 +34,11 @@ against ¶281's recorded Ser186 OG-HG···O01 of 1.696 Å, which it returns at 
                        than H03's own 4.147 / 5.307. And Kalita's
                        cheapest branch is a 6α-hydroxyethyl rotation
                        at **6.3 ± 0.3 kcal/mol**, on a substituent
-                       meropenem shares. See `retractions.md`
+                       meropenem shares. See `retractions.md`.
+                       **¶403: the surface is RUNNING** - `ringopen_e`,
+                       job 34504745, driving `O1x-H5x` against
+                       `C4x-N1x` on the same 132-atom grid as the
+                       acid with one key changed
     SER A:186 HG       4.016 Å at 150.8°, then leaves      right angle, too far
     LYS A:226 NZ       never within 6 Å                    excluded
 

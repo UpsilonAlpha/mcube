@@ -28052,6 +28052,139 @@ region we use, so the route needs **no new region and no new structure** - which
 is also why its exclusion was cheap to leave standing. **Not proposed here**: the
 def2-SVP column and the TS chain are mid-flight, and ¶386's rule stands.
 
+¶403 - `ringopen_e` IS SUBMITTED AND RUNNING: THE 6α-HYDROXYETHYL AS THE DONOR,
+ON THE SAME GRID AS THE ACID WITH ONE KEY CHANGED. JOB 34504745.
+================================================================================
+
+The user, 2026-12-11, on ¶402's offer: *"Yes, scan it"*.
+
+**Job 34504745, `ringopen_e`, RUNNING on `bun155` from 10:23 AEST**, `general`,
+8 cores, 32 G, 24 h wall, 96 grid points. Both gates run before the submit, and
+all four of the section's pre-registered first-minute readings are confirmed
+below. Nothing else was submitted.
+
+## WHAT THE SECTION IS, IN ONE LINE
+
+`ringopen_d` with **two keys changed**. The `require` block says exactly that -
+`same_as: {section: ringopen_d, except: [atoms2, monitor]}` - which is **tighter
+than `ringopen_d`'s own block**, that one exempting four keys from `ringopen_h`.
+Same 132-atom region, same input structure, same columns, same `end2`, same
+`points2`. **The only difference between the two surfaces is which proton is
+driven**, and the gate checks that rather than taking the comment's word for it.
+
+    columns   C4x-N1x  1.486 -> 2.800 Å, 12 points   (`ringopen_h`'s own)
+    rows      O1x-H5x  0.963 -> 2.100 Å, 8 points    (`ringopen_d` drives O01-H03
+                                                      over the same window)
+
+## THE TWO GATES, READ AND NOT ASSUMED
+
+`sections.py ringopen_e --dry-run`, run from `/scratch/user/uquadhik/CSR/CSR_mich`
+with the ASH conda python, **EXIT=0**:
+
+  * structure `protdft/qmmm_attackmin_w/QM_MM_optimized.pdb`, **47,979 atoms** -
+    the same file `ringopen_d` and `ringopen_h` ran
+  * **12 selectors checked, every one resolved in that structure.** This is the
+    one real failure mode and it is now cleared against the CLUSTER's file
+    rather than a local copy: `C:1:O1x` and `C:1:H5x` exist and resolve to
+    system indices **4206** and **4234**
+  * `unset restraints, constraints, opt_constraints` - absent or falsy;
+    `equals charge = 2` holds; `equals rigid_water = False` holds
+  * `same_as ringopen_d`: **13 keys compared, 2 differ - `atoms2`, `monitor` -
+    exactly the two declared in `except`**
+  * `qm_residues` resolved **WITH `D:2550:HOH`**
+
+`region_check.py --strict`: **`[OK] ringopen_e scan pdb_file <- qmmm_attackmin_w`**,
+the same verdict `ringopen_d` and `ringopen_h` carry. The gate's overall exit
+code is **1**, and that is **pre-existing debt and not this section**: the only
+`[FAIL]` is `step2 neb product_pdb <- scan_ringopen` on `actradius: 8`, the
+handoff ¶389/¶390 left open, and the ten `cd0_*`/`cd3_*` rows are the
+charge-deletion widening the gate itself files as *"Information - a
+re-minimising stage widening or changing its region, which is usually
+deliberate"*. Stated in full because an exit code 1 quoted without its one
+failing row would read as a refusal of the new work.
+
+## THE FOUR PRE-REGISTERED FIRST-MINUTE READINGS, ALL CONFIRMED
+
+Read from `protdft/ringopen_e-34504745.out` over the read-only `fetch` route:
+
+  1. **`[INFO] QM atoms: 132`** - not 129. The donor water is genuinely in the
+     QM region, so this surface shares `ringopen_d`'s Hamiltonian and ¶207's
+     two-surfaces rule permits comparing them. That one line is the whole proof,
+     and it is ¶390's habit paying off a second time.
+  2. **The grid line, verbatim:** `[INFO] Scan 4208-4210: 1.486 -> 2.800 Å in 12
+     points; x 4206-4234: 0.963 -> 2.100 Å in 8 points (96 grid points); active
+     region 478 atoms`. The columns coincide with `ringopen_h`'s point for point
+     (¶381 records i1=0 at C-N **1.486**).
+  3. **`start2` came out 0.963 Å**, so the rows step **0.1624 Å** against
+     `ringopen_d`'s 0.1614 (its `start2` was 0.970). The two surfaces' rows are
+     the same window at the same spacing to within a thousandth of an ångström,
+     which is what the `same_as` block was for. Predicted 0.972/0.973 Å from the
+     two locally held frames; the real input holds 0.963, so the prediction was
+     0.01 Å out and the conclusion unaffected.
+  4. **All 13 monitors resolved to real indices**, including the validity
+     control `[C:2:H03, C:1:N1x] -> [4256, 4210]`.
+
+## AND ¶402'S CLOSING LINE WAS WRONG ABOUT THE QUEUE
+
+¶402 §9 wrote *"Not proposed here: the def2-SVP column and the TS chain are
+mid-flight"*. **They are not.** The OnDemand dashboard's active-jobs listing,
+read before anything was typed, held **one** job: the code-server session
+itself (34501849 on `bun147`). The queue was **empty**, and had been. So the
+compute-discipline argument for deferring was based on a state that did not
+exist - the real argument for not proposing it was ¶342's, which ¶402 also
+makes and which the user has now answered. Recorded because *"mid-flight"* was
+asserted from memory of what had been submitted rather than read off the
+cluster, which is the error this project has a memory rule against.
+
+## WHAT THE RESULT CAN AND CANNOT SAY, FIXED BEFORE IT ARRIVES
+
+From the section's own comment, so it cannot be chosen afterwards:
+
+  * **`[C:1:H5x, C:1:N1x]` is THE reading.** The acceptor starts **3.75 Å from
+    the donor oxygen** (O1x-N1x, both local frames) against 2.46 Å for the
+    acid, so `end2` 2.10 brings the proton to **~1.65 Å** of the nitrogen if it
+    goes straight at it - a hydrogen bond, **not** a formed N-H. Reaching 1.0 Å
+    would need `end2` ~2.75, i.e. tearing the proton off, which is ¶386's rule
+    broken. Three outcomes: **below ~1.3 Å** the transfer completes and the
+    substituent brought itself in by rotating; **1.4-2.0 Å** an H-bond and no
+    transfer, and the columns price getting that far; **above ~2.5 Å** the
+    proton went elsewhere and monitors 2-4 say where, ¶380's precedent being
+    the substrate's own C3 carboxylate.
+  * **The validity control.** On the shared i2=0 row the ACID transfers to N1x
+    by itself (¶380, at C-N 2.6806 Å). If `[C:2:H03, C:1:N1x]` collapses here
+    too, this surface has measured the acid a second time and says nothing about
+    the hydroxyethyl - `ringopen_i`'s failure mode exactly.
+  * **The common-footing check.** The i2=0 rows of this surface and
+    `ringopen_d` restrain different pairs, each at its own equilibrium bond
+    length, so they are near-identical and not point-identical. They should
+    agree closely; if they do not, no cross-surface reading is allowed.
+  * **GFN2.** ¶379 measured 0.3-14.5 kcal/mol error on this system with the
+    sign running BOTH ways (¶398), and ¶378's rule stands: a DFT barrier may
+    only be read from a grid scored at DFT, which this is not. Whatever comes
+    back is a shape and a ranking.
+  * **NOT Kalita's route.** Their cheapest branch is a 6α-hydroxyethyl
+    **rotation** at 6.3 ± 0.3 kcal/mol that protonates **C-2**, reaching Lisa
+    2017's second anionic intermediate. This drives the same substituent onto
+    the **leaving nitrogen**, which no paper proposes. The literature's
+    contribution is only that the group is mobile and chemically active at low
+    cost on a substrate meropenem shares.
+
+## WHY IT WAS WORTH THE ALLOCATION (¶342)
+
+Name the existing measurement that fails to answer the question: `ringopen_i`
+drives arrival at N1x and finds the C3 carboxylate; `ringopen_h` drives a
+water; `ringopen_d` drives O01-H03. **None drives `O1x-H5x`.** The group is
+already inside `*qmreg_michrks_w` - the region is `C: {1: mer}`, the whole
+ligand - so this needed **no new region, no new structure, no new input and no
+new QM atom**, which is also why its exclusion was cheap to leave standing for
+nine days after ¶352 wrote it in a parenthesis.
+
+**Not polled.** The job holds 24 h of wall and a scheduled check that cannot
+act on the result is the thing this project's compute rule forbids. `sacct -j
+34504745` recovers the outcome from any later session, and the 96 points land in
+`protdft/scan_ringopen_e/` as `scan_<i2>_<i1>.pdb` (`scan.py:293`: k = i2,
+n = i1).
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
