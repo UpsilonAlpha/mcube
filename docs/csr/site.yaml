@@ -5132,6 +5132,167 @@ sections:
       opt_maxiter: 300
       resume: true
 
+  # ---- ¶403: THE THIRD DONOR, AND THE ONE ¶352 EXCLUDED ON RETRACTED GROUNDS --
+  #
+  # The user, 2026-12-11, on ¶402's offer: *"Yes, scan it"*.
+  #
+  # WHY THIS SURFACE EXISTS. ¶402 enumerated proton donors within 6 Å of N1x on
+  # the two frames held locally and **meropenem's own 6α-1-hydroxyethyl is the
+  # nearest of anything in the structure** - H5x···N1x **3.399 Å** on
+  # `aspdft_final_nowat` (¶235's def2-SVP QM/MM optimisation) and **3.502 Å** on
+  # `relax10_nowat` - **nearer than the nucleophile's own H03** (4.147 / 5.307).
+  # ¶352 excluded it in one parenthesis, *"recedes 3.449 -> 4.024 Å"*, which is
+  # the frozen-proton defect ¶353 flagged for the whole candidate set, ¶357
+  # withdrew for H03 and ¶380 wrote up as *"'recedes' is the frozen proton"* -
+  # **about the table row immediately above this one, and never about it**
+  # (`retractions.md`). A frozen proton recedes whoever carries it.
+  #
+  # ¶342's rule - name the existing measurement that fails to answer this.
+  # `ringopen_i` drives ARRIVAL at N1x and finds the C3 carboxylate instead;
+  # `ringopen_h` drives a water; `ringopen_d` drives O01-H03. **No surface has
+  # ever driven `O1x-H5x`.** The group is already inside `*qmreg_michrks_w` -
+  # the region is `C: {1: mer}`, the whole ligand - so this needs **no new
+  # region, no new structure and no new input**, which is also why the exclusion
+  # was cheap to leave standing for nine days.
+  #
+  # NOT KALITA'S ROUTE, AND THE DISTINCTION MATTERS. Kalita's cheapest branch is
+  # a 6α-hydroxyethyl **rotation** at 6.3 ± 0.3 kcal/mol that reaches Lisa
+  # 2017's **second** anionic intermediate by protonating **C-2**, not N4. What
+  # is driven here is the same substituent donating to the **leaving nitrogen**,
+  # which no paper proposes. The literature's contribution is only that this
+  # group is mobile and chemically active at low cost on a substrate meropenem
+  # shares; the route itself is ours, as `ringopen_i`'s O4x relay is.
+  #
+  # THE CHARGE IS +2 AT EVERY GRID POINT, and for the same structural reason the
+  # `*qmreg_michrks_w` comment gives: **the donor O1x and the acceptor N1x are
+  # both inside the QM region**, so the proton never crosses the boundary and
+  # the region's total charge is identically +2 throughout. Automatic, not a
+  # check that could fail. Stated because ¶152 wants it stated either way.
+  #
+  # THE COMPARISON THIS BUYS, which is the reason for the `same_as` block below.
+  # `end2` and `points2` are **identical to `ringopen_d`'s**, and the coordinate
+  # is a real O-H bond sitting at its own equilibrium - 0.972 Å (`relax10`),
+  # 0.973 (`aspdft_final`) - exactly as `ringopen_d`'s O01-H03 is (0.976 /
+  # 0.963). So the row spacing comes out at **0.161 Å against `ringopen_d`'s
+  # 0.162**, the columns are `ringopen_h`'s unchanged, the region is the same
+  # 132 atoms, the input structure is the same file, and **the only thing that
+  # differs between this surface and `ringopen_d` is which proton is driven.**
+  # That is the cleanest controlled comparison available here, and it is why
+  # `end2` is NOT widened - see the pre-registration below.
+  #
+  # `start2` is DELIBERATELY OMITTED, and unlike `ringopen_h` that is safe here:
+  # `ringopen_h`'s coordinate 2 is a non-bonded contact whose start sets the row
+  # spacing and could land anywhere from 2.65 to 4 Å, which is why that section
+  # carries a kill-the-job pre-registration. This one is a covalent O-H at
+  # equilibrium in every structure this lineage has produced.
+  #
+  # **DO NOT CHANGE `points` OR `points2` ON A RESUME** - `ringopen_h`'s warning
+  # applies verbatim, resume being purely positional (`scan.py:265,277-279`).
+  # Re-gridding means a new section name.
+  #
+  # PRE-REGISTERED READINGS, so the result cannot be chosen after the fact:
+  #
+  #   1. **THE READING is `[C:1:H5x, C:1:N1x]`**, driven nowhere and free. The
+  #      acceptor starts **3.75 Å from the donor oxygen** (O1x-N1x, both
+  #      frames), against 2.46 Å for `ringopen_d`'s acid. Stretching O1x-H5x to
+  #      `end2` 2.10 Å therefore brings the proton to **~1.65 Å** of the
+  #      nitrogen if it goes straight at it - hydrogen-bond range, NOT a formed
+  #      N-H. **Reaching 1.0 Å would need `end2` ~2.75**, i.e. tearing the proton
+  #      off, which is ¶386's rule broken: the arrival must be measured, not
+  #      imposed. So three outcomes, all readable:
+  #        (a) H5x-N1x falls below ~1.3 Å → the transfer completes, and the
+  #            hydroxyethyl brought itself in by rotating, which is the mobility
+  #            Kalita measures at 6.3 kcal/mol.
+  #        (b) it stalls in the **1.4-2.0 Å** band → an H-bond and no transfer,
+  #            and the column energies are the cost of getting that far. The
+  #            route then needs a longer `end2` **under a NEW section name**,
+  #            never a re-grid of this one.
+  #        (c) it stays above ~2.5 Å → the proton went somewhere else, and
+  #            monitors 2-4 say where. ¶380's precedent is that it will be the
+  #            substrate's own C3 carboxylate.
+  #   2. **`[C:2:H03, C:1:N1x]` is the validity control.** On the shared i2=0
+  #      row the ACID transfers to N1x by itself (¶380, at C-N 2.6806 Å). If it
+  #      does so here as well, this surface has measured the acid a second time
+  #      and says nothing about the hydroxyethyl - the same way `ringopen_i`
+  #      turned out to be measuring an O4x relay.
+  #   3. **Compare the i2=0 row's energies with `ringopen_d`'s.** The two rows
+  #      restrain different pairs, each at its own equilibrium bond length, so
+  #      they are near-identical but not point-identical. They should agree
+  #      closely; if they do not, the two surfaces are not on a common footing
+  #      and no cross-surface reading is allowed (¶207).
+  #   4. **Confirm the printed QM atom count is 132**, not 129 - the one-line
+  #      proof the region resolved as intended (¶390's habit).
+  #
+  # **GFN2, like `ringopen_i`/`_h`/`_d`.** ¶379 measured GFN2 0.3-14.5 kcal/mol
+  # out on this system with the error signed BOTH ways (¶398), so whatever this
+  # returns is a shape and a ranking, never a barrier. ¶333: a distance is not
+  # an energy, and ¶378's rule stands - a DFT barrier may only be read from a
+  # grid scored at DFT, which this is not.
+
+  ringopen_e:                  # the ring opening with the 6α-hydroxyEthyl's proton
+    stage: scan
+    submit: {partition: general, cores: 8, mem: 32G, time: "24:00:00"}
+    require:
+      unset: [restraints, constraints, opt_constraints]
+      equals: {charge: 2, rigid_water: false}
+      same_as:
+        # TIGHTER THAN `ringopen_d`'s OWN BLOCK, deliberately. `ringopen_d`
+        # exempts `atoms2`, `end2`, `points2` and `monitor` from `ringopen_h`;
+        # this exempts only `atoms2` and `monitor` from `ringopen_d`, because
+        # `end2` and `points2` are the same and must stay so. The gate will
+        # refuse this section if anyone widens the window without renaming it,
+        # which is exactly the mistake pre-registration 1(b) invites.
+        section: ringopen_d
+        except: [atoms2, monitor]
+    inputs:
+      pdb_file: protdft/qmmm_attackmin_w/QM_MM_optimized.pdb
+      qm_residues: *qmreg_michrks_w
+      charge: 2
+      rigid_water: false       # inherited and still load-bearing: the donor
+                               # has to be free to reorient, and here the donor
+                               # is a rotatable substituent
+      atoms: [C:1:C4x, C:1:N1x]    # columns: `ringopen_h`'s own coordinate,
+      end: 2.80                    # unchanged, so all four surfaces' columns
+      points: 12                   # coincide
+      atoms2: [C:1:O1x, C:1:H5x]   # rows: the 6α-hydroxyethyl's own proton
+      end2: 2.10                   # leaving its oxygen. `start2` omitted - the
+      points2: 8                   # bond is 0.972/0.973 Å in both local frames,
+                                   # so the rows step 0.161 Å, matching
+                                   # `ringopen_d`'s 0.162. **2.10 is NOT a
+                                   # guess at the acceptor's reach** - see
+                                   # pre-registration 1
+      monitor:
+        - [C:1:H5x, C:1:N1x]   # THE READING: does this proton reach the
+                               # nitrogen. Free, not driven (¶386)
+        - [C:1:H5x, C:1:O4x]   # ¶380's relay: the C3 carboxylate that took H03
+        - [C:1:H5x, C:1:O3x]   # its other oxygen
+        - [C:1:H5x, C:2:O01]   # the nucleophile-derived oxygen. In THIS lineage
+                               # H5x is 5.43-5.46 Å from it, so a collapse here
+                               # would mean the hydroxyethyl has rotated right
+                               # round and protonated the nucleophile - which
+                               # would regenerate water and kill leg 1
+        - [C:1:O1x, C:1:N1x]   # does the whole substituent ROTATE in, or does
+                               # the bond just stretch. This is the Kalita
+                               # degree of freedom, measured rather than driven
+        - [C:2:H03, C:1:N1x]   # **the validity control** (pre-registration 2):
+                               # the acid arriving by itself, as it does on the
+                               # shared i2=0 row (¶380)
+        - [D:2550:H1, C:1:N1x] # hypothesis iii arriving uninvited - this region
+                               # carries the donor water, so it CAN
+        - [C:2:O01, C:1:C4x]   # leg 1's bond. If it breaks this is the attack
+                               # running backwards, not a coupled cleavage
+        - [C:2:O01, C:1:N1x]   # the 1,3 frame the acid's transfer has to cross
+        - [B:1:ZN, C:1:O2x]    # does the oxyanion stay on the metal
+        - [B:1:ZN, C:1:N1x]    # ¶352 measured the metal ABANDONING the nitrogen
+        - [B:1:ZN, C:1:O1x]    # and does the hydroxyethyl reach the METAL as it
+                               # swings - ¶200 answered no for the resting state
+                               # (10% of GFN2 frames inside 2.5 Å against MM's
+                               # 97.9%), but nothing has asked it along a driven
+                               # ring opening
+        - [A:186:OG, C:1:N1x]  # Ser186, the best angle near the nitrogen (¶352)
+      opt_maxiter: 300
+      resume: true
+
   # ---- ¶381: LEG 2's REAL BARRIER, ON THE ROW THAT CONTAINS THE MECHANISM ----
   #
   # WHY THIS ROW AND NOT `ringopen_i`'s. ¶380 measured the structures and the two
