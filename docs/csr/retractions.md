@@ -1729,3 +1729,21 @@ for an equilibrated structure, and ¶381's scope note exists for exactly this.
 The candidacy it was offered to support is separately dead on ¶405's census: in
 the intermediate, where both meropenem papers locate their donor, D:3095 **recedes
 from the nitrogen**, 5.092 → 6.228 Å. Nothing else in ¶402 depends on this.
+
+## ¶406: "umbrella and metadynamics are both already mcube stages" - half false
+
+¶405 closed by naming both as instruments that could sample the diffusing water,
+*"both already mcube stages"*. **Asserted from `mcube --help`'s stage list rather
+than from the code.** `umbrella` does support a reaction coordinate -
+`COORDINATES = ("z", "distance")` at `umbrella.py:79`, with `engine: qmmm`, and a
+CSR section (`asp`) already uses it. **`metadynamics` does not**: `CVS =
+("n_coo", "z")` at `metadynamics.py:82`, `cv_list` refuses anything else, and the
+module has **no `engine` key at all** - it is `openmm.app.Metadynamics` on the
+**MM** system. An MM force field cannot break a bond, so that stage cannot do
+this chemistry at any cost.
+
+The practical claim was therefore wrong in the direction that invites work: it
+offered the user a choice between two things when only one exists, and the one
+that does exist cannot bias the coordination number the question actually needs.
+The same failure mode as ¶353's `extra_qm_residues` - a capability read off a
+name instead of a code path. See ¶406 for what each stage can and cannot do.

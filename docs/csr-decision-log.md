@@ -28438,6 +28438,148 @@ the user's to make, not something to be slipped in as "the next scan".
 
 **Nothing submitted. Nothing written to `site.yaml`.**
 
+**¶406 - UMBRELLA vs METADYNAMICS FOR THE DIFFUSING WATER. UMBRELLA IS THE ONLY
+ONE MCUBE CAN RUN TODAY, THE LITERATURE SPLITS ON THE CHOICE, AND BOTH ARE
+ANSWERING A QUESTION NEITHER CV CAN QUITE ASK.**
+
+## 0. A CORRECTION TO ¶405 (`retractions.md`)
+
+¶405 closed with *"`umbrella` and `metadynamics` are the instruments that could,
+both already mcube stages"*. **Half of that is false, and it was asserted from
+the stage list rather than from the code.**
+
+- **`umbrella` can.** `COORDINATES = ("z", "distance")` (`umbrella.py:79`), and
+  `coordinate: distance` biases the separation of two named atoms through
+  `distance_cv`, with `engine: qmmm` running every window through ASH on a
+  QMMMTheory. There is **already a CSR section using it** - `asp`, Zn-Asp92 CG
+  from 2.3 to 4.8 Å in 26 windows at k = 150, seeded from the `aspcg` scan.
+- **`metadynamics` cannot.** `CVS = ("n_coo", "z")` (`metadynamics.py:82`) and
+  `cv_list` refuses anything else: *"only supports the channel"*. There is **no
+  `engine` key in the module at all** - it is `openmm.app.Metadynamics` on the
+  **MM** system, by design. An MM force field cannot break a bond, so it cannot
+  do this chemistry at any cost.
+
+So the comparison is not "two stages, pick one". It is **one stage that runs
+today and one that would need new code** - and under the user's standing rule,
+*"if you need to do something mcube can't, then it should be tested and verified
+before being added to the repo."*
+
+## 1. What the literature on THIS system used - and it is three methods, not two
+
+| study | enzyme / drug | QM level | sampling |
+|---|---|---|---|
+| **Das & Nair 2017** (PCCP 19, 13111) | **NDM-1 / meropenem** - our drug | CPMD QM/MM | **metadynamics** |
+| **Kalita 2026** (ACS Catal 16, 21177) | **L1 / faropenem** - our subclass | DFTB3/MM (ORCA) | **adaptive string method** |
+| **CphA** (JBC, mono-zinc B2, carbapenem) | **closest enzyme analogue** | SCC-DFTB/MM, 85 QM atoms | **umbrella, 12 windows, k = 100-180 kcal/mol/Å², WHAM** |
+| Class A carbapenemases (ACS Infect Dis 8, 1521) | template only | SCC-DFTB/ff12SB | umbrella + WHAM |
+| **Ackerman & Gatti 2013** (CphA) - ¶353's precedent | mono-zinc, carbapenem | - | **relaxed 2D scan, no free energy** |
+
+Three things follow.
+
+**The finding we would be testing was produced by metadynamics.** Das & Nair's
+diffusing water *is* a metadynamics result on our own drug. Reproducing it with
+umbrella is a genuine independent test, not a weaker version of their work.
+
+**Nobody in this literature uses umbrella for the water's arrival.** CphA's
+umbrella PMF is on the nucleophilic attack and the C-N cleavage, not on solvent
+transport. The one study that put the water's approach on a free-energy footing
+used metadynamics; the newest and closest-subclass study used neither.
+
+**And our QM level is in family with all of them.** GFN2-xTB sits beside DFTB3
+and SCC-DFTB, so the sampling Hamiltonian is not the obstacle - ¶379's 0.3-14.5
+kcal/mol error band is the same kind of error these papers carry.
+
+## 2. The methodological evidence, recent
+
+- **Single coordinate vs landscape.** The 2025 review in *Pure Appl Chem*
+  (10.1515/pac-2025-0500) puts it plainly: umbrella is *"the most popular
+  strategy to explore the free energy dependence along a coordinate"*, while
+  metadynamics *"is a successful technique to explore multidimensional free
+  energy landscapes at lower costs, but also exponentially depends on the number
+  of coordinates"*. We have **one** coordinate in mind. That is umbrella's case.
+- **They do not agree numerically.** A retinal-isomerisation benchmark
+  (arXiv 2312.12948) finds metadynamics barriers **consistently 7-10 kJ/mol
+  (1.7-2.4 kcal/mol) higher** than umbrella on the same system, and metadynamics
+  converging more slowly. For a question whose published answer is a ~2 kcal/mol
+  preference between donors, that is not a rounding difference.
+- **CV choice moves the answer.** A 2024 study of long-range biological
+  protonation (bioRxiv 2024.04.23.589781) compares both methods on a linear
+  combination of proton-transfer distances against a centre-of-excess-charge
+  coordinate and finds the choice changes **both the PMF's convergence and the
+  activation free energy**. Our CV is not settled, so this is the live risk.
+- **Hybrids exist** (arXiv 1507.06764: umbrella on one CV, metadynamics on a
+  second), which is the honest answer when the CV is uncertain - and the most
+  expensive.
+
+## 3. THE REAL PROBLEM IS THE CV, AND IT BEATS BOTH METHODS AS CONFIGURED
+
+**A labelled water is not a coordinate.** `coordinate: distance` biases *two
+named atoms*. Biasing `D:3095:O` to `C:1:N1x` asks "what does it cost to drag
+*this particular molecule* to the nitrogen" - and ¶405 just measured that
+molecule **leaving** (O-Zn 2.516 → 4.056 Å as the ring opens). If it exchanges
+with bulk mid-window, as waters in this site do, the PMF is a free energy of
+nothing. Das & Nair did not have this problem because a coordination number is
+**permutation-invariant over waters**; a distance to a label is not.
+
+**And that CV is validated, not merely convenient.** The aqua-ion solvent-exchange
+work (JCTC 2022, 18, 3164) uses water coordination number as a continuous CV and
+tests it by **committor analysis**, concluding it is *"a physically sound reaction
+coordinate for the exchange process, not only a convenient descriptor"*.
+
+**mcube already has that machinery, pointed at the wrong atoms.** `cn_cv`
+(`umbrella.py:327`) is the switching function `1/(1+(r/r0)^12)`, and umbrella
+already **logs** `cn_water` and `cn_protein` in every window. What does not exist
+is biasing a water coordination number about the zinc or a proton count at N1x.
+That is a small, testable extension - a different atom group, not new physics -
+and it is exactly the kind of thing the standing rule says must be tested and
+verified before it goes in the repo. **It is also the single change that would
+make either method answer the actual question.**
+
+One documented hazard to carry over: the RNA pocket-water study warns that
+biasing a water count without an upper wall *"could let several waters enter at
+once"*. Our site has 14,556 waters.
+
+## 4. Cost on Bunya, at this project's own measured rate
+
+¶198's arithmetic for `michqm` - *"at the ~1 s per fs step these runs cost, 300 ns
+is of order 9 years"* - is the rate to use. Stated as an assumption, since no
+QM/MM MD of a **132**-atom region has been timed.
+
+**Umbrella, on the `asp` precedent** (equilibrate 45 ps + 60 ps sampling):
+105 ps per window ≈ **29 h**, which **exceeds Bunya's 24 h wall** - so either
+shorter windows or `resume`. Across CphA's 12 windows that is ~1,260 ps ≈
+**350 h of QM/MM time** (~2,800 core-hours at 8 cores), but **the windows are
+independent jobs**, so the wall-clock is one window, not twenty-six. On the
+`asp` section's own 26 windows it is ~2,730 ps ≈ **758 h** (~6,000 core-hours).
+
+**Metadynamics is serial and that is decisive here.** One trajectory cannot be
+split across windows. The stage's default `time` of 10,000 ps would be **~116
+days**; even 1 ns is **~11.6 days**, taken in 24 h bites through its `resume`.
+On a cluster that hands out 24 h walls, umbrella's embarrassing parallelism is
+worth more than any difference in statistical efficiency.
+
+## 5. Where this leaves it
+
+**For a single, well-defined bond coordinate, umbrella wins on every axis** - it
+runs today, it has a working CSR section to copy, it parallelises into 24 h
+windows, it is the published choice for the closest enzyme analogue, and the
+recent benchmark favours its numbers. Its one real gap is that `energies`,
+`wham --reweight` and `stitch` are **z-only** (`umbrella.py:1103`), so **a
+distance PMF cannot be DFT-reweighted** - it stays at GFN2 with ¶379's error band
+and no correction, where `ringopen_d` at least has a def2-SVP column.
+
+**For the question actually asked - does a bulk water diffuse in and protonate
+N1x - neither is usable as configured**, because the coordinate that question
+needs is a coordination number over indistinguishable waters, which umbrella
+cannot bias and metadynamics can only compute for carboxylate oxygens around an
+ion. Picking a water to drag *is* the assumption the question was asked to test.
+
+**Nothing proposed and nothing submitted.** The three honest options, in
+increasing cost: (a) leave the solvent route unsampled and state it as the
+boundary of the WT claim; (b) extend `cn_cv`'s atom groups and run a water
+coordination number PMF under `umbrella`, tested on a small system first first, per the
+smoke-test rule; (c) Kalita's adaptive string method, which neither stage implements.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
