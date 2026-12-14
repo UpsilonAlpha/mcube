@@ -28614,6 +28614,95 @@ on the P-list: a planned check implies it will be done. Write-up must say, in th
 paper's own voice, that the solvent-mediated route reported for meropenem in
 NDM-1 was not sampled here and why.
 
+**¶408 - THE MUTANT ARM HAS NO COMPUTED RESULTS. NOTHING IS CONSISTENT OR
+INCONSISTENT WITH ANYTHING YET.**
+
+The user, 2026-12-14: *"work on the mutant side now and see if the results are
+consistent with what we'd expect (lower energy barriers)"*. Read off the cluster
+before answering, through the dashboard's file route:
+
+    CSR_dm/  config.yaml, config.yaml.lock, dmcsr_mich_metal.pdb,
+             hydroxide.xml, openff_MER.xml, run.slurm,
+             preprocess_results/  finalsystem.pdb (3,889,191 B), .cif, .xyz,
+                                  .ygg, system_afterH / afterfixes / aftersolvent,
+                                  system_full.xml
+             protdft/  dm_pre-34300450.{out,err}, dm_pre-34301779.{out,err},
+                       dmprep-34112578.{out,err}      <- preprocess logs ONLY
+
+**Steps 1-3 of this arm's five-step chain are done; step 4 has never been
+submitted.** There is no `md_dmmin_results`, no QM/MM, no scan, no single point,
+and no job in `CSR_dm/protdft` that is not `preprocess`. Every `sp_bar*`,
+`sp_rbar*`, `sp_hbar*`, `sp_dbar*` and `sp_cd*` on the cluster is in `CSR_mich`,
+the **wild-type** run directory. **So there is no mutant barrier to compare, and
+any statement about whether the mutant's barriers are lower would be invented.**
+
+## The expectation is legitimate, and it is this project's own prediction
+
+Worth saying plainly because an expectation announced before the data is how a
+false conclusion gets confirmed. Here it is sound: ¶381 measured the wild-type
+zinc **retreating** as the bond breaks - Zn···N1x **3.901 → 4.832 Å**, Zn-O2x
+1.851 → 2.305 - with Lys226 sitting in the Zn2 subsite 5.4 Å away at every
+point and never substituting, and wrote in those words that this *"makes the
+mutant arm's prediction falsifiable: with a real Zn2 the retreat should not
+happen."* The mutant (Q93H/K226H in our numbering) restores the beta site and a
+metal appears in it. **Lower leg-2 barriers is therefore the thesis's own
+pre-registered prediction**, derived from structure, not an expectation imported
+from the kinetics - which remains barred from the simulation work.
+
+**What would falsify it**, stated now rather than after the fact: the Zn2 retreat
+persisting in the mutant, or the leg-2 barrier not falling, or falling for a
+reason other than nitrogen stabilisation (the monitors to watch are Zn2···N1x
+against the WT's 3.901 → 4.832, and whether H03 still has to make the transfer).
+
+## THE COMPARISON MUST BE DESIGNED BEFORE ANYTHING RUNS, NOT AFTER
+
+¶207's rule bites hardest here, and the arm has not yet faced it. The wild-type
+ring-opening surfaces (`ringopen_d`, `ringopen_e`) run **132 QM atoms at charge
++2** - `*qmreg_michrks_w`, which is the 129-atom region **plus `HOH D:2550`**. The
+mutant's region, confirmed in place at ¶385, is **136 QM atoms at charge +3**
+(Zn1 Zn2 His88 Arg90 Asp92 His93 His164 Ser186 Asn225 His226 mer OH) and
+**contains no water at all**.
+
+So a naive WT-vs-mutant barrier comparison changes **three** things at once: the
+two mutations, the second zinc, and the presence of the candidate donor water.
+Barriers are differences taken within one arm, so each is internally valid - but
+attributing a *drop* to the second zinc needs the water handled identically on
+both sides, or ¶323 applies: a comparison with a second variable changed decides
+nothing. **Two ways out, and it is a decision, not a detail:**
+
+  (a) add `HOH D:2550`'s counterpart to the mutant region (-> ~139 QM atoms,
+      charge still +3) so the mutant surfaces match the `_w` lineage; or
+  (b) compare against the WT's **129-atom** surfaces instead, which exist
+      (`ringopen`, `ringopen_i`) and are waterless on both sides.
+
+(b) is cheaper and is the cleaner control; (a) is the one that compares against
+the surfaces ¶404 and ¶398 actually established. Neither can be chosen after the
+numbers are in.
+
+**The WT baseline, for the record.** Leg 2's firmest number is the def2-SVP
+barrier on the protonation-first column, **22.978 kcal/mol** (¶398), with GFN2
+giving ≥ 20.60 there and ≥ 42.29 on the cleavage-first column (¶394/¶404). Leg 1
+is **14.53 kcal/mol at GFN2** (¶344) with DFT single points submitted at ¶346;
+whether that column resolved is a wild-type question and was not re-read here.
+
+## The arm's own declared risk, and the blocker right now
+
+`site.yaml` names step 5 as this arm's real risk: *"the equilibration gate of
+state.md §4 item 3, which has NEVER been passed for a two-metal site here."* And
+that gate is itself not ready - ¶216/¶326 **voided item 2's 2.76 Å band** as a
+wild-type value, so a run landing near 2.76 now *fails*, and the band has to be
+re-derived from 6DQH's 5.14 Å before it can judge a di-zinc run at all.
+
+**Nothing could be submitted this session.** The code-server session (34658226 on
+bun147) is returning **502 Proxy Error** on its rnode origin, so
+`sections.py dmmin --dry-run` and `--submit` cannot be run; the dashboard's file
+route still reads, which is how everything above was measured. `dmmin` is 16
+cores / 32 G / 1 h wall, minimisation only, and the section states that its own
+runtime is an upper bound rather than a measurement - this run produces the first
+minimisation-only timing in the project.
+
+**Nothing submitted. Nothing written to `site.yaml`.**
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
