@@ -28703,6 +28703,100 @@ minimisation-only timing in the project.
 
 **Nothing submitted. Nothing written to `site.yaml`.**
 
+**¶409 - WATERLESS, AND THE MEASUREMENT SAYS THERE ARE NO BOUND WATERS TO LOSE.
+BUT IT COSTS A MATCHED WT CONTROL THAT DOES NOT EXIST.**
+
+The user, 2026-12-14: *"what's standard in the literature? I'd go waterless, but
+keeping bound waters obviously"*.
+
+## What is standard, read off the two closest papers' own QM regions
+
+**Kalita 2026** (L1, **B3 - our subclass**): the QM region is *"both Zn2+ ions,
+faropenem, the bridging nucleophile (W1), a water molecule, and the side chain
+atoms of the residues H116, H118, D120, H121, H196, and H263"* - **104 QM atoms
+with W1 as hydroxide (charge +1), 105 with W1 as water (+2)**.
+
+**Lai 2025** (NDM-1 + ampicillin, J Comput Chem, QM/MM MP2): all 43 ligand atoms
+plus 63 protein atoms *"including the two zinc ions and bridging hydroxide"* -
+**106 QM atoms, net +2**, and **no additional water**.
+
+**Ackerman & Gatti 2013** (CphA, mono-zinc, carbapenem - ¶353's precedent):
+92 QM atoms with **exactly one water**, *"the water molecule hydrogen bonded to
+Asp120 and loosely coordinated to Zn2+"*, which is their donor.
+
+So the convention is consistent and it is exactly the user's principle: **the
+metal-bound nucleophile goes in; spectator waters stay out.** The only extra
+water any of them carries is a *donor* - Ackerman & Gatti's is their proton
+source, and Kalita's belongs to the diffusing-water route ¶401 showed they
+conclude on, which ¶407 has just put out of scope here. **Nobody includes
+metal-bound waters as spectators.**
+
+## And on both arms there are none to keep
+
+Measured on each arm's own structure, every N/O/S within 3.0 Å of each zinc.
+
+**Mutant** (`CSR_dm/preprocess_results/finalsystem.pdb`, file numbering; ours =
+file + 15 on chain A):
+
+    Zn1   His164 NE2 2.097   His88 NE2 2.199   **OH O01 2.237**   mer O2x 2.859
+    Zn2   Asp92 OD2 1.916    His93 NE2 2.231   His226 NE2 2.338   **OH O01 2.653**
+
+**The hydroxide bridges both metals** - 2.237 to Zn1, 2.653 to Zn2 - which is the
+canonical di-zinc W1 arrangement, and **neither metal carries a water inside
+3.0 Å**. The restored beta site reads Asp/His/His exactly as L1's Zn2 does
+(D120/H121/H263 there, Asp92/His93/His226 here).
+
+**Wild type**, on the lineage the scans actually run (¶405): `D:3095` O-Zn
+**2.516 Å** - outside this project's own 2.50 Å coordination criterion - and
+`D:3171` O-Zn **3.754 Å**, not a ligand at all. ¶402's 2.24 / 2.09 Å were the
+**aspartate** lineage (`retractions.md`, ¶405).
+
+**So "waterless" and "keep the bound waters" do not conflict here: the only
+metal-bound water-derived species on either arm is the nucleophile, and it is
+already QM in both regions.** The decision costs nothing structurally. **Settled:
+WT `*qmreg_michrks` (129 atoms, charge +2) against the mutant's ¶385 region
+(136 atoms, charge +3), both waterless.**
+
+The charge difference is intrinsic and not a defect: +2 from Zn2, -1 from losing
+Lys226's ammonium (¶366/¶385). Kalita's own two models differ by a unit of charge
+for the same reason.
+
+**One honest mismatch to state, not to fix:** our regions are **larger than the
+literature's** - 129 and 136 against their 104-106 - because this project carries
+Arg90, Asn225, Ser186 and Lys226/His226 beyond the metal ligands. That makes our
+barriers **not** directly comparable with published ones, while leaving the
+WT-vs-mutant comparison, which is what the paper claims, internally consistent.
+
+## THE COST: THERE IS NO WATERLESS WT SURFACE CARRYING THE ESTABLISHED MECHANISM
+
+This is the part the choice forces and it must be paid before the comparison, not
+after. Every surface that established the acid route is on **132** atoms:
+`ringopen_d` (¶394, ≥ 20.60 GFN2), its **def2-SVP column, 22.978 kcal/mol**
+(¶398 - the firmest number this project has), and `ringopen_e` (¶404). The
+waterless surfaces that exist do **not** carry it:
+
+- `ringopen` - 129 atoms, 1D, 53.03 kcal/mol monotone: the cost of an
+  un-neutralised anion, explicitly **not a barrier** (¶369).
+- `ringopen_i` - 129 atoms, drives arrival at N1x and sends the proton to the
+  substrate's **C3 carboxylate** instead, never performing the transfer at any of
+  its 72 points (¶380).
+
+**So going waterless leaves the mutant with no matched wild-type baseline.** The
+missing control is `ringopen_d` re-run on the 129-atom region - the same
+C4x-N1x × O01-H03 grid, one key changed - which `ringopen_e` has just timed at
+**~6 h** on this grid shape. Without it the comparison is a 136-atom mutant
+barrier against a 132-atom WT barrier, which ¶207 forbids reading as a
+difference.
+
+**The cheap reading of why this should be small, which is a prediction and not a
+result:** `D:2550` is a **demonstrated spectator** on all four surfaces that held
+it - H1···N1x 2.388-2.923 Å across all 96 points of `ringopen_e`, never
+transferring (¶404). A spectator's removal should move the barrier little. That
+is falsifiable by the control above and must not be assumed in its place.
+
+**Nothing submitted.** The code-server session is still 502 on its rnode origin,
+so `dmmin` could not be gated this session either.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
