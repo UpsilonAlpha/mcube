@@ -1,8 +1,8 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401, ¶402, ¶403, ¶404, ¶405]
-checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398, ¶402, ¶403, ¶404, ¶405]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401, ¶402, ¶403, ¶404, ¶405, ¶407]
+checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398, ¶402, ¶403, ¶404, ¶405, ¶407]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
@@ -485,6 +485,27 @@ chosen in advance. Blocked on plan item 6, which is blocked on the endpoint
 ([[rqk-cations-replace-zn2-electrostatically]]), which makes this the step
 where the thesis is most testable - and the step with no computation behind it
 at all.
+
+## ¶407: THE SOLVENT ROUTE IS OUT OF SCOPE BY DECISION, NOT BY REFUTATION
+
+The user, 2026-12-14, choosing between ¶406's three options: **"Leave it
+unsampled"**. So this question keeps its `open` status with a stated boundary.
+
+**Answered for our model:** the nucleophile-derived acid, which transfers
+unforced and exothermically (¶404), with five candidate donors eliminated on
+driven coordinates or in the intermediate (¶405).
+
+**Not tested, and not refuted:** a bulk water that diffuses in - Das & Nair 2017's
+result on **our own drug** by CPMD QM/MM metadynamics, and Kalita 2026's
+conclusion for L1 by the adaptive string method. No measurement of ours bears on
+it; every census and every surface here tests waters already in the QM region
+(¶207). `umbrella` cannot bias the permutation-invariant coordination number such
+a route needs and `metadynamics` is MM-only with channel CVs (¶406), so this is
+also a tooling boundary, not only a budget one.
+
+**This is a stated limitation of the work, not a planned check**, and it belongs
+in the write-up in those words. The mutant arm shares the same boundary, so the
+WT-vs-mutant comparison the paper rests on is unaffected either way.
 
 ## Supports
 - [[thesis-mechanism-differs-from-canonical-b3]]

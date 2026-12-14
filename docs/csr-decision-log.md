@@ -28580,6 +28580,40 @@ boundary of the WT claim; (b) extend `cn_cv`'s atom groups and run a water
 coordination number PMF under `umbrella`, tested on a small system first first, per the
 smoke-test rule; (c) Kalita's adaptive string method, which neither stage implements.
 
+**¶407 - THE USER'S DECISION: THE SOLVENT ROUTE STAYS UNSAMPLED.**
+
+Asked to choose between leaving it unsampled, extending `cn_cv` for a
+water-coordination-number PMF, or Kalita's adaptive string method (¶406), the
+user: *"Leave it unsampled"* (2026-12-14).
+
+**What this fixes, and it is a scope statement, not a finding.** The wild-type
+claim is now bounded: **the acid route is what is computed, and the diffusing
+water is a named alternative with published support in our own drug that this
+work does not test.** Das & Nair 2017 found it by CPMD QM/MM metadynamics on
+NDM-1 + meropenem, and Kalita 2026 concludes the same for L1 + faropenem by the
+adaptive string method. Neither is refuted here. Nothing in ¶352, ¶369, ¶380,
+¶394, ¶398, ¶404 or ¶405 touches a water that arrives from bulk; every one of them
+tests waters that were already in the region.
+
+**Why this is defensible rather than a gap left open.** Five candidate donors are
+eliminated on driven coordinates or in the intermediate, and the one that works
+- the nucleophile-derived acid - transfers **unforced** and is **exothermic by
+55.60 kcal/mol** (¶404). The published rival requires the thing a relaxed scan on
+a fixed QM region cannot produce (¶207), and the instrument that could costs
+weeks and needs a CV mcube cannot currently bias (¶406). Sampling it would not
+change what the WT arm reports; it would only widen what the WT arm *rules out*.
+
+**And the mutant comparison is unaffected.** Both arms run the same region, the
+same lineage and the same unsampled solvent route, so the WT-vs-mutant difference
+- which is what the paper is for - is internally consistent whether or not a
+bulk water also contributes. That is the argument that makes this the cheap
+decision rather than the lazy one.
+
+**Carried forward as a stated limitation, not a planned check.** It does not go
+on the P-list: a planned check implies it will be done. Write-up must say, in the
+paper's own voice, that the solvent-mediated route reported for meropenem in
+NDM-1 was not sampled here and why.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
