@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶352, ¶369, ¶380, ¶402, ¶403, ¶404]
-checked: [¶352, ¶369, ¶402, ¶403, ¶404]
+entries: [¶352, ¶369, ¶380, ¶402, ¶403, ¶404, ¶405]
+checked: [¶352, ¶369, ¶402, ¶403, ¶404, ¶405]
 ---
 
 # No proton donor reaches transfer geometry at the leaving nitrogen, on either leg
@@ -81,6 +81,18 @@ Measured with `attack_geom.py` on the same frames:
   the canonical **Zn2** position (1.90 / 2.07 Å) and is 5.00 Å from N1x.
   **Neither has ever been tested as the donor, and no census of ours has ever
   been taken in the intermediate.**
+  **¶405: THE CENSUS IN THE INTERMEDIATE HAS NOW BEEN TAKEN, AND IT EXCLUDES
+  BOTH.** On `ringopen_d`'s i2=0 frames, where H03 is held and the nitrogen never
+  gets a proton, `D:3095` goes **O-N1x 5.092 → 6.228 Å and O-Zn 2.516 → 4.056 Å**
+  as the ring opens - it retreats from the nitrogen *and leaves the metal* - and
+  never enters the 6 Å census at all; `D:3171` runs O-N1x 6.528 → 8.458 Å and is
+  never a ligand in this lineage. ¶402's 2.24 / 2.09 Å were measured on the
+  **aspartate** lineage, not the one every scan runs on (`retractions.md`).
+  `D:2550` is instead the nearest donor at every ring-opened frame, H1-N1x
+  2.595 → **2.399** Å, with `D:1902` second (3.272 → 2.604 Å) - which is exactly
+  the water Ackerman & Gatti's one-water criterion picked in ¶354, and exactly
+  the ranking this node found on a reactant. **Done by reading structures already
+  on disk; no compute.**
 
 ## Why this is the expected result and not a defect
 

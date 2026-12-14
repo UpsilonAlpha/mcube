@@ -1,8 +1,8 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401, ¶402, ¶403, ¶404]
-checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398, ¶402, ¶403, ¶404]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401, ¶402, ¶403, ¶404, ¶405]
+checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398, ¶402, ¶403, ¶404, ¶405]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
@@ -105,13 +105,45 @@ refused on row 0 and on geometry, not on an energy** - and ¶403's declared haza
 that `end2` 2.10 could not show a formed N-H, never bound, because the proton
 never went that way.
 
-**So this question is better supported and not answered.** What remains untested
-is exactly what ¶402 named: `HOH D:3095` on canonical Zn1's donor position
-(1.24 Å from 5B15's bridging water, a metal ligand at 2.24 Å), `HOH D:3171` on
-canonical Zn2 (2.09 Å), **neither ever driven**; no census of ours taken in the
-**intermediate**, where both meropenem papers put the donor's approach; and the
-diffusing water itself, which no relaxed scan on a fixed QM region can produce.
-Three candidates eliminated is not a donor proven.
+**So this question is better supported and not answered.** ¶402 named two more
+candidates, `HOH D:3095` on canonical Zn1's donor position and `HOH D:3171` on
+canonical Zn2, and the gap that made them candidates: **no census of ours had
+ever been taken in the intermediate**, where both meropenem papers put the
+donor's approach. ¶405 closes that gap - see below.
+
+## ¶405: THE CENSUS IN THE INTERMEDIATE EXCLUDES BOTH OF ¶402'S WATERS
+
+Taken on `ringopen_d`'s i2=0 frames, where `O01-H03` is held and the nitrogen
+therefore never gets a proton - the EI analogue - with `donors_near.py`'s
+definitions verified first against its own recorded output on `scan_ringopen`
+(all four rows of
+[[no-donor-reaches-the-leaving-nitrogen-along-the-ring-opening]] reproduced to
+the last digit). **No compute: the structures were already on disk.**
+
+    C4x-N1x        1.486   2.083   2.322   2.561   2.800
+    D:3095  O-N1x  5.092   5.415   5.562   5.514 **6.228**
+    D:3095  O-Zn   2.516   2.567   2.546   3.097 **4.056**
+    D:3171  O-N1x  6.528   6.740   6.863   8.908   8.458
+    D:2550  O-N1x  3.156   3.033   3.013 **2.860** 2.875
+    D:2550  H1-N1x 2.595   2.450   2.418 **2.399** 2.440
+
+**`HOH D:3095` retreats 1.14 Å from the nitrogen and falls 1.54 Å off the metal
+as the ring opens**, and never enters the 6 Å census in the intermediate at all;
+`D:3171` is worse on every count. The water Ackerman & Gatti's criterion picked,
+`D:2550`, is the nearest donor at **every** ring-opened frame and improves
+monotonically - ¶352's reactant ranking reproduced where the papers take theirs.
+¶402's metal distances for both waters were from the **aspartate** lineage, not
+this one (`retractions.md`).
+
+**What is left is not a scan.** The remaining candidate is the one both meropenem
+papers actually conclude - **a bulk water that diffuses in** - and no relaxed scan
+on a fixed QM region can produce it (¶207). Choosing which water to put in the
+region *is* the assumption. `umbrella` and `metadynamics` are the instruments that
+could, both already mcube stages, and that is a free-energy surface on 132 QM
+atoms: weeks, not hours. **Five candidates eliminated is still not a donor
+proven** - it is an intramolecular donor that works
+([[the-formed-acid-protonates-n1x-once-the-ring-opens]]) and a solvent route
+that has never been sampled.
 
 ## ¶401: KALITA READ IN FULL - THEIR ANSWER IS A DIFFUSING WATER, NOT HYPOTHESIS ii
 

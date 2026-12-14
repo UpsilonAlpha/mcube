@@ -1707,3 +1707,25 @@ exist. The real reason was ¶342's, which ¶402 also gives.
 
 Nothing else in ¶402 depends on it. The surface is now `ringopen_e`, submitted
 and running as job **34504745** (¶403).
+
+## ¶405: ¶402's "both waters are metal ligands" was measured on another lineage
+
+**Withdrawn as a statement about the scan lineage, not as a measurement.** ¶402
+reported `HOH D:3095` at **2.24 Å** and `HOH D:3171` at **2.09 Å** from the zinc and
+used that - correctly for what it measured - to argue both are candidate donors.
+It was measured on `aspdft_final_nowat`, ¶235's def2-SVP **aspartate** structure.
+
+Every ring-opening scan runs on the **`attackmin_w`** lineage instead, and there,
+read off `ringopen_d`'s own frames:
+
+    D:3095  O-Zn  **2.516 Å** at the reactant, **4.056 Å** at C4x-N1x 2.800
+    D:3171  O-Zn  **3.754 Å** at the reactant, **4.315 Å** at C4x-N1x 2.800
+
+Neither is a ligand on the lineage the argument was made for, and D:3095 *leaves*
+the metal as the ring opens. **A distance was carried across lineages without
+saying so** - the same class of error as ¶284's crystal-pose numbers being quoted
+for an equilibrated structure, and ¶381's scope note exists for exactly this.
+
+The candidacy it was offered to support is separately dead on ¶405's census: in
+the intermediate, where both meropenem papers locate their donor, D:3095 **recedes
+from the nitrogen**, 5.092 → 6.228 Å. Nothing else in ¶402 depends on this.

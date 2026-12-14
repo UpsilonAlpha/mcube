@@ -28334,6 +28334,110 @@ which is where both meropenem papers put the donor's approach. And the diffusing
 water itself, which no relaxed scan on a fixed QM region can produce. The donor
 question is better supported than it was and is not answered by elimination.
 
+**¶405 - NO SECTION WRITTEN FOR `HOH D:3095`. THE CENSUS IN THE INTERMEDIATE -
+THE PUBLISHED PROCEDURE'S OWN FIRST STEP, NEVER RUN HERE - EXCLUDES IT.**
+
+The user: *"write it if there's no preexisting method for it"*, then *"follow
+published procedures"*. Both conditions were checked before writing anything, and
+both say do not write it.
+
+## 1. There IS a preexisting method, at three levels
+
+**The stage.** `scan` already drives a water's proton to N1x: `ringopen_h` does
+exactly this with `D:2550:H1`, and has run. Nothing in `mcube` needs changing for
+a different water - this would be a config section and one region anchor, no code.
+
+**The region mechanism.** Already solved and documented at `site.yaml`'s ¶354
+note: `resolve_qm_region` (`qmmm.py:90`) returns on `qm_residues` **before it
+reads `extra_qm_residues`**, so the only way to put a water in a scan's QM region
+is a new anchor. ¶353 proposed `extra_qm_residues: {D: [2550]}` and was wrong in
+the silent direction. That trap is already caught.
+
+**The water choice.** ¶354 **already applied the published criterion to D:3095
+and it failed.** Ackerman & Gatti 2013 (CphA - mono-zinc, carbapenem, the closest
+published match to CSR-1 + meropenem) use a 92-atom QM region holding **exactly
+one water**: *"the water molecule hydrogen bonded to Asp120 and loosely
+coordinated to Zn2+"*, and that water, Wat2, is their donor. Measured in this
+region's own input, `D:2550` is the only water that is both - H2 to Asp92 OD2
+1.892 Å at 157.2° **and** H1 to N1x 2.652 Å. `D:3095` has no Asp92 contact at all.
+
+So `ringopen_h` *is* the published procedure, correctly applied, and `ringopen_e`
+has just finished adding the one thing it was missing.
+
+## 2. What the published procedure prescribes next, and we had never done
+
+The papers that name a **Zn1** water - Das & Nair 2017 on meropenem, Tripathi &
+Nair, Kalita 2026 on L1 - all locate the donor in the **intermediate**, not the
+reactant: Kalita's waters are ~6 Å from Zn1 in ES and **~3 Å in EI**; Das & Nair's
+W2 *diffuses in after ring opening* and then coordinates Zn1. ¶402 flagged the gap
+in our own evidence in those words - **"no census of ours has ever been taken in
+the INTERMEDIATE"** - and then proposed D:3095 anyway, on reactant distances.
+
+`ringopen_d` and `ringopen_e` have now written 24 ring-opened frames on row i2=0
+alone, where `O01-H03` is held and the **nitrogen is therefore unprotonated** -
+the EI analogue. The census costs **nothing**: the structures are on disk.
+
+**Method.** `donors_near.py`'s definitions, re-implemented to run over the
+frames in place (47,979 atoms each, no shell available this session). **Verified
+first against the tool's own recorded output** on `scan_ringopen` frames 00 and
+11, reproducing all four rows of
+[[no-donor-reaches-the-leaving-nitrogen-along-the-ring-opening]] **to the last
+digit**: D:2550 H1 2.654 → 2.460 Å / 120.6 → 120.5°; D:1902 H1 3.243 → 2.502 Å /
+111.6 → 127.7°; O01 H03 2.460 → 3.090 Å / 79.5 → 93.9°; O1x H5x 3.449 → 4.024 Å /
+107.5 → 104.1°.
+
+## 3. The result: D:3095 RETREATS, AND FALLS OFF THE METAL
+
+`ringopen_d` row i2=0, H03 held on O01 throughout, so N1x never gets a proton:
+
+    C4x-N1x        1.486   2.083   2.322   2.561   2.800
+    D:3095  O-N1x  5.092   5.415   5.562   5.514 **6.228**
+    D:3095  O-Zn   2.516   2.567   2.546   3.097 **4.056**
+    D:3171  O-N1x  6.528   6.740   6.863   8.908   8.458
+    D:3171  O-Zn   3.754   3.665   3.615   4.223   4.315
+    D:2550  O-N1x  3.156   3.033   3.013 **2.860** 2.875
+    D:2550  H1-N1x 2.595   2.450   2.418 **2.399** 2.440
+
+**`HOH D:3095` moves 1.14 Å further from the nitrogen and 1.54 Å off the zinc as
+the ring opens.** It does not enter the 6 Å donor census at any frame of the
+intermediate. In `ringopen_e`'s post-transfer frame it is 5.457 Å from N1x and
+3.009 Å from the metal, appearing in the census only at **4.543 Å** - at the best
+angle of any candidate, 157.5°, and far too far to matter. `HOH D:3171` is worse
+on every count and is never a metal ligand in this lineage at all.
+
+**The water the precedent picked is the one that improves.** `D:2550` is the
+nearest donor at every ring-opened frame, closing monotonically to 2.399 Å, with
+`D:1902` second (3.272 → 2.604 Å) - the ranking ¶352 found on a reactant,
+reproduced in the intermediate where the papers take theirs.
+
+So ¶402's candidate is now **tested, in the state the published method tests it
+in, and excluded** - and it took no compute at all, only reading structures that
+were already on disk. ¶342's rule worked in the direction it was written for.
+
+## 4. A SCOPE CORRECTION TO ¶402 (see `retractions.md`)
+
+¶402 called both waters metal ligands - *"2.24 and 2.09 Å"* - and used that to
+make them candidates for **this lineage's** scans. The measurement is right and
+the transfer is not: it was taken on `aspdft_final_nowat`, ¶235's def2-SVP
+**aspartate** structure. On the `attackmin_w` lineage every scan actually runs on,
+`D:3095` is **2.516 Å** from the zinc and `D:3171` is **3.754 Å** - not a ligand.
+**Both waters' metal binding is lineage-dependent, and ¶402 carried a distance
+across lineages without saying so.** That is the same class of error as ¶284's
+crystal-pose numbers being quoted for an equilibrated one.
+
+## 5. What is left, and it is not a scan
+
+The genuinely untested candidate is the one both meropenem papers actually
+conclude: **a bulk water that diffuses in**. No relaxed scan on a fixed QM region
+can produce it (¶207, the fourth reason the field uses PMFs), and no choice of
+which water to put in the region fixes that - picking the water is the assumption.
+The instruments that can are `umbrella` and `metadynamics`, both of which are
+mcube stages already. That is a far bigger decision than a config section - a
+free-energy surface on a 132-atom QM region is weeks, not six hours - and it is
+the user's to make, not something to be slipped in as "the next scan".
+
+**Nothing submitted. Nothing written to `site.yaml`.**
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
