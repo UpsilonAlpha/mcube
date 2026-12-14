@@ -28185,6 +28185,155 @@ act on the result is the thing this project's compute rule forbids. `sacct -j
 `protdft/scan_ringopen_e/` as `scan_<i2>_<i1>.pdb` (`scan.py:293`: k = i2,
 n = i1).
 
+**¶404 - `ringopen_e` LANDED: THE 6α-HYDROXYETHYL IS NOT THE DONOR, AND THE
+SURFACE BUILT TO TEST IT CONFIRMED THE ACID INSTEAD.**
+
+Job 34504745 finished **Fri 11 Dec 2026 16:23:10 AEST**, `[DONE]
+scan_ringopen_e`, ASH total walltime **21589.1 s = 5 h 59.8 min** on 8 cores -
+against `ringopen_d`'s 16 h 47 m for the identical grid shape, because `d` spent
+its time fighting a restraint that `e` does not impose (below). **96/96 grid
+points written, 96/96 `converged = True`** - `ringopen_d` has three
+non-converged points on the same shape. Read 14 Dec through the OnDemand
+dashboard's file route; the 03:27 wakeup on 12 Dec fired into an expired portal
+session and read nothing, which is recorded as such rather than as a result.
+
+Monitor columns in `protdft/scan_ringopen_e/scan_energies.csv` map to the
+section's `monitor` list in order, by resolved index:
+
+    d_4234_4210  H5x···N1x    THE READING      d_4255_4208  O01-C4x
+    d_4234_4214  H5x···O4x                     d_4255_4210  O01···N1x
+    d_4234_4213  H5x···O3x                     d_4203_4209  Zn-O2x
+    d_4234_4255  H5x···O01                     d_4203_4210  Zn···N1x
+    d_4206_4210  O1x···N1x                     d_4203_4206  Zn···O1x
+    d_4256_4210  H03···N1x   THE CONTROL       d_2777_4210  Ser186 OG···N1x
+    d_11905_4210 HOH2550 H1···N1x
+
+## The four pre-registered readings
+
+**1. THE READING - does H5x reach N1x? NO, nowhere on the surface.** Over all 96
+points the minimum `H5x···N1x` is **2.631 Å**, at (i1=0, i2=3) - C4x-N1x 1.4861 Å
+with O1x-H5x forced to 1.4505 Å. A formed N-H is ~1.02 Å. On the only row where
+the nitrogen is unprotonated (row i2=0, i1 = 0-9; see the branch note below) the
+contact is **3.462 → 3.726 Å and monotonically increasing with ring opening** -
+the proton recedes from the nitrogen exactly as ¶352's frozen census said it
+did, and this time the census is not frozen: `O1x-H5x` is the driven coordinate
+and H03 is free.
+
+**And it has nowhere else to go either.** At the far row (O1x-H5x = 2.10 Å) the
+detached proton's nearest candidate acceptors are **N1x 2.72-2.77 Å, O01
+~3.00 Å, O4x ~4.47 Å, O3x ~6.03 Å**. There is no acceptor within hydrogen-bond
+distance anywhere on the surface. The hydroxyethyl's proton is not
+mis-positioned; it is unaccommodated.
+
+**2. THE VALIDITY CONTROL - did the acid transfer by itself? YES, on row i2=0,
+before the hydroxyethyl coordinate had been moved at all.** With `O01-H03`
+unrestrained for the first time on this grid:
+
+    i1   C4x-N1x   H03···N1x   O01-C4x   rel kcal/mol   converged
+     7    2.3222     2.866      1.386       +42.294      True
+     8    2.4417     2.622      1.348       +28.797      True   relaxation
+     9    2.5609     2.666      1.343       +32.107      True
+    10    2.6806    **1.006**   1.250     **-23.493**    True   TRANSFERRED
+    11    2.8000     1.008      1.249       -23.676      True
+
+The proton moves from the nucleophile-derived acid to the leaving nitrogen the
+moment C4x-N1x passes 2.68 Å, **unforced**, and the system falls **55.60
+kcal/mol** doing it. `H03···N1x` then stays **1.005-1.036 Å at all 85 remaining
+points**. This reproduces ¶380 on an independent grid with a different second
+coordinate - and it does so on a surface designed to give the rival donor every
+advantage, with the rival sitting free in the same QM region 3.5 Å away.
+
+**3. The candidate water `D:2550` - untouched for the fourth time.** `H1···N1x`
+is **2.595 Å at the reactant, 2.388-2.923 Å across all 96 points**, never
+shorter, never transferring. Four surfaces now have had this water inside the QM
+region, ~2.6 Å from the nitrogen, free to move, and it has never moved. ¶402's
+reading stands: that is real evidence among **the waters we included** and silent
+on the one both meropenem papers conclude, which diffuses in.
+
+**4. The cost of moving H5x - monotone, and not a barrier.** On the ring-opened
+column (C4x-N1x = 2.80 Å), stretching `O1x-H5x` from 0.963 to 2.100 Å costs
+**-23.676 → -14.814 → -3.761 → +4.568 → +9.391 → +13.423 → +12.729 → +15.160**,
+i.e. **+38.84 kcal/mol for 1.137 Å with no turnover** and a 0.69 dip at i2=6 as
+the only structure in it. On the closed-ring column it is +20.3 kcal/mol over the
+same stretch, also monotone. These are dissociation costs, not transfer barriers,
+because there is nothing at the other end (reading 1).
+
+## The reproducibility check nobody asked for
+
+`ringopen_e`'s row i2=0 and `ringopen_d`'s row i2=0 are the same chemistry from
+the same input on the same 132-atom region, differing only in **which** bond is
+held at its equilibrium length while C4x-N1x is driven - H5x's in `e`, H03's in
+`d`. They agree to **≤ 0.110 kcal/mol at every one of points 0-9**, including
+reproducing the same mid-row relaxation event at i1=8:
+
+    i1       0      1      2       3       4       5       6       7       8       9
+    e      0.000  2.694  8.550  15.728  23.067  29.942  36.427  42.294  28.797  32.107
+    d      0.000  2.693  8.549  15.723  23.038  29.888  36.400  42.311  28.787  31.997
+    Δ      0.000  0.001  0.001   0.005   0.029   0.054   0.027  -0.017   0.010   0.110
+
+Two independent 6-hour runs, two different restrained coordinates, ten points
+agreeing to a hundredth of a kcal/mol. **This is the first time anything in this
+project has been reproduced run-to-run**, and it is also an empirical check of
+¶207's two-surfaces rule in the permissive direction: these energies *are*
+subtractable because the QM region is byte-identical, and the data say so.
+
+## And it retro-diagnoses `ringopen_d`'s one failure
+
+`ringopen_d`'s point (10, 0) is its **only non-converged point in that row** -
+`rel = +68.248`, `converged = False`, with `O01-H03` held at 0.9731 Å against its
+0.970 target and **`H03···N1x` collapsed to 1.334 Å anyway**; (11, 0) then lands
+at +26.487 with `H03···N1x` = 1.618 Å. `e` shows what that was: at C4x-N1x =
+2.68 Å the proton transfer is spontaneous and strongly downhill, so `d`'s point 10
+was an optimiser being held at 0.97 Å on a bond the surface wants to break. **The
+restraint, not the method, produced the failure.** With H03 free the same point
+converges cleanly 91.7 kcal/mol lower.
+
+At the same geometry on the same region, holding `O01-H03` at 0.970 Å leaves the
+ring-opened species **50.16 kcal/mol** above the one that lets the proton go
+(`d` (11,0) +26.487 vs `e` (11,0) -23.676) - an underestimate, since `d`'s proton
+is already 1.618 Å out and part-way across.
+
+## THE LIMITATION, AND IT IS THE PRE-REGISTERED READING 4
+
+**Rows i2 = 1-7 do not test the hypothesis.** `scan.py` walks the grid
+serpentine: i2 advances at the end of a row and i1 then descends. So the
+N-protonated branch found at (10, 0) was carried into every subsequent point, and
+`H03···N1x` is **1.005-1.036 Å at all 84 points of rows 1-7, including at the
+closed ring**, C4x-N1x = 1.4861 Å. Those rows therefore measure what it costs to
+pull the hydroxyethyl's proton off its own oxygen in an active site **whose
+nitrogen is already protonated** - which is not the question, and which is why
+reading 4 returns a dissociation cost rather than the barrier it was written to
+return.
+
+**The hypothesis is refused on row 0 and on geometry, not on an energy.** Where
+N1x carries no proton the hydroxyethyl is 3.46-3.73 Å away and receding, with no
+acceptor; and the rival it was built to compete against won **inside that same
+row**, spontaneously, while H5x was still sitting at 0.963 Å on its oxygen. ¶403's
+declared hazard - that `end2: 2.10` could only reach ~1.65 Å of the nitrogen and
+not a formed N-H - never bound, because the proton never went that way.
+
+All GFN2 (`xtb_.out`), so this is a shape and a ranking. ¶379's 0.3-14.5
+kcal/mol GFN2 error band applies to every number above; the **2.631 Å** and the
+**1.006 Å** are geometry and are the parts that carry the conclusion.
+
+## What this closes and what it leaves
+
+**Closed:** the 6α-hydroxyethyl as the donor to N1x, raised in ¶352 as an
+exclusion, withdrawn in ¶402 as an unjustified one, and now **tested on its own
+driven coordinate and excluded on the merits**. The ¶352/¶357/¶380/¶402 loop -
+in which H03's frozen-proton exclusion was retracted and the identical defect was
+left standing one table row below it - is finished. Note what it cost to not
+look: the exclusion stood nine days and the test took six hours on a section that
+needed no new region, no new structure and no new QM atom.
+
+**Still open:** the two waters ¶402 put on the canonical positions, `HOH D:3095`
+(1.24 Å from 5B15's bridging water, 1.32/1.73 Å from canonical Zn1, a metal
+ligand at 2.24 Å) and `HOH D:3171` (on canonical Zn2, 2.09 Å) - **neither has
+ever been driven**, and no census of ours has been taken in the intermediate,
+which is where both meropenem papers put the donor's approach. And the diffusing
+water itself, which no relaxed scan on a fixed QM region can produce. The donor
+question is better supported than it was and is not answered by elimination.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

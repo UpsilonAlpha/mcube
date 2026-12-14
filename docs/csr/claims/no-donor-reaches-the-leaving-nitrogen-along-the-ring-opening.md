@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶352, ¶369, ¶380, ¶402, ¶403]
-checked: [¶352, ¶369, ¶402, ¶403]
+entries: [¶352, ¶369, ¶380, ¶402, ¶403, ¶404]
+checked: [¶352, ¶369, ¶402, ¶403, ¶404]
 ---
 
 # No proton donor reaches transfer geometry at the leaving nitrogen, on either leg
@@ -35,10 +35,21 @@ against ¶281's recorded Ser186 OG-HG···O01 of 1.696 Å, which it returns at 
                        cheapest branch is a 6α-hydroxyethyl rotation
                        at **6.3 ± 0.3 kcal/mol**, on a substituent
                        meropenem shares. See `retractions.md`.
-                       **¶403: the surface is RUNNING** - `ringopen_e`,
-                       job 34504745, driving `O1x-H5x` against
-                       `C4x-N1x` on the same 132-atom grid as the
-                       acid with one key changed
+                       **¶404: TESTED ON ITS OWN DRIVEN COORDINATE
+                       AND EXCLUDED ON THE MERITS.** `ringopen_e`
+                       (job 34504745, 96/96 converged) drove
+                       `O1x-H5x` against `C4x-N1x` on the acid's own
+                       132-atom grid. The minimum `H5x···N1x` over
+                       all 96 points is **2.631 Å**; on the only row
+                       where N1x is unprotonated it is **3.462 →
+                       3.726 Å and receding**, and the pulled proton
+                       finds **no acceptor anywhere** - at the far
+                       row its nearest are N1x 2.72, O01 3.00, O4x
+                       4.47, O3x 6.03 Å. So the exclusion ¶352 made
+                       for the wrong reason is now made for the
+                       right one, and this row's original "recedes"
+                       was right about the fact and wrong about the
+                       warrant
     SER A:186 HG       4.016 Å at 150.8°, then leaves      right angle, too far
     LYS A:226 NZ       never within 6 Å                    excluded
 

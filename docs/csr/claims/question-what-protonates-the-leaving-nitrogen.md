@@ -1,8 +1,8 @@
 ---
 type: question
 status: open
-entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401, ¶402, ¶403]
-checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398, ¶402, ¶403]
+entries: [¶107, ¶191, ¶204, ¶207, ¶352, ¶353, ¶356, ¶357, ¶369, ¶370, ¶378, ¶379, ¶380, ¶394, ¶398, ¶399, ¶400, ¶401, ¶402, ¶403, ¶404]
+checked: [¶107, ¶204, ¶352, ¶353, ¶356, ¶357, ¶369, ¶380, ¶394, ¶398, ¶402, ¶403, ¶404]
 ---
 
 # What protonates the leaving nitrogen, with no Zn2 to stabilise it?
@@ -56,7 +56,8 @@ table row above it, never applied to it** (`retractions.md`). Kalita's cheapest
 branch of all is a **6α-hydroxyethyl rotation at 6.3 ± 0.3 kcal/mol**, on a
 substituent meropenem shares, reaching Lisa's second anionic intermediate.
 
-**¶403: THAT SURFACE IS NOW RUNNING - `ringopen_e`, job 34504745.** The user,
+**¶403: THAT SURFACE RAN - `ringopen_e`, job 34504745; see ¶404 below for what
+it found.** The user,
 *"Yes, scan it"*. It is `ringopen_d` with **two keys changed** and the `require`
 block says so: `same_as ringopen_d except [atoms2, monitor]`, which the gate
 checked as *"13 keys compared, 2 differ"*. Same 132-atom region (**confirmed
@@ -75,6 +76,42 @@ where. **And `[C:2:H03, C:1:N1x]` is the validity control**: the acid transfers
 by itself on the shared i2=0 row (¶380), so if it does so here this surface has
 measured the acid again and says nothing about the hydroxyethyl. GFN2
 throughout, so a shape and a ranking, never a barrier (¶378/¶379).
+
+## ¶404: ONE CANDIDATE CLOSED, THE CONTROL FIRED, TWO WATERS STILL UNTESTED
+
+`ringopen_e` finished 11 Dec 2026 in 6 h, **96/96 points converged** against
+`ringopen_d`'s three failures on the same shape. Both pre-registered readings
+returned, and they returned opposite answers:
+
+- **The 6α-hydroxyethyl is OUT, now on the merits.** Minimum `H5x···N1x` over
+  all 96 points **2.631 Å**; on the only row where the nitrogen is unprotonated,
+  **3.462 → 3.726 Å and receding**; and at the far row the pulled proton has no
+  acceptor at all (N1x 2.72, O01 3.00, O4x 4.47, O3x 6.03 Å). Pulling it off its
+  oxygen costs **+38.84 kcal/mol monotonically with no turnover** - a dissociation,
+  not a transfer.
+- **The validity control fired: the acid transferred by itself**, on the shared
+  i2=0 row, at C4x-N1x 2.6806 Å, `H03···N1x` 2.666 → **1.006 Å**, **-55.60
+  kcal/mol**, with the rival free in the same region 3.5 Å away
+  ([[the-formed-acid-protonates-n1x-once-the-ring-opens]]).
+- **`HOH D:2550` untouched a fourth time**: `H1···N1x` 2.388-2.923 Å across all
+  96 points, never shorter.
+
+**The limitation is the pre-registered barrier reading.** `scan.py` walks the grid
+serpentine, so the N-protonated branch found at (10, 0) was carried into every
+later point: `H03···N1x` is 1.005-1.036 Å at all 84 points of rows 1-7, **including
+at the closed ring**. Those rows therefore price the hydroxyethyl against an
+already-protonated nitrogen, which is not the question. **The hypothesis is
+refused on row 0 and on geometry, not on an energy** - and ¶403's declared hazard,
+that `end2` 2.10 could not show a formed N-H, never bound, because the proton
+never went that way.
+
+**So this question is better supported and not answered.** What remains untested
+is exactly what ¶402 named: `HOH D:3095` on canonical Zn1's donor position
+(1.24 Å from 5B15's bridging water, a metal ligand at 2.24 Å), `HOH D:3171` on
+canonical Zn2 (2.09 Å), **neither ever driven**; no census of ours taken in the
+**intermediate**, where both meropenem papers put the donor's approach; and the
+diffusing water itself, which no relaxed scan on a fixed QM region can produce.
+Three candidates eliminated is not a donor proven.
 
 ## ¶401: KALITA READ IN FULL - THEIR ANSWER IS A DIFFUSING WATER, NOT HYPOTHESIS ii
 

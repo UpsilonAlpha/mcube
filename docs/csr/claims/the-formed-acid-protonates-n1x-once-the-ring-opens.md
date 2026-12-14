@@ -2,8 +2,8 @@
 type: observation
 status: supported
 evidence: ours
-entries: [¶380, ¶381, ¶394, ¶398, ¶399, ¶401, ¶402]
-checked: [¶380, ¶381, ¶394, ¶398, ¶402]
+entries: [¶380, ¶381, ¶394, ¶398, ¶399, ¶401, ¶402, ¶404]
+checked: [¶380, ¶381, ¶394, ¶398, ¶402, ¶404]
 ---
 
 # The formed acid protonates N1x by itself, once C4x-N1x opens past ~2.6 Å
@@ -129,6 +129,49 @@ So the ~48 kcal/mol climb is the cost of separating charge with nothing to
 stabilise it, and it is relieved only by the substrate's own proton arriving.
 **That is the thesis's structural claim, measured** - and it makes the mutant
 arm's prediction falsifiable: with a real Zn2 the retreat should not happen.
+
+## ¶404: CONFIRMED BY THE SURFACE BUILT TO TEST ITS RIVAL, AND REPRODUCED
+
+`ringopen_e` (job 34504745, finished 11 Dec 2026, **96/96 points converged**)
+drives the **6α-hydroxyethyl's** proton, not this one, and leaves `O01-H03`
+free for the first time on this grid. On its i2=0 row the acid transferred
+**by itself**, before the rival coordinate had been moved at all:
+
+    i1   C4x-N1x   H03···N1x   O01-C4x   rel kcal/mol
+     9    2.5609     2.666      1.343       +32.107
+    10    2.6806    **1.006**   1.250     **-23.493**   TRANSFERRED, unforced
+    11    2.8000     1.008      1.249       -23.676
+
+A **55.60 kcal/mol** drop, `H03···N1x` then **1.005-1.036 Å at all 85
+remaining points**, and the rival donor sat free in the same QM region 3.5 Å
+away throughout and never came closer than **2.631 Å** to the nitrogen
+([[no-donor-reaches-the-leaving-nitrogen-along-the-ring-opening]]). ¶380 is
+reproduced on an independent grid with a different second coordinate, under a
+test designed to beat it.
+
+**The first run-to-run reproduction in this project.** `e`'s i2=0 row and
+`ringopen_d`'s i2=0 row are the same chemistry from the same input on the same
+132-atom region, differing only in which bond is held at equilibrium while
+C4x-N1x is driven. They agree to **≤ 0.110 kcal/mol at every one of points
+0-9** (0.000 / 2.69 / 8.55 / 15.72 / 23.0 / 29.9 / 36.4 / 42.3 / 28.79 / 32.0),
+reproducing even the mid-row relaxation at i1=8. That is also ¶207's
+two-surfaces rule checked in the permissive direction: identical QM region,
+subtractable energies, and the data agree.
+
+**And it retro-diagnoses `ringopen_d`'s one failed point.** `d` (10, 0) is its
+only non-converged point in that row - `+68.248`, `converged = False`, with
+`O01-H03` pinned at 0.9731 Å and **`H03···N1x` collapsed to 1.334 Å regardless**;
+(11, 0) then lands at +26.487 with the proton 1.618 Å out. `e` converges the same
+point **91.74 kcal/mol lower** with H03 free. The restraint, not the method,
+produced that failure - and at the same geometry on the same region, holding
+`O01-H03` at 0.970 Å leaves the ring-opened species **50.16 kcal/mol** above the
+one that lets the proton go.
+
+**What this does not change.** ¶394's ordering stands: protonating first, at the
+intact ring, is still the cheaper entry (≥ 20.60 against ≥ 42.29 here). ¶404 shows
+the cleavage-first branch *also* terminates in this transfer once H03 is free -
+not that it is the preferred one. All GFN2 (¶378/¶379); the **1.006 Å** is
+geometry and is the part that carries the conclusion.
 
 ## Supports
 - [[question-what-protonates-the-leaving-nitrogen]]
