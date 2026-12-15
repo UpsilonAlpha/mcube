@@ -6175,3 +6175,58 @@ sections:
     # The user's scope decision, 2026-12-15, is that the MM pose is scaffolding
     # and QM/MM decides the site.
 
+  # ------------------------------------------------------------------ step 5
+  # `dmeq` - the mutant arm's equilibration, mirroring the WT's `relax10` (¶417).
+  #
+  # The user, 2026-12-15: *"leave as is, chain the full mcube pipeline just like
+  # we did with WT CSR - this is a matched comparison"*. So this section copies
+  # `relax10`'s protocol key for key where the two arms share a key, and changes
+  # nothing to suit this arm:
+  #
+  #     gentle: false        NPT then 10 ns NVT      nvt_timestep 0.002
+  #     traj_frequency 1000  CUDA / mixed            4 cores, 32G, 3 h, one H100
+  #
+  # THE ONE PLACE THE ARMS DIFFER, STATED RATHER THAN BURIED. `relax10` runs
+  # `coordination_redetect: false` with six explicit restraints; this runs
+  # `coordination_redetect: true` with none, as `dmmin` did. Three of those six
+  # cannot transfer - `[A:226:NZ, A:92:OD2]`, `[B:1:ZN, A:226:NZ]` and
+  # `[B:1:ZN, A:92:OD2]` hold the Lys226 ammonium and the aspartate at the
+  # distances a MISSING Zn2 leaves them at, and in this arm Lys226 IS a histidine
+  # on the metal and Asp92 IS a Zn2 ligand at 1.92 Å. The real metal replaces
+  # them, which is the thesis in one line. The three that could transfer are
+  # `[C:2:O01, C:1:C4x, 3.47]`, `[B:1:ZN, C:1:O2x, 2.60]` and
+  # `[B:1:ZN, C:1:O1x, 3.82]`; ¶416 proposed the first of them because the
+  # minimisation opened the attack distance 3.481 -> 4.032 Å unrestrained, and
+  # **the user declined it, 2026-12-15: "leave as is"**. It is therefore NOT set
+  # here either, and the consequence is recorded rather than hidden: this arm
+  # enters QM/MM from a reactant geometry whose attack distance was free while
+  # the WT's was held at 3.47.
+  #
+  # THE GATE THIS SECTION IS SUPPOSED TO FACE IS NOT READY. state.md §4 item 3
+  # has never been passed for a two-metal site, and item 2's 2.76 Å band was
+  # VOIDED as a wild-type value by ¶216/¶326 - so a di-zinc run landing near
+  # 2.76 now fails for the wrong reason, and the band has to be re-derived from
+  # 6DQH's 5.14 Å before it can judge this run at all. The run is still worth
+  # making: the gate reads its output, not the other way round.
+  dmeq:
+    stage: md
+    submit: {partition: gpu_cuda, cores: 4, mem: 32G, time: "03:00:00",
+             extra: [--qos=gpu, --gres=gpu:h100:1]}
+    require:
+      unset: [restraints, constraints]
+      equals: {gentle: false, skip_npt: false, skip_nvt: false,
+               nvt_time: 10000, nvt_timestep: 0.002, implicit: false, temp: 300}
+    inputs:
+      pdb_file: md_dmmin_results/frag-minimized.pdb
+      gentle: false                 # as `relax10`; the base `md.inputs` says true
+      skip_npt: false               # the full protocol, unlike `dmmin`
+      skip_nvt: false
+      coordination_redetect: true
+      restraints: null
+      nvt_time: 10000               # ps - `relax10`'s 10 ns exactly
+      nvt_timestep: 0.002
+      traj_frequency: 1000
+      platform: CUDA
+      properties:
+        Precision: mixed
+
