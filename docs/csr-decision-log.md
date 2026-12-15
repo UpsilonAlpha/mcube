@@ -29774,6 +29774,96 @@ from, so the two arms would have different reactant geometries and ¶207's rule
 would not be the only thing standing between them and an unreadable difference.
 The run costs 112 seconds.
 
+**¶417 - STEP 5 IS SUBMITTED AS `dmeq`, JOB 34740701, MIRRORING `relax10`. AND THE
+CHAIN CANNOT RUN TO A COMPARABLE BARRIER UNTIL THE WILD TYPE PAYS ¶409'S DEBT.**
+
+The user, 2026-12-15: *"leave as is, chain the full mcube pipeline just like we
+did with WT CSR - this is a matched comparison"*, answering ¶416's proposal to
+restrain the attack distance. So ¶416's restraint is **NOT** applied, and the
+section copies `relax10` key for key.
+
+## What was submitted
+
+    md_dmeq   job 34740701, queued 16:19 AEST 2026-12-15
+      sbatch -J dmeq -p gpu_cuda --cpus-per-task=4 --mem=32G -t 03:00:00
+             --qos=gpu --gres=gpu:h100:1 ... run.slurm md md_dmeq
+
+Gate passed before writing (`--dry-run`, rc=0): seven `equals` checks, `unset` on
+restraints and constraints, and 18 resolved keys with provenance. Input
+`md_dmmin_results/frag-minimized.pdb`, **47,997 atoms**. `gentle: false`,
+`skip_npt: false`, `skip_nvt: false`, `nvt_time: 10000`, `nvt_timestep: 0.002`,
+`traj_frequency: 1000`, CUDA/mixed - every one of them `relax10`'s value.
+
+**Two inherited keys read rather than assumed.** `ligand_xml: None` falls back to
+`preprocess.results.ligand_xml` as it did for `dmmin`, which that run's written
+results confirmed. And **`cores: 16` is INHERITED against a 4-CPU allocation** -
+which looks like a defect and is not one to fix here: the two run directories'
+base `md.inputs` blocks were fetched and compared and they are **identical**
+(cores 16, temp 300, nvt_timestep 0.002, nvt_time 1000, skip_npt/skip_nvt false,
+gentle true), so `relax10` ran under exactly the same oversubscription. Changing
+it would be the unmatched choice. Recorded, not corrected.
+
+## The one place the arms differ, and it is the user's decision
+
+`relax10` runs `coordination_redetect: false` with six explicit restraints;
+`dmeq` runs detection with none. **Three of the six cannot transfer** -
+`[A:226:NZ, A:92:OD2]`, `[B:1:ZN, A:226:NZ]` and `[B:1:ZN, A:92:OD2]` hold the
+Lys226 ammonium and the aspartate at the distances a *missing* Zn2 leaves them
+at, and in this arm Lys226 **is** a histidine on the metal and Asp92 **is** a Zn2
+ligand at 1.92 Å. The real metal replaces them, which is the thesis in one line.
+Of the three that could transfer, ¶416 proposed `[C:2:O01, C:1:C4x, 3.47]`
+because the minimisation opened the attack distance **3.481 -> 4.032 Å**
+unrestrained where the WT held it at 3.47 throughout, and the user declined it.
+**The consequence, stated now rather than after the barrier:** this arm enters
+QM/MM from a reactant whose attack distance was free while the WT's was held.
+
+## THE GATE THIS RUN FACES IS NOT READY
+
+state.md §4 item 3 has **never been passed for a two-metal site**, and
+¶216/¶326 **voided item 2's 2.76 Å band** as a wild-type value - so a di-zinc run
+landing near 2.76 now fails for the wrong reason. The band has to be re-derived
+from 6DQH's **5.14 Å** before the gate can judge this run at all. That is a
+records task with no compute attached and it is the next thing to do, because the
+gate reads this run's output rather than the other way round.
+
+## AND THE CHAIN STOPS AT A WILD-TYPE DEBT, NOT A MUTANT ONE
+
+"Matched comparison" is exactly what ¶408 said must be decided before anything
+runs, and ¶409 decided it on the user's *"I'd go waterless, but keeping bound
+waters obviously"*: **waterless on both sides**. The mutant's ¶385 region already
+is (136 atoms, +3, no water). The cost ¶409 recorded in its own heading is
+unpaid:
+
+* every surface that established the acid route is **132 atoms** - `ringopen_d`
+  (≥20.60 GFN2), its def2-SVP column at **22.978 kcal/mol**, the firmest number
+  this project has, and `ringopen_e`;
+* the waterless surfaces that exist do not carry it - `ringopen` is a 53.03
+  kcal/mol un-neutralised anion and explicitly not a barrier (¶369), and
+  `ringopen_i` sends the proton to the substrate's own C3 carboxylate and never
+  performs the transfer at any of its 72 points (¶380).
+
+**So the missing control is `ringopen_d` re-run on the 129-atom waterless region,
+one key changed, timed by `ringopen_e` at ~6 h.** Until it exists, a mutant
+barrier read against the WT's is a 136-atom number against a 132-atom number,
+which ¶207 forbids. **It is a wild-type job, and it is now the long pole of the
+whole comparison** - longer than anything left on the mutant side.
+
+The prediction that it will move the barrier little is ¶409's and stays a
+prediction: `D:2550` is a demonstrated spectator across all 96 points of
+`ringopen_e` (H1···N1x 2.388-2.923 Å, never transferring). A spectator's removal
+*should* be small. That is falsifiable by the control and must not stand in for
+it.
+
+## WHAT "CHAIN THE FULL PIPELINE" CAN AND CANNOT MEAN
+
+`sections.py` passes `submit.extra` through to `sbatch` verbatim, so
+`--dependency=afterok:<id>` would chain two jobs - but the chain cannot be fired
+in one go past the first scan, and the WT's own history is why: `saddle2` takes
+`scan_SET_FROM_CSV.pdb`, `dbar01/02/03` take named grid points, `attackmin` takes
+`scan_15.pdb`. **Those frames are chosen by reading the surface**, so the stages
+after the scan are selected, not scheduled. The chain that can be queued ahead is
+`dmeq -> qmmm -> scan`; everything after it is picked from output.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
