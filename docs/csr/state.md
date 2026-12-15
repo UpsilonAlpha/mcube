@@ -1815,10 +1815,15 @@ The hydroxide **bridges both metals** and the WT's does not - re-measure after
 equilibration before treating that as a result.
 
 **The mutant `md` HAS started, 2026-12-15 (¶410): `dmmin` is job 34722111**,
-running within 34 s of submission at 16 cores / 32 G / 1 h, minimisation only
-(`skip_npt` and `skip_nvt` both true, restraints from `coordination_redetect`).
-It is step 4 of this arm's five-step chain, and it is the project's first
-minimisation-only run, so it produces a timing ¶338 could only bound. It was
+running within 34 s of submission at 16 cores / 32 G / 1 h. **NOT minimisation
+only** - `skip_npt` and `skip_nvt` skip the production phases, but `gentle: True`
+is INHERITED from `md.inputs` and `md.py` runs `Gentle_warm_up_MD` on that key
+alone, so the run is minimisation **+ 40 ps of restrained MD** graded
+1 -> 10 -> 300 K (¶410 addendum; site.yaml's "minimisation ONLY" comment is
+withdrawn as a description of what executes). Eight coordination restraints at
+500 kcal/mol/Å² from `coordination_redetect`, both zinc spheres, present in every
+warm-up cycle. It is step 4 of this arm's five-step chain, and it produces the
+project's first timing for minimisation + warm-up, which ¶338 could only bound. It was
 held until now per the user's standing choice that the
 mutant arm runs strictly after the WT arm, one thing in flight. ¶382 held this arm on a
 decision the user had in fact already taken on 2026-12-02, and on a numbering

@@ -28943,6 +28943,85 @@ cores / 32 G / 1 h. `md_dmmin` is now written into `CSR_dm/config.yaml`. This is
   before it can judge a di-zinc run at all. A clean `dmmin` says nothing about
   that gate.
 
+**¶410 ADDENDUM, same session, written while job 34722111 was still running:
+`dmmin` IS NOT MINIMISATION ONLY, AND THE GATE HAD ALREADY PRINTED WHY.**
+
+Reading the job's own output rather than the section's comment: after
+`[STEP] Minimization...` and `frag-minimized.pdb`, mcube runs
+**`Gentle_warm_up_MD`**, because `gentle: True` is one of the eleven keys the
+gate reported as **INHERITED from `md.inputs`**. `md.py` runs it on
+`inputs.get("gentle")` alone, independently of `skip_npt` and `skip_nvt`, so
+those two skip the production phases and not this one. From the log:
+
+    MD-step 0  10 steps,    timestep 0.0005 ps, 1 K
+    MD-step 1  50 steps,    timestep 0.001 ps,  10 K
+    MD-step 2  10000 steps, timestep 0.004 ps,  300 K   = 40 ps
+
+**So the run is minimisation plus 40 ps of restrained classical MD at 300 K**,
+and ¶410's "minimisation ONLY" - site.yaml's own comment, repeated into the entry
+and into state.md - is wrong as a description of what executes. The timing this
+run produces is therefore **not** "the project's first minimisation-only
+timing"; it is minimisation + gentle warm-up, and anything wanting the former
+has to set `gentle: false` in the section.
+
+**The uncomfortable part, and it is the point.** The provenance table that says
+`gentle True ... INHERITED from md.inputs` is printed by the gate fixed earlier
+in this same entry, built precisely for D317/D320 - a value that resolves by
+inheritance is indistinguishable from one the section stated. It was printed, it
+was read, and the inherited key that changes what the stage *does* was not
+noticed in it. The fix made the hazard visible; it does not read the table for
+you.
+
+**Not stopped, and why.** The warm-up is graded 1 -> 10 -> 300 K, which is the
+same reasoning the section gives for skipping NPT (*"handing a clash straight to
+NPT is how a box blows up"*), and the eight coordination restraints are present
+in every cycle - the log prints `User Restraints: [...]` with all eight inside
+each MD-run, at 500 kcal/mol/Å². The hard rule that coordination is never left
+to classical MD is met by the restraints, not by the absence of MD. Killing it
+would have discarded a completed minimisation to buy a label.
+
+## What the run has already established, read from its own output
+
+**`coordination_redetect` found both zinc spheres with no hand-written list**,
+and reproduced ¶383's numbers exactly - in file numbering, ours = file + 15 on A:
+
+    Zn1 (B:1)  A:149:NE2 2.10   A:73:NE2 2.20   C:2:O01 2.24   C:1:O2x 2.86
+    Zn2 (B:2)  A:77:OD2  1.92   A:78:NE2 2.23   A:211:NE2 2.34  C:2:O01 2.65
+
+**8 harmonic distance restraints, 500 kcal/mol/Å²**, which is the 3 Å rule
+reaching a di-zinc site through a config key rather than a hand list - what the
+section was written to demonstrate.
+
+**Two of the eight tripped mcube's own bond criterion, and this matters beyond
+this run.** The warning fired twice each for `C:1:O2x` at **2.86 Å** and
+`C:2:O01` at **2.65 Å**: *"longer than 2.50 Å, so it is not a bond: this holds a
+second-shell contact against the metal for the whole run, and a carboxylate held
+that close can rotate its other oxygen on (D120)"*. The second of those is the
+**Zn2-hydroxide contact ¶409 called the canonical bridging arrangement** - so
+that claim rests on a distance mcube itself declines to call a bond, by the same
+2.50 Å criterion ¶409 used to exclude `D:3095` at 2.516 Å on the WT side. ¶409's
+conclusion (both arms waterless) does not depend on it, but *"the hydroxide
+bridges both metals"* should be stated as a 2.24/2.65 Å pair with the 2.65
+flagged, not as a settled bridge. ¶383 already said to re-measure after
+equilibration before treating it as a result; this is a second reason to.
+
+**IOD parameters applied to both metals:** sigma 0.2265 -> 0.2486 nm, epsilon
+0.0138 -> 0.0624 kJ/mol, per zinc (`ions.py`, the Li/Merz set).
+
+**One ASH message worth recording rather than chasing:** *"User-defined frozen
+atoms/constraints/restraints in OpemmTheory are not compatible with
+OpenMMTheory.run()"* is printed at the top of `Gentle_warm_up_MD`, and the
+restraints are nevertheless listed inside every MD-run that follows it. Noted as
+a wording hazard in ASH, not as evidence the restraints were dropped - the per-run
+`User Restraints:` lines are the evidence that they were not.
+
+**A suspicion that measurement killed:** `md.py` records
+`result["gentle"] = warmup_MD_cycle2_lastframe.pdb` while the first file written
+is `warmup_MD_cycle1_lastframe.pdb`, which looks like an off-by-one that would
+hand a later stage the 10 K frame instead of the 300 K one. It is not: the log
+names the trajectories `warmup_MD_cycle0` upward, so with three MD-steps the last
+is `cycle2` and `md.py` is right. Checked before being written down.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

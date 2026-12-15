@@ -1747,3 +1747,26 @@ offered the user a choice between two things when only one exists, and the one
 that does exist cannot bias the coordination number the question actually needs.
 The same failure mode as ¶353's `extra_qm_residues` - a capability read off a
 name instead of a code path. See ¶406 for what each stage can and cannot do.
+
+## ¶410: "minimisation only" - wrong about what `dmmin` executes
+
+¶410 described job 34722111 as minimisation only, in site.yaml's own words
+(*"minimisation ONLY"*, and *"this run produces the first minimisation-only
+timing in the project"*), and said so again in `state.md`. **The job's output
+says otherwise**: after the minimisation, `md.py` runs `Gentle_warm_up_MD` on
+`inputs.get("gentle")` alone - independently of `skip_npt` and `skip_nvt` - and
+`gentle: True` is INHERITED from `md.inputs`. The log's own MD-steps are 10 at
+1 K, 50 at 10 K and **10000 at 4 fs at 300 K = 40 ps**.
+
+Withdrawn: the description, and with it the claim that this run yields the
+project's first minimisation-only timing. **What it yields is a minimisation +
+40 ps restrained warm-up timing**, which is still a number the project did not
+have. Not withdrawn: that the run is gated, that both zinc spheres are restrained
+by `coordination_redetect` with no hand list, and that it is step 4 of the arm's
+chain.
+
+The provenance table printed `gentle True ... INHERITED from md.inputs`, from the
+gate fixed in the same entry for exactly this hazard (D317/D320). It was printed
+and read, and the inherited key that changes what the stage *does* was not
+noticed in it. A tool that makes a hazard visible does not remove the reader's
+job. See the ¶410 addendum.
