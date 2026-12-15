@@ -29150,6 +29150,114 @@ gate's provenance table without noticing it; **this is what that cost** - about
    carbonyl-metal contact, and `coordination_warn_above` exists precisely so this
    is set deliberately rather than inherited.
 
+**¶412 - `dmmin` RE-RUN MINIMISATION-ONLY: 112.2 s, RECORDED COMPLETED, AND THE
+CARBONYL STAYED. THE CARBOXYLATE STILL DID NOT.**
+
+The user, 2026-12-15: *"gentle false is fine, as long as it's going through all
+the other core steps"*.
+
+## Answering that condition before anything else, because it is not quite met
+
+`dmmin` is **step 4 of the five-step chain** and minimises only by design. The
+other core steps are the WT's own protocol and they live in `md.inputs`, which
+`dm-config.py` copied verbatim: **`gentle: true`, `skip_npt: false`,
+`skip_nvt: false`, `nvt_time: 1000`** - minimise, warm up, NPT, then **1 ns** of
+NVT. So they are **not skipped, they are not yet run**, and they belong to step
+5, the equilibration the arm has still never passed.
+
+That matters more than it sounds. ¶323 requires the arms to differ in one thing,
+so the mutant cannot reach a comparable structure by running *less* than the WT
+did. It has to run the same protocol - and ¶411 showed 40 ps of it loses the
+pose, while this entry shows the minimisation alone already moves a substrate
+oxygen onto a metal. **`gentle: false` buys a clean step 4; it does not buy step
+5.**
+
+## The run
+
+Gate passed with the new key visible as its own row - `equals gentle = False -
+holds (STATED)`, beside the two that are still `INHERITED from md.inputs` - and
+job **34729972** was submitted on the same `sbatch` line as before.
+
+**Finished 2026-12-15 at 13:32:20 AEST. Slurm status `completed`.
+`[DONE] md_dmmin`. ASH Total Walltime 112.2 s = 1.9 minutes.**
+
+* **The guard fix works as intended.** `results` carries `minimized` and nothing
+  else that counts, and `confirm_produced` accepted it, so a minimisation-only
+  run is no longer recorded FAILED. Tests on Bunya after the pull: **17 passed**
+  (`test_stage_products.py`), **67 passed** (`test_gates.py` + `test_cores.py`).
+* **`results.gentle` is ABSENT**, so nothing in the config points at the rotated
+  warm-up frame any more. That pointer was ¶411's loose end and the re-run closed
+  it without anything having to be deleted.
+* **The minimisation-only timing ¶338 could only bound: 112.2 s** on 8 physical
+  cores for 47,997 atoms. Against 654.9 s for minimisation + 40 ps, so the
+  **warm-up was 83% of the earlier run** and 1 h remains a generous bound for the
+  minimisation alone.
+
+## The pose: one thing fixed, one thing not, and the split is the finding
+
+    contact              setup    min only (34729972)   min + 40 ps (34722111)
+    Zn1 - mer O2x        2.859    2.89   HELD            LEFT the sphere
+    Zn1 - mer O3x        7.054    absent                 2.17
+    Zn2 - mer O4x        4.617    2.00                   2.06
+    Zn1 - Asp185 OD1     5.808    2.68                   2.08
+
+**The attacked carbonyl stayed.** O2x is on Zn1 at 2.89 Å against 2.859 at setup
+- the contact the whole mechanism's geometry rests on, and the one the warm-up
+had broken. Every restrained contact also held, tighter than before: Zn1 OH
+2.24 -> 2.09, His164 2.10 -> 2.09, His88 2.20 -> 2.18; Zn2 Asp92 1.92 -> 1.96,
+His93 2.23 -> 2.22, His226 2.34 -> 2.31, OH 2.65 -> 2.60. Largest change 0.15 Å,
+on the Zn1-hydroxide.
+
+**But two unrestrained donors still arrived, and comparing the two runs says
+which step did what:**
+
+* **Zn2 - mer O4x at 2.00 Å is the MINIMISATION's doing, not the MD's.** It moved
+  4.617 -> 2.00 Å with no dynamics at all, and the 40 ps barely touched it
+  afterwards (2.06). So the force field's own energy minimum puts the substrate's
+  **C3 carboxylate on Zn2**, and no thermal argument explains it away.
+* **O3x arriving and O2x leaving are the MD's doing**, and neither happened here.
+* **Asp185 OD1 moves under both**: 5.808 -> 2.68 Å under minimisation, and the MD
+  took it the rest of the way to 2.08.
+
+mcube's warning is printed for both and it is still the right reading: *"2 of
+them are on pairs NOTHING held: a non-bonded metal has no Pauli repulsion to stop
+a donor collapsing onto it."*
+
+**So the hard rule now points at the minimisation, not only at the MD.** *"We
+don't use classical MD for coordination"* was written against dynamics, and ¶411
+read as a vindication of it. This run shows the same artefact arriving without
+any dynamics: a 2.6 Å migration of a carboxylate oxygen onto a metal, decided by
+a 12-6 term that cannot tell a ligand from a non-ligand (`ions.py`'s own
+wording). Whether O4x-Zn2 at 2.00 Å is real is a QM question, and MM has answered
+it anyway.
+
+## Where this leaves the arm
+
+**Usable, and now the only structure the section offers:**
+`md_dmmin_results/frag-minimized.pdb`, recorded as `results.minimized`. It has
+the Michaelis carbonyl intact on Zn1 and the C3 carboxylate on Zn2.
+
+**The decision this hands over is the restraint set, and it is now evidenced
+rather than suspected.** Four pairs, each with a measurement against it:
+
+  1. **Zn2 - mer O4x** - unrestrained, collapses 2.6 Å under minimisation alone.
+  2. **Zn1 - Asp185 OD1** - unrestrained, collapses under minimisation and
+     further under MD.
+  3. **Zn1 - mer O3x** - unrestrained, collapses under MD.
+  4. **Zn1 - mer O2x** - restrained at 2.86 Å, flagged at setup by
+     `coordination_beyond_bond_length`, and the only restrained contact that has
+     ever broken here.
+
+1-3 are the 3 Å rule's blind spot in this system: `coordination_redetect` can
+only restrain what is already inside 3.0 Å at setup, and all three were outside
+it. `coordination_warn_above` exists so 4 is set deliberately; nothing yet exists
+for 1-3 except naming them in the section.
+
+**Not done, and not to be guessed at:** whether to add those pairs to the
+restraint set, at what distances, and whether a `coordination_redetect` that
+detects at 3.0 Å should be allowed to hand a structure to QM/MM in which donors
+crossed that boundary during the run it was gating.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

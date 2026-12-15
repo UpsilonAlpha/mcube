@@ -1824,9 +1824,16 @@ was asked (¶411; the results record is complete and was written first).
 onto both metals (O3x 7.054 -> 2.17 Å on Zn1, O4x 4.617 -> 2.06 on Zn2),
 Asp185 OD1 collapsed 5.808 -> 2.08 Å onto Zn1, and the attacked carbonyl
 **O2x left Zn1** (2.859 Å, restrained, flagged at setup as beyond bond length).
-Everything inside the restrained set held to 0.07 Å. Use
-`md_dmmin_results/frag-minimized.pdb` (MD-free); **do not** use
-`warmup_MD_cycle2_lastframe.pdb`, which `results.gentle` points at. It ran
+Everything inside the restrained set held to 0.07 Å. **¶412: RE-RUN minimisation-only as job 34729972**, `gentle: false` stated in
+the section and gated, finished 13:32:20 AEST in **112.2 s = 1.9 min**, Slurm
+**`completed`** (the `STAGE_PRODUCTS` fix in the same change is why). **The
+carbonyl stayed**: Zn1-O2x 2.89 Å against 2.859 at setup, every restrained
+contact within 0.15 Å. **But the minimisation alone still put the C3
+carboxylate on Zn2** - O4x 4.617 -> **2.00 Å**, which the 40 ps then barely
+changed (2.06), so that artefact is the force field's minimum and not the
+dynamics; Asp185 OD1 went 5.808 -> 2.68. The arm's structure is
+`md_dmmin_results/frag-minimized.pdb` (`results.minimized`), and
+`results.gentle` is now ABSENT, so nothing points at the rotated warm-up frame. It ran
 within 34 s of submission at 16 cores / 32 G / 1 h. **NOT minimisation
 only** - `skip_npt` and `skip_nvt` skip the production phases, but `gentle: True`
 is INHERITED from `md.inputs` and `md.py` runs `Gentle_warm_up_MD` on that key
