@@ -1814,7 +1814,12 @@ OH 2.24 / carbonyl 2.86; Zn2 Asp92 1.92 / His93 2.23 / His226 2.34 / OH 2.65.
 The hydroxide **bridges both metals** and the WT's does not - re-measure after
 equilibration before treating that as a result.
 
-**The mutant `md` is NOT started**, per the user's standing choice that the
+**The mutant `md` HAS started, 2026-12-15 (¶410): `dmmin` is job 34722111**,
+running within 34 s of submission at 16 cores / 32 G / 1 h, minimisation only
+(`skip_npt` and `skip_nvt` both true, restraints from `coordination_redetect`).
+It is step 4 of this arm's five-step chain, and it is the project's first
+minimisation-only run, so it produces a timing ¶338 could only bound. It was
+held until now per the user's standing choice that the
 mutant arm runs strictly after the WT arm, one thing in flight. ¶382 held this arm on a
 decision the user had in fact already taken on 2026-12-02, and on a numbering
 question that was never open.
@@ -1907,7 +1912,8 @@ not; **a barrier WITHIN each arm is**, since `same_as` holds the region constant
 inside an arm. Every cross-arm number must be a difference of differences.
 
 **Not written into any section**, because no mutant QM section exists yet -
-`dmmin` is an `md` stage and takes no charge. The arm also still has to pass the
+`dmmin` is an `md` stage and takes no charge (it is written to
+`CSR_dm/config.yaml` as `md_dmmin` since ¶410, carrying no charge key). The arm also still has to pass the
 equilibration gate (§4 item 3), which has never been passed for a two-metal site
 and is this arm's real risk now that the charge is not.
 

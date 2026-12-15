@@ -28797,6 +28797,152 @@ is falsifiable by the control above and must not be assumed in its place.
 **Nothing submitted.** The code-server session is still 502 on its rnode origin,
 so `dmmin` could not be gated this session either.
 
+**¶410 - THE MUTANT ARM'S FIRST JOB IS RUNNING, AND THE GATE THAT REFUSED IT WAS
+WRONG.**
+
+The user, 2026-12-15: *"reconnected on a new node"*, then, mid-turn,
+*"don't resize - read bunya browser shell.md"*.
+
+## The bridge, and a correction to how it was being driven
+
+New session on **bun158/10873** (job 34714725). The web-node file route and the
+`activejobs` JSON answered immediately; the panel title read `bash - Scratch`,
+so a shell was attached; `Screen Reader Optimized` was **off** in the status bar,
+read rather than probed (the toggle turns it on, 2026-12-09).
+
+The probe that says *where* it ran earned its keep: `date` 12:10:34 AEST,
+`pwd` `/home/uquadhik/Scratch`, and **`which python` = `/usr/bin/python`** - a
+fresh shell with no ASH environment, which `echo OK` would have called healthy.
+`module load miniforge/26.1.0-0` -> `conda.sh` -> `conda activate ASH` then gave
+`/home/uquadhik/.conda/envs/ASH/bin/mcube`.
+
+**The correction, and it was the user's.** The pane was resized to 1400x900 to
+find the terminal canvas, and the first typed action was refused by the safety
+classifier for having no screenshot of the screen it would type on. Both were
+unnecessary: `binder-physics/docs/BUNYA_BROWSER_SHELL.md` §4 focuses the
+terminal **from the DOM** - dispatch `mousedown`/`mouseup`/`click` on the last
+`.xterm-screen`, then `.focus()` the last `.xterm-helper-textarea`, and check
+`document.activeElement` - after which `computer{type}` and `key{Enter}` go
+through with no screenshot and no resize at all. Every command in this entry was
+sent that way. **That file is the only document for the bridge and it is to be
+read first, not reconstructed.**
+
+## The Bunya checkout was behind, and it did not matter until it did
+
+At **856a186**, seven commits back. All seven were docs: `git diff --stat`
+showed the decision log, three claim nodes, `retractions.md` and `state.md`, with
+`src/` and `docs/csr/site.yaml` untouched - so nothing about `dmmin` differed and
+no pull was needed to gate it. It was pulled once there was code to carry.
+
+## The gate refused `dmmin`, and both values it named were right
+
+`mcube sections $CCR/docs/csr/site.yaml dmmin --dry-run`, run in `CSR_dm`:
+
+    NOT WRITING. Problems:
+      - dmmin: `implicit` is None, and require.equals says False
+      - dmmin: `temp` is None, and require.equals says 300
+
+Neither is a defect in the run. **mcube merges a section's `inputs` over the base
+`<stage>.inputs` block** - `md.md_inputs` (lines 195-197) and `cli.env_exports`
+(lines 64-67) both do it - and `CSR_dm/config.yaml`'s `md.inputs` sets
+`temp: 300` and `implicit: false`, which is exactly what the gate asked for.
+`check_require` was reading the section's own `inputs`, where neither key
+appears, so it refused a run whose values were correct.
+
+`sections.resolved_inputs` already computed the merged view with provenance -
+for the printed report - and its own docstring already says why it exists:
+*"a value that resolves correctly by inheritance is indistinguishable from one
+the section stated, right up to the day the base block changes underneath it"*.
+The gate simply did not use it.
+
+**The defect is symmetrical with the one the gate exists to stop.** A gate that
+fails on a value that is right teaches the next reader to route around it, which
+is how a gate that would one day pass something wrong gets disabled. The route
+around it here was obvious and was not taken: restating `temp: 300` and
+`implicit: false` in the section would have satisfied the check in one line and
+left the bug in place for every other section in every other project.
+
+## The fix: d564e39 and a287b7a
+
+* **`equals` now reads the base-merged view.** The passing note says `STATED` or
+  `INHERITED from <stage>.inputs` for every key, and a key in neither says
+  `set nowhere` in the refusal.
+* **`unset` stays section-scoped, on purpose**, and the docstring now says why:
+  it exists so a hand-written list cannot silently beat something the stage
+  detects for itself - `dmmin`'s own `restraints: null` against
+  `coordination_redetect: true` - and that is a statement about what the
+  *section* says, not about what resolves. Its note now reads
+  `not stated in this section` rather than `absent or falsy`, so the asymmetry
+  between the two checks is readable instead of inferred.
+* **Ten tests.** Seven in `tests/test_sections_require.py`: an inherited value
+  satisfies `equals`; an inherited `false` satisfies a `false` requirement (the
+  `implicit` case exactly); a key set nowhere is **still refused**; a wrong value
+  in the base block is **still refused**; the section's own value overrides the
+  base; the report names the provenance; and a base-block value does **not** trip
+  `unset`. Three more in `tests/test_gates.py`, where the gate's contract lives.
+  Two wording assertions there were asserting the old notes and moved to the new
+  ones.
+* Measured in the ASH environment on Bunya: **55 passed** (`test_gates.py`),
+  **23 passed** (`test_sections_require.py`), **21 passed**
+  (`test_sections_structures.py`), zero failures.
+* **`same_as` was NOT changed, and that is a deferral, not a judgement.** Making
+  it resolve would mean merging both sides, and a reference read from site.yaml
+  rather than config.yaml has no base block to merge against. Named here so the
+  next reader does not mistake the asymmetry for a decision that was weighed.
+
+## The passing report, which IS the record of what the run was given
+
+    md_dmmin
+        structure  pdb_file   preprocess_results/finalsystem.pdb  (47997 atoms)
+        selectors  none in this section
+        unset      restraints, constraints - not stated in this section
+        equals     skip_npt = True - holds (STATED)
+        equals     skip_nvt = True - holds (STATED)
+        equals     implicit = False - holds (INHERITED from md.inputs)
+        equals     temp = 300 - holds (INHERITED from md.inputs)
+        resolved   16 keys the md stage will read
+
+**STATED (5):** `coordination_redetect True`, `pdb_file`, `restraints None`,
+`skip_npt True`, `skip_nvt True`. **INHERITED (11):** `cores 16`,
+`default_forcefields` (ff14SB, tip3p, hydroxide), `gentle True`,
+`implicit False`, `implicit_eps None`, `ligand_xml None`, `npt_timestep 0.001`,
+`nvt_time 1000`, `nvt_timestep 0.002`, `temp 300`, `traj_frequency 500`.
+
+**`ligand_xml: None` is not a missing ligand, and this was checked rather than
+assumed**, because an unparameterised meropenem is precisely the failure a clean
+report would otherwise have covered: `md_forcefields` falls back to
+`preprocess.results.ligand_xml`, which `CSR_dm/config.yaml` line 73 sets to
+`/scratch/user/uquadhik/CSR/CSR_dm/openff_MER.xml`.
+
+So the 3 Å rule reaches this di-zinc site the way the section intended - through
+`coordination_redetect`, with no hand-written list able to override it - and the
+run is minimisation only, both MD phases skipped.
+
+## Submitted: job 34722111
+
+    sbatch -J dmmin -p general --cpus-per-task=16 --mem=32G -t 01:00:00 \
+      /scratch/user/uquadhik/mcube/docs/csr/run.slurm md md_dmmin
+    Submitted batch job 34722111
+
+`activejobs` showed it **running 34 s after submission**, so nothing queued at 16
+cores / 32 G / 1 h. `md_dmmin` is now written into `CSR_dm/config.yaml`. This is
+**step 4 of the five-step chain** site.yaml lays out for this arm.
+
+## What this run owes the record, and what it does not settle
+
+* **The timing.** ¶338's resources are an upper bound and not a measurement; no
+  minimisation-only run has ever been timed in this project, because every `md`
+  section so far ran minimisation as the prelude to nanoseconds of MD. **The
+  next entry must state the number.**
+* **It does not touch ¶409's missing control.** `ringopen_d` re-run on the
+  129-atom waterless region is still the matched wild-type baseline for this
+  arm's barriers, and is still unrun (~6 h on that grid shape, per `ringopen_e`).
+* **Step 5 is still the risk, unchanged.** The equilibration gate of state.md §4
+  item 3 has never been passed for a two-metal site here, and item 2's 2.76 Å
+  band was voided by ¶216/¶326, so it has to be re-derived from 6DQH's **5.14 Å**
+  before it can judge a di-zinc run at all. A clean `dmmin` says nothing about
+  that gate.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
