@@ -269,9 +269,24 @@ GATES = {
 # different shapes (window setup, WHAM, MM->QM stitching) with no key in common,
 # so a single list would either miss a real failure or refuse a good run. An
 # unlisted stage is not checked, which is the safe direction for this guard.
+#
+# `md` carries `minimized` and `gentle` as well as the production outputs, since
+# 2026-12-15. A section with `skip_npt` and `skip_nvt` both true is a legitimate
+# configuration - it is how a clash is relaxed before anything is equilibrated,
+# and the mutant arm's `dmmin` is one - and it can produce neither `lastframe`
+# nor `trajfile`, so job 34722111 did its whole job in 10.9 minutes and was
+# recorded FAILED (D411). A guard that refuses a good run is how a guard gets
+# deleted, which is the same damage as one that passes a bad run.
+#
+# Both keys are only set when the work behind them ran: `md.py` records
+# `minimized` inside the `resume_state is None` branch and `gentle` inside the
+# `inputs.get("gentle")` branch. That is what makes them admissible here. Listing
+# `minimized` while it was set unconditionally would have passed the D153 case
+# below, which is why that placement was fixed in the same change rather than
+# this list being widened on its own.
 STAGE_PRODUCTS = {
     "preprocess": ("processed_pdb",),
-    "md": ("lastframe", "trajfile"),
+    "md": ("lastframe", "trajfile", "gentle", "minimized"),
     "qmmm": ("optimized_pdb", "lastframe", "trajfile", "opt_energy"),
     "scan": ("surface_results", "energies_csv"),
     "neb": ("saddlepoint_pdb", "images", "mep_energies"),

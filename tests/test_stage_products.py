@@ -77,3 +77,59 @@ class TestWhatIsAndIsNotChecked:
         import importlib.util
         for stage in STAGE_PRODUCTS:
             assert importlib.util.find_spec(f"mcube.{stage}") is not None, stage
+
+
+class TestAMinimisationOnlyMdRunIsNotAFailure:
+    """D411. Job 34722111 ran `dmmin` - `skip_npt` and `skip_nvt` both true, which
+    is how a clash is relaxed before anything is equilibrated - did its whole job
+    in 10.9 minutes, wrote a complete results record, printed `[DONE] Workflow
+    complete`, and was recorded FAILED, because neither `lastframe` nor
+    `trajfile` can exist when both production phases are skipped.
+
+    A guard that refuses a good run is how a guard gets deleted, which is the
+    same damage as one that passes a bad run. `minimized` and `gentle` are
+    admissible as products only because `md.py` sets each inside the branch that
+    earns it; the D153 case above is what would break if either were set
+    unconditionally, and the first test here is what pins that.
+    """
+
+    def test_the_dmmin_record_verbatim(self):
+        """Every key job 34722111's own [ERROR] line listed."""
+        confirm_produced("md", {
+            "coordination_beyond_bond_length": [["C:1:O2x", 2.86], ["C:2:O01", 2.65]],
+            "coordination_end": [{"metal": "B:1:ZN", "donor": "A:149:NE2"}],
+            "coordination_restraints": [["B:1:ZN", "A:149:NE2", 2.1, 500.0]],
+            "coordination_source": "redetected on .../finalsystem.pdb",
+            "coordination_start": [{"metal": "B:1:ZN", "donor": "A:149:NE2"}],
+            "forcefields": ["amber14/protein.ff14SB.xml"],
+            "gentle": "/s/md_dmmin_results/warmup_MD_cycle2_lastframe.pdb",
+            "metal_parameters": "iod",
+            "minimized": "/s/md_dmmin_results/frag-minimized.pdb",
+            "restraints": [],
+        })
+
+    def test_a_minimisation_alone_is_a_product(self):
+        """What the same section produces once `gentle: false` is stated."""
+        confirm_produced("md", {"minimized": "/s/frag-minimized.pdb"})
+
+    def test_a_warm_up_alone_is_a_product(self):
+        confirm_produced("md", {"gentle": "/s/warmup_MD_cycle2_lastframe.pdb"})
+
+    def test_an_md_that_built_a_system_and_stopped_still_fails(self):
+        """The direction that must not loosen: these keys are all written before
+        the minimisation, so a run that reached neither phase has none of the
+        four products and is still a non-zero exit."""
+        with pytest.raises(SystemExit) as exc:
+            confirm_produced("md", {
+                "coordination_source": "redetected on .../finalsystem.pdb",
+                "coordination_start": [{"metal": "B:1:ZN", "donor": "A:149:NE2"}],
+                "coordination_restraints": [["B:1:ZN", "A:149:NE2", 2.1, 500.0]],
+                "forcefields": ["amber14/protein.ff14SB.xml"],
+                "metal_parameters": "iod",
+                "restraints": [],
+            })
+        assert "computed nothing" in str(exc.value)
+
+    def test_a_none_product_does_not_count(self):
+        with pytest.raises(SystemExit):
+            confirm_produced("md", {"minimized": None, "gentle": None})

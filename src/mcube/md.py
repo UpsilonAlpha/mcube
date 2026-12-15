@@ -590,7 +590,14 @@ def run(args) -> Dict[str, Any]:
     if resume_state is None:
         print("[STEP] Minimization...")
         OpenMM_Opt(fragment=fragment, theory=mm, maxiter=500, tolerance=1)
-    result["minimized"] = Path("frag-minimized.pdb").resolve().as_posix()
+        # Recorded inside the branch that earns it, so the key means "this run
+        # minimised" rather than "frag-minimized.pdb is the conventional name".
+        # It was set unconditionally until 2026-12-15, which made it useless as
+        # evidence twice over: a resumed run pointed at a file an earlier run
+        # wrote (the stale-pointer hazard this project keeps meeting), and
+        # `confirm_produced` could not accept it as a product without also
+        # passing a stage that did nothing at all.
+        result["minimized"] = Path("frag-minimized.pdb").resolve().as_posix()
     save_result(result, filename=args.config, section=section)
 
     if inputs.get("gentle"):

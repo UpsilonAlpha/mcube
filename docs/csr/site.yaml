@@ -6116,9 +6116,26 @@ sections:
     submit: {partition: general, cores: 16, mem: 32G, time: "01:00:00"}
     require:
       unset: [restraints, constraints]
-      equals: {skip_npt: true, skip_nvt: true, implicit: false, temp: 300}
+      equals: {skip_npt: true, skip_nvt: true, implicit: false, temp: 300,
+               gentle: false}
     inputs:
       pdb_file: preprocess_results/finalsystem.pdb
+      gentle: false                 # ¶411, and it is the whole reason this run is
+                                    # being repeated. `skip_npt`/`skip_nvt` skip the
+                                    # PRODUCTION phases only; `md.py` runs
+                                    # `Gentle_warm_up_MD` on `inputs.get("gentle")`
+                                    # alone, and `gentle: true` INHERITED from
+                                    # `md.inputs` put 40 ps at 300 K after the
+                                    # minimisation in job 34722111. That warm-up
+                                    # ROTATED THE SUBSTRATE: the C3 carboxylate
+                                    # chelated both metals (O3x 7.054 -> 2.17 A on
+                                    # Zn1, O4x 4.617 -> 2.06 on Zn2), Asp185 OD1
+                                    # collapsed 5.808 -> 2.08 A onto Zn1, and the
+                                    # attacked carbonyl O2x LEFT Zn1. Every
+                                    # restrained contact held to 0.07 A, so what
+                                    # moved was what nothing held. Stated here AND
+                                    # gated in `require.equals`, because an
+                                    # inherited value is what caused this once
       coordination_redetect: true   # detects BOTH zinc spheres at cutoff 3.0 and
                                     # restrains them: the user's 3 A rule reaching
                                     # a di-zinc site without a hand-written list.
@@ -6132,8 +6149,19 @@ sections:
                                     # clash straight to NPT is how a box blows up
       restraints: null              # redetect supplies them; a hand list here would
                                     # silently win over it
-    # Resources are an UPPER BOUND and not a measurement (¶338): no
-    # minimisation-only run has been timed in this project, because every `md`
-    # section so far ran minimisation as the prelude to nanoseconds of MD. This
-    # run produces that number, and the next entry must state it.
+    # Resources: 1 h is still an upper bound, now with one measurement behind it.
+    # Job 34722111 did minimisation + the 40 ps warm-up in **654.9 s = 10.9 min**
+    # on 8 physical cores, 18% of the wall (¶411). With `gentle: false` only the
+    # minimisation runs, so this should finish in a small fraction of that - and
+    # THAT number is the minimisation-only timing ¶338 could only bound, which
+    # the next entry must state.
+    #
+    # ¶411's other finding belongs to the NEXT step, not this one: the arm still
+    # has to face the WT's own protocol (`gentle` + NPT + 1 ns NVT, which is what
+    # `md.inputs` holds and what the WT ran) to be comparable under ¶323, and 40 ps
+    # of it was already enough to lose the pose. Making this section minimise only
+    # defers that problem; it does not solve it. The restraint set is where it has
+    # to be solved, starting with Zn1-O2x at 2.86 A - flagged by
+    # `coordination_beyond_bond_length` at setup, and the one restrained contact
+    # that broke.
 
