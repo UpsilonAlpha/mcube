@@ -29652,6 +29652,128 @@ was wrong. Two different offsets are in play, which is how it went stale: **ours
 the renumbered output. A reader trusting that sentence writes `A:186:SER` and
 silently selects **Pro186**. Corrected in place.
 
+**¶416 - RESTRAIN IT, YES, BUT NOT THE CARBOXYLATE: THE CRYSTALS PUT IT ON Zn2.
+WHAT DRIFTED UNRESTRAINED IS THE ATTACK DISTANCE, AND THE TWO ARMS ARE NOT
+RUNNING THE SAME RESTRAINT LIST.**
+
+The user, 2026-12-15: *"if the issue is the carboxylate being unrestrained, just
+restrain it then?"*
+
+## 1. THE CARBOXYLATE ON Zn2 IS THE CANONICAL BINDING MODE, NOT AN ARTEFACT
+
+[[canonical-b3-puts-the-carboxylate-and-the-leaving-nitrogen-on-the-same-metal]]
+is `evidence: experimental`, `status: supported`, checked at ¶284, and it was
+already in the record when ¶412 and ¶413 called this a collapse. Measured on the
+two deposited B3 complexes carrying a substrate:
+
+    7UHI  L1 + intact moxalactam      Zn2 - O8  (C13 carboxylate)  **2.65**
+    5B15  SMB-1 + hydrolysed doripenem Zn2 - OAE (carboxylate)     **2.23**
+
+in its own words: *"the canonical complex is bidentate across the pair: carbonyl
+on Zn1, carboxylate and leaving nitrogen together on Zn2."* And
+[[the-crystal-derived-pose-puts-the-carboxylate-on-the-metal]] has our own
+experimentally placed ligand at **Zn - carboxylate 1.847 Å with the carbonyl NOT
+coordinated at 3.153**.
+
+**The mutant arm is the arm where that site exists.** Q93H/K226H restores the
+D-H-H triad (Asp92/His93/His226) that holds Zn2 in exactly those structures. So
+when the minimisation takes O4x from 4.617 to **2.003 Å** on Zn2, it is moving
+toward the mode two deposited structures agree on, from a starting pose that did
+not have it. **Restraining it out would suppress the one feature the comparison
+exists to test**, and would do it in the arm where the second metal is real.
+
+By the user's own 3 Å rule it was never a candidate either: at setup O4x is
+4.617 Å from Zn2, outside the detection radius, and `coordination_redetect`
+applied the rule exactly as written.
+
+**Half the canonical mode arrived and half did not.** Measured in
+`md_dmmin_results/frag-minimized.pdb` against the setup:
+
+    contact                      setup    minimised    canonical (7UHI / 5B15)
+    Zn2 - O4x carboxylate        4.617    **2.003**      2.65 / 2.23    ARRIVED
+    Zn1 - O2x carbonyl           2.859      2.889        2.53           held
+    Zn2 - N1x leaving N          5.444      4.795        2.67 / 2.33    DID NOT
+    Zn1 - O01 hydroxide          2.237      2.087          -
+    Zn1 - Zn2                    3.234    **4.595**        -
+    Asp185(file A:170) OD1-Zn1   5.808    **2.679**      5.78 (crystal pose)
+    **O01 - C4x  (the attack)**  **3.481**  **4.032**      -
+
+## 2. WHAT ACTUALLY WENT WRONG, AND IT IS THE ONE NUMBER A BARRIER RUNS ON
+
+**`O01-C4x` opened 3.481 -> 4.032 Å.** The nucleophile moved 0.55 Å *away* from
+the carbon it has to attack, with nothing holding it, because `dmmin` sets
+`restraints: null` and `coordination_redetect` restrains metal-donor pairs only.
+The WT lineage held this pair at **3.47-3.48 Å throughout** - state.md records it
+at every gate, *"held to within 0.03 Å"*, and *"3.47 through three successive
+pulls"*.
+
+Two further unrestrained motions, neither canonical:
+
+* **Zn1-Zn2 3.234 -> 4.595 Å.** No term holds a metal-metal distance;
+  `coordination_redetect` does not pair two metals with each other. 4.6 Å is long
+  for a hydroxide-bridged di-zinc site, and the bridge is already asymmetric
+  (Zn1-O01 2.087, Zn2-O01 2.599).
+* **Asp185 OD1 to 2.679 Å on Zn1**, from 5.808. The crystal-derived pose has it
+  at 5.78 and calls it *"too far to be a candidate"*, and ¶414 records that our
+  185 (file `A:170`) is **not in ¶385's QM region**, so QM/MM cannot undo it -
+  it would be an MM carboxylate at bonding distance from a QM zinc.
+
+## 3. THE REAL SECOND VARIABLE: THE ARMS DO NOT SHARE A RESTRAINT PROTOCOL
+
+¶413 looked for a confound in the pose and ¶415 found there is none. It is in the
+restraint block, and it is plain in site.yaml. `relax10`, the WT run the mutant's
+pose was transferred FROM:
+
+    coordination_redetect: false
+    restraints:
+      - [C:2:O01, C:1:C4x, 3.47]
+      - [B:1:ZN, C:1:O2x, 2.60, 500.0]
+      - [B:1:ZN, C:1:O1x, 3.82, 500.0]
+      - [A:226:NZ, A:92:OD2, 2.79, 500.0]
+      - [B:1:ZN, A:226:NZ, 5.27, 500.0]
+      - [B:1:ZN, A:92:OD2, 5.14, 500.0]
+
+`dmmin`: `coordination_redetect: true`, `restraints: null`. **Six explicit
+restraints and no detection against no explicit restraints and detection.** That
+is a protocol difference between the two arms of a comparison, and unlike ¶413's
+retracted pose claim it is visible in the config rather than inferred from a
+structure.
+
+**Three of the six transfer and three are obsolete, and which is which is the
+point of the mutant.** `[C:2:O01, C:1:C4x]`, `[B:1:ZN, C:1:O2x]` and
+`[B:1:ZN, C:1:O1x]` are about the substrate and transfer directly. The three
+naming `A:226:NZ` and `A:92:OD2` hold the Lys226 ammonium and the aspartate at
+the distances a *missing* Zn2 leaves them at - in this arm Lys226 **is** a
+histidine on the metal and Asp92 **is** a Zn2 ligand, restrained by
+`coordination_redetect` at 1.92-1.96 Å. So the real metal replaces those three,
+which is the thesis in one line.
+
+**Note what `relax10` establishes about the 3 Å rule**: `[C:2:O01, C:1:C4x, 3.47]`
+is not a coordination restraint at all and `[B:1:ZN, C:1:O1x, 3.82]` is outside
+3 Å. The WT protocol the user approved already restrains beyond the coordination
+sphere, so adding the attack distance to `dmmin` is matching the established arm,
+not an extension of the rule.
+
+## 4. PROPOSED, NOT DONE
+
+Add to `dmmin.inputs`, and nothing else:
+
+    restraints:
+      - [C:2:O01, C:1:C4x, 3.47]       # exactly the WT's target
+
+and leave `coordination_redetect: true` to hold the two spheres as it already
+does. **Not** a restraint on O4x-Zn2, for section 1's reason. The Zn1-Zn2 opening
+and Asp185's arrival are left as measured and recorded, because inventing targets
+for either means asserting a geometry no structure here supports - and under the
+user's scaffolding decision the honest route for both is the QM region, which for
+Asp185 means ¶385's region needs revisiting before `qmmm`.
+
+**Why this is worth a re-run rather than a note:** at `O01-C4x` 4.032 Å a QM/MM
+optimisation does not start in the reactant basin the WT's barrier was computed
+from, so the two arms would have different reactant geometries and ¶207's rule
+would not be the only thing standing between them and an unreadable difference.
+The run costs 112 seconds.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
