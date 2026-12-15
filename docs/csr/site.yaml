@@ -6160,8 +6160,16 @@ sections:
     # has to face the WT's own protocol (`gentle` + NPT + 1 ns NVT, which is what
     # `md.inputs` holds and what the WT ran) to be comparable under ¶323, and 40 ps
     # of it was already enough to lose the pose. Making this section minimise only
-    # defers that problem; it does not solve it. The restraint set is where it has
-    # to be solved, starting with Zn1-O2x at 2.86 A - flagged by
-    # `coordination_beyond_bond_length` at setup, and the one restrained contact
-    # that broke.
+    # defers that problem; it does not solve it.
+    #
+    # ¶413 SUPERSEDES THIS SECTION'S READING OF WHY. The restraint set is one
+    # lever and the smaller one: measured in the two arms' own preprocess output,
+    # the mutant's C3 carboxylate sits **7.379 Å from Ser186 OG** against the WT's
+    # **3.640**, and **4.617 Å from Zn2** against the WT's 6.370 from its single
+    # zinc - so in this arm the carboxylate is anchored by nothing and the metal is
+    # the only thing pulling. The attacked carbonyl is 2.859 Å here against the
+    # WT's 1.940. Those are pose-transfer differences (¶363-365 fitted on the metal
+    # site; the C3 end is across the molecule), they are second and third variables
+    # under ¶323, and they are upstream of the metal model, the restraints and the
+    # equilibration protocol alike. Do not tune this section against them.
 

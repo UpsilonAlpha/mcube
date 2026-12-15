@@ -29258,6 +29258,146 @@ restraint set, at what distances, and whether a `coordination_redetect` that
 detects at 3.0 Å should be allowed to hand a structure to QM/MM in which donors
 crossed that boundary during the run it was gating.
 
+**¶413 - THE MM POSE IS SCAFFOLDING (user's decision). AND THE REASON THE
+CARBOXYLATE COLLAPSES IS NOT THE METAL MODEL - IT IS THAT THE TRANSFERRED POSE
+LEAVES IT UNANCHORED.**
+
+The user, 2026-12-15: *"the MM pose is scaffolding - what is O3x? if it's outside
+of 3A why would it collapse onto the metal? would it be worthwhile using a generic
++2 zinc instead of a 12-6 term one?"*
+
+**The decision, recorded as scope:** the MM structure is scaffolding for QM/MM and
+is not asked to be right. It is asked to be a sane starting geometry. ¶412's
+closing framing - *"the restraint set is where that has to be solved"* - is too
+narrow and is superseded here; the restraint set is one lever and the smaller one.
+
+## 1. What O3x is, read off the structure
+
+In `preprocess_results/finalsystem.pdb`, by bond length inside the `mer` residue:
+
+    O3x - C6x  1.196 A        O4x - C6x  1.239 A
+    O2x - C4x  1.207 A        O1x - C2x  1.405 A  (and O1x-H5x 0.972)
+
+**O3x and O4x are the two oxygens of ONE carboxylate, on C6x** - meropenem's C3
+carboxylate, the group Ser186 anchors (site.yaml: *"Ser186 is the canonical
+carboxylate anchor"*). They share a delocalised -1. O2x is the β-lactam carbonyl
+on C4x, the carbon the hydroxide attacks. O1x is the 6α-hydroxyethyl hydroxyl
+carrying ¶404's H5x.
+
+So ¶411 and ¶412 were describing **one event in two halves**, not two
+independent collapses.
+
+## 2. Why a donor at 4.6 A collapses, and why O3x followed
+
+**3.0 Å is a detection cutoff, not a wall.** It is the radius
+`coordination_redetect` searches to decide what to restrain. Nothing in the force
+field changes at 3.0 Å, and being outside it buys no resistance - it only means
+nothing was holding that pair.
+
+**What pulls.** The carboxylate's -1 against a **+2/+2 pair 3.234 Å apart** - a
++4 centre - at 4.617 Å, in a buried site with no explicit water between them to
+screen it. **What pushes back:** only the Lennard-Jones wall, whose Zn-O minimum
+sits at **1.89 Å** with the IOD set in use. So there is a deep well at about 2 Å
+and a clear downhill path from 4.6 Å. Minimisation is a downhill walk; it finds
+the well. No barrier exists to be crossed, which is why no thermal argument is
+needed and why ¶412 found this with the dynamics switched off.
+
+**The restraints make it worse, specifically.** Eight of them pin both metals and
+seven of their donors at 500 kcal/mol/Å². The metals therefore cannot relax away
+from the approaching carboxylate, and the only mobile party in the contact is the
+carboxylate itself, so the whole relaxation goes into moving it.
+
+**O3x did not collapse on its own.** Measured in `frag-minimized.pdb`, after
+minimisation alone:
+
+    O4x - Zn2  2.003 A        O3x - Zn2  3.285 A        C6x - Zn2  2.972 A
+
+O3x is **just outside the 3.0 Å census** and the carboxylate is already
+near-bidentate on Zn2. The 40 ps then rotated it the rest of the way onto Zn1 at
+2.17 Å, producing a carboxylate bridging the two metals. **That is mcube's own
+printed warning, verbatim**: *"a carboxylate held that close can rotate its other
+oxygen on (D120)"*. It fired at setup on this very pair.
+
+**And the enabling condition, which is the part that matters.** The mutant's
+carboxylate is anchored by nothing. Measured in the two arms' own
+`preprocess_results/finalsystem.pdb` - same stage, same construction, so this is
+not a cross-lineage comparison (¶405's error):
+
+    contact                      WT (1 Zn)   mutant (2 Zn)
+    Ser186 OG - O4x              3.640       7.379
+    Ser186 OG - O3x              5.180       7.177
+    Asn225 OD1 - O4x             6.232       8.644
+    O4x - nearest Zn             6.370       4.617
+    O3x - nearest Zn             6.222       5.408
+    O2x - Zn1 (attacked C=O)     1.940       2.859
+
+In the wild type the carboxylate is **3.64 Å from its Ser186 anchor and 6.4 Å
+from the metal**. In the mutant it is **7.38 Å from Ser186 and 4.6 Å from Zn2**.
+Nothing competes with the metal, so MM does the only thing it can.
+
+**This is a pose-transfer finding, not only a force-field one.** ¶363-365 built
+this arm from the user's crystal *"with the WT pose transferred on a metal-site
+fit"*. A fit on the metal site places the β-lactam end; the C3 carboxylate is
+across the molecule and landed where the fit left it. The attacked carbonyl also
+differs: **1.94 Å in the WT against 2.859 Å here**, which is why
+`coordination_beyond_bond_length` flagged it. Under ¶323 that is a **second and a
+third variable** in a comparison meant to test two mutations, and neither is
+caused by the mutations.
+
+## 3. A generic +2 zinc instead of the 12-6 IOD set: no, and `ions.py` says why
+
+* **"Generic" is `metal_parameters: none`, Amber's stock `amber14/tip3p.xml`,
+  and it is WORSE.** Its Zn-O pair minimum sits at about **1.69 Å** against a real
+  Zn-O bond of 2.0-2.1 Å, and `ions.py`'s docstring names that as the cause of
+  exactly this failure - *"which is why a non-coordinating donor can collapse onto
+  the metal during MM"*. IOD moves the minimum to **1.89 Å** and is what job
+  34729972 used (`metal_parameters: iod` in its results). Switching to generic
+  would deepen the trap by ~0.2 Å of well position.
+* **It is still a legitimate CONTROL for Zn(II)**, and only for Zn(II): the same
+  docstring says stock radii are *"only suboptimal"* for zinc while being
+  *"a known-wrong parameterisation"* for a lanthanide. So `none` can be an arm of
+  a comparison here; it cannot be a fix.
+* **The other model already in mcube is 12-6-4** (`metal_parameters: 1264`), which
+  adds the ion-induced-dipole -C4/r⁴ term and is the usual remedy for
+  over-attraction. **Our own recorded source rules it out for this case:**
+  *"C4 is not fitted to protein ligands, and the alpha-ratio rule tends to
+  over-bind carboxylates (Jafari et al., J. Phys. Chem. B 2024, 128, 684)."* The
+  artefact here is a carboxylate over-binding, so 12-6-4 is predicted to make it
+  worse. Predicted, not measured - it is a one-key control if anyone wants it.
+* **No nonbonded set fixes this at all**, and `ions.py` says so in its second
+  paragraph: *"A 12-6 potential knows only distance and atom type, so it cannot
+  tell a ligand from a non-ligand and every oxygen in reach is still rewarded for
+  approaching; only something that knows which atoms are ligands can stop that."*
+  The things that know: the coordination restraints, a bonded or dummy-atom metal
+  model (**not in mcube**), or QM. Given the scaffolding decision, QM is the
+  answer and the metal model should not be touched.
+
+## One consequence of "scaffolding" that has to be said
+
+QM/MM can undo the carboxylate artefact: `C:1` is the whole ligand, so **O3x and
+O4x and both zincs are in the mutant's QM region** (¶385).
+
+**It cannot undo Asp185.** Our 185 is file `A:170`, and ¶385's region is
+`A:73 A:75 A:77 A:78 A:149 A:171 A:210 A:211` - **A:170 is not in it**, and A:171
+is Ser186, its sequence neighbour. So the minimised structure puts an
+**MM-parameterised aspartate carboxylate 2.679 Å from a QM zinc** (OD1; OD2 at
+3.931), inside the `actradius: 8` active region. A charged MM group at bonding
+distance from a QM metal is a boundary artefact QM/MM polarises against rather
+than relaxes.
+
+Also recorded, because nothing held it either: **Zn1-Zn2 went 3.234 -> 4.595 Å
+during the minimisation alone.** The restraints are Zn-donor distances; no term
+holds the metal-metal separation.
+
+## What follows, and none of it is done
+
+The arm's starting structure differs from the WT's in the ligand's placement, not
+only in the mutations, and that is upstream of the metal model, the restraint set
+and the equilibration protocol alike. The question to settle before any of those
+is whether the transferred pose should be re-fitted so the C3 carboxylate reaches
+Ser186 as it does in the WT - which is a question about `dmcsr_mich_metal.pdb`
+and the fit, not about mcube.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
