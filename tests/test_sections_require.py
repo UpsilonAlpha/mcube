@@ -222,3 +222,98 @@ class TestSubmit:
             "inputs": dict(BASE, charge=0)}})
         with pytest.raises(SystemExit):
             mod.main(file, ["arm"], dry_run=True)
+
+
+class TestEqualsReadsWhatTheRunReads:
+    """`equals` asserts the value the RUN uses, so it is checked base-merged.
+
+    mcube merges a section's `inputs` over the base `<stage>.inputs` block
+    (`md.md_inputs`, `cli.env_exports`), so a key the section never states is
+    still read, at whatever the base says. Checking the bare section refused
+    the mutant arm's `dmmin` for `implicit` and `temp` being None while
+    `md.inputs` set both to exactly what the gate asked for. A gate that fails
+    on a value that is right is the same defect as one that passes on a value
+    that is wrong: both teach the next reader to route around it.
+
+    `unset` is the deliberate exception and the last test here pins it.
+    """
+
+    def base(self, home, inputs):
+        data = yaml.safe_load(open(home / "config.yaml"))
+        data["md"] = {"inputs": dict(inputs)}
+        (home / "config.yaml").write_text(yaml.safe_dump(data, sort_keys=False))
+
+    def test_a_value_only_the_base_block_states_satisfies_equals(self, mod, home):
+        self.base(home, {"temp": 300})
+        file = site(home, {"arm": {
+            "stage": "md",
+            "require": {"equals": {"temp": 300}},
+            "inputs": dict(BASE)}})
+        mod.main(file, ["arm"])
+        assert written(home, "md_arm")["charge"] == 2
+
+    def test_an_inherited_false_satisfies_a_false_requirement(self, mod, home):
+        """`implicit: false` in the base block is a value, not an absence - the
+        exact pair `dmmin` was refused on."""
+        self.base(home, {"implicit": False, "temp": 300})
+        file = site(home, {"arm": {
+            "stage": "md",
+            "require": {"equals": {"implicit": False, "temp": 300}},
+            "inputs": dict(BASE)}})
+        mod.main(file, ["arm"])
+        assert written(home, "md_arm") is not None
+
+    def test_a_key_set_nowhere_is_still_refused(self, mod, home):
+        """The direction that must not loosen: absent is not false and not 300."""
+        self.base(home, {"cores": 16})
+        file = site(home, {"arm": {
+            "stage": "md",
+            "require": {"equals": {"temp": 300}},
+            "inputs": dict(BASE)}})
+        with pytest.raises(SystemExit):
+            mod.main(file, ["arm"])
+        assert written(home, "md_arm") is None
+
+    def test_a_wrong_value_in_the_base_block_refuses(self, mod, home):
+        self.base(home, {"temp": 310})
+        file = site(home, {"arm": {
+            "stage": "md",
+            "require": {"equals": {"temp": 300}},
+            "inputs": dict(BASE)}})
+        with pytest.raises(SystemExit):
+            mod.main(file, ["arm"])
+
+    def test_the_section_overrides_the_base_block(self, mod, home):
+        """The section is what the merge puts on top, so it is what counts."""
+        self.base(home, {"temp": 310})
+        file = site(home, {"arm": {
+            "stage": "md",
+            "require": {"equals": {"temp": 300}},
+            "inputs": dict(BASE, temp=300)}})
+        mod.main(file, ["arm"])
+        assert written(home, "md_arm")["temp"] == 300
+
+    def test_the_report_names_where_a_passing_value_came_from(self, mod, home, capsys):
+        """D317/D320: inherited and stated resolve alike and are not alike."""
+        self.base(home, {"temp": 300})
+        file = site(home, {"arm": {
+            "stage": "md",
+            "require": {"equals": {"temp": 300, "charge": 2}},
+            "inputs": dict(BASE)}})
+        mod.main(file, ["arm"], dry_run=True)
+        out = capsys.readouterr().out
+        assert "INHERITED from md.inputs" in out
+        assert "STATED" in out
+
+    def test_unset_is_not_merged_so_a_base_value_does_not_trip_it(self, mod, home):
+        """The asymmetry, and it is deliberate. `unset` exists so a hand list
+        cannot silently beat something the stage detects for itself - `dmmin`'s
+        `restraints: null` against `coordination_redetect`. That is a statement
+        about what the SECTION says; a value the base supplies is not it."""
+        self.base(home, {"opt_constraints": [["B:1:ZN", "A:88:NE2", 2.8]]})
+        file = site(home, {"arm": {
+            "stage": "md",
+            "require": {"unset": ["opt_constraints"]},
+            "inputs": dict(BASE)}})
+        mod.main(file, ["arm"])
+        assert written(home, "md_arm") is not None

@@ -43,6 +43,14 @@ compares against the reference section **as written in config.yaml**, i.e. what
 the job will actually read, falling back to site.yaml if it has not been written
 yet and saying which it used.
 
+`equals` and `unset` read deliberately different things, and the report names
+which for every key. `equals` is about the value the run USES, so it is checked
+against the base-merged view - a key the section never states still counts, at
+whatever `<stage>.inputs` says, because that is what mcube hands the stage.
+`unset` is about what the SECTION states, so it is not merged: it exists to stop
+a hand-written list from silently overriding something the stage detects for
+itself, and a value the base supplies is not that mistake.
+
 `submit` is the resources, and `--submit` runs the `sbatch` line this script
 prints (`--dry-run` prints it and writes nothing). So a new arm is a section in
 site.yaml and nothing else.
@@ -170,7 +178,8 @@ def _flat(value):
     return (isinstance(value, bool), value)
 
 
-def check_require(name, inputs, require, reference_inputs, reference_from):
+def check_require(name, inputs, require, reference_inputs, reference_from,
+                  resolved=None):
     """(problems, notes) for a section's own `require:` block.
 
     `problems` refuse the write. `notes` are (label, text) rows saying what was
@@ -180,6 +189,22 @@ def check_require(name, inputs, require, reference_inputs, reference_from):
     Every check is declarative and lives in site.yaml, so a new arm needs no
     script. `same_as` is the one that earns its keep: it is what makes a pair of
     runs a controlled comparison rather than two runs.
+
+    `resolved` is `resolved_inputs(...)`: every key the stage will actually
+    read, base-merged, with provenance. `equals` is checked against THAT and
+    not against the section's own `inputs`, because `equals` asserts the value
+    the run uses and mcube merges a section over the base `<stage>.inputs`
+    block (`md.md_inputs`, `cli.env_exports`). Checking the bare section
+    refused `dmmin` for `implicit`/`temp` being None when `md.inputs` sets both
+    to exactly what the gate asked for - a gate failing on a value that is
+    right is the same defect as one passing on a value that is wrong, because
+    both teach the next reader to route around it.
+
+    `unset` stays deliberately section-scoped, and its message says "here": it
+    exists so a hand-written list cannot silently win over something the stage
+    detects (`dmmin`'s `restraints: null` against `coordination_redetect`), and
+    that is a statement about what the SECTION says, not about what resolves.
+    The asymmetry is the point, so both are named in the notes.
     """
     problems, notes = [], []
     if not isinstance(require, dict):
@@ -196,15 +221,22 @@ def check_require(name, inputs, require, reference_inputs, reference_from):
             problems.append("%s: `%s` must not be set here, and is: %r"
                             % (name, key, inputs[key]))
     if unset:
-        notes.append(("unset", "%s - absent or falsy" % ", ".join(unset)))
+        notes.append(("unset", "%s - not stated in this section"
+                      % ", ".join(unset)))
 
+    # A caller that passes nothing gets the section's own inputs, which is what
+    # this read before the base block was merged in: no silent change of answer
+    # for anything outside `main`, and the provenance still says which it was.
+    if resolved is None:
+        resolved = [(key, inputs[key], "STATED") for key in sorted(inputs)]
+    where = {key: (value, prov) for key, value, prov in resolved}
     for key, want in (require.get("equals") or {}).items():
-        got = inputs.get(key)
+        got, prov = where.get(key, (None, "set nowhere"))
         if _flat(got) != _flat(want):
-            problems.append("%s: `%s` is %r, and require.equals says %r"
-                            % (name, key, got, want))
+            problems.append("%s: `%s` is %r (%s), and require.equals says %r"
+                            % (name, key, got, prov, want))
         else:
-            notes.append(("equals", "%s = %r - holds" % (key, got)))
+            notes.append(("equals", "%s = %r - holds (%s)" % (key, got, prov)))
 
     same = require.get("same_as")
     if same:
@@ -431,13 +463,16 @@ def main(site_file, names, submit=False, dry_run=False):
                     "the name has to match what is there."
                     % (name, given[0][1], ", ".join(missing)))
         req_notes = []
+        # Resolved once and handed to both: the gate has to judge the values the
+        # run will read, and the report has to print the same ones.
+        resolved = resolved_inputs(stage, inputs, written)
         if body.get("require"):
             same = (body["require"].get("same_as") or {})
             ref = same if isinstance(same, str) else same.get("section")
             ref_inputs, ref_from = (reference_for(ref, available, written)
                                     if ref else (None, "nowhere"))
             found, req_notes = check_require(name, inputs, body["require"],
-                                             ref_inputs, ref_from)
+                                             ref_inputs, ref_from, resolved)
             problems += found
         planned[section] = (inputs, given[0][1] if given else None,
                             sels + resids, body.get("submit"),
@@ -445,7 +480,7 @@ def main(site_file, names, submit=False, dry_run=False):
         reports[section] = {"given": given, "sels": sels, "resids": resids,
                             "index": index, "atoms": len(index),
                             "require": req_notes, "stage": stage,
-                            "resolved": resolved_inputs(stage, inputs, written)}
+                            "resolved": resolved}
 
     if problems:
         print("NOT WRITING. Problems:")
