@@ -1815,7 +1815,19 @@ The hydroxide **bridges both metals** and the WT's does not - re-measure after
 equilibration before treating that as a result.
 
 **The mutant `md` HAS started, 2026-12-15 (¶410): `dmmin` is job 34722111**,
-running within 34 s of submission at 16 cores / 32 G / 1 h. **NOT minimisation
+**FINISHED 2026-12-15 12:36:51 AEST in 654.9 s = 10.9 min** (18% of the 1 h
+wall), and **Slurm records it FAILED**: `cli.STAGE_PRODUCTS["md"]` wants
+`lastframe` or `trajfile`, which a run with both production phases skipped
+cannot produce, so `confirm_produced` exits non-zero on a run that did what it
+was asked (¶411; the results record is complete and was written first).
+**The 40 ps warm-up destroyed the Michaelis pose**: the C3 carboxylate swung
+onto both metals (O3x 7.054 -> 2.17 Å on Zn1, O4x 4.617 -> 2.06 on Zn2),
+Asp185 OD1 collapsed 5.808 -> 2.08 Å onto Zn1, and the attacked carbonyl
+**O2x left Zn1** (2.859 Å, restrained, flagged at setup as beyond bond length).
+Everything inside the restrained set held to 0.07 Å. Use
+`md_dmmin_results/frag-minimized.pdb` (MD-free); **do not** use
+`warmup_MD_cycle2_lastframe.pdb`, which `results.gentle` points at. It ran
+within 34 s of submission at 16 cores / 32 G / 1 h. **NOT minimisation
 only** - `skip_npt` and `skip_nvt` skip the production phases, but `gentle: True`
 is INHERITED from `md.inputs` and `md.py` runs `Gentle_warm_up_MD` on that key
 alone, so the run is minimisation **+ 40 ps of restrained MD** graded

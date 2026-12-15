@@ -29022,6 +29022,134 @@ hand a later stage the 10 K frame instead of the 300 K one. It is not: the log
 names the trajectories `warmup_MD_cycle0` upward, so with three MD-steps the last
 is `cycle2` and `md.py` is right. Checked before being written down.
 
+**¶411 - `dmmin` FINISHED IN 10.9 MINUTES, SLURM RECORDS IT FAILED, AND THE 40 ps
+WARM-UP DESTROYED THE MICHAELIS POSE.**
+
+Job **34722111** finished **2026-12-15 at 12:36:51 AEST**, `[DONE] Workflow
+complete`, **ASH Total Walltime 654.9 s = 10.9 minutes** on `--cpus-per-task=16`
+(8 physical cores, `OMP_NUM_THREADS=8`, binding off). ¶338 could only bound this
+at 1 h; it used **18% of the wall**. That is the project's first timing for
+minimisation + gentle warm-up on a 47,997-atom system, and it is *not* the
+minimisation-only timing ¶410 promised - see ¶410's addendum.
+
+## It exited non-zero, and mcube's own guard is why
+
+    [ERROR] md finished without producing any of lastframe, trajfile, so it
+    computed nothing. What it did write: coordination_beyond_bond_length,
+    coordination_end, coordination_restraints, coordination_source,
+    coordination_start, forcefields, gentle, metal_parameters, minimized,
+    restraints. This is a configuration that gave the stage nothing to do, not a
+    result - exiting non-zero so the job is not recorded as a success.
+
+`cli.STAGE_PRODUCTS["md"]` is `("lastframe", "trajfile")`, and a section with
+`skip_npt` and `skip_nvt` both true can produce neither, because both come from
+the production phases. The guard exists for D153 - build the system, print
+`[DONE]` in 14 s, write a results record with no energy and be recorded
+COMPLETED - and here it fires on a configuration that did exactly what it was
+asked to do. **A guard that fails a good run is how a guard gets deleted**, which
+is the same failure direction as the `require.equals` bug fixed in ¶410, in the
+same stage, on the same day.
+
+**The obvious fix is wrong and it was checked before being written down.**
+Adding `minimized` to the list would pass a genuine no-op: `md.py` sets
+`result["minimized"]` *outside* the `if resume_state is None:` block, so it is
+recorded whether or not a minimisation ran. `gentle` is only set when the warm-up
+ran, so adding that alone is safe - but it would leave a true minimisation-only
+run (`gentle: false`, both phases skipped) failing, which is the configuration
+this section was written to be. **Not fixed this turn.** The change needs
+`result["minimized"]` moved inside the branch that earns it, and that touches the
+resume path, which is D182's. Recorded here as the next change rather than
+guessed at.
+
+**Nothing was lost by the non-zero exit.** The results record is complete and
+`save_result` wrote it before the guard ran: `minimized`,
+`gentle -> md_dmmin_results/warmup_MD_cycle2_lastframe.pdb`, both coordination
+censuses, the force-field list (**`openff_MER.xml` IS in it**, as ¶410 predicted
+from `md_forcefields`' fallback to `preprocess.results.ligand_xml`), and
+`metal_parameters: iod`.
+
+## The result that matters: the pose did not survive the warm-up
+
+`coordination_redetect` censuses the 3.0 Å sphere before and after. **Before, all
+eight contacts restrained at 500 kcal/mol/Å²; after, ten contacts:**
+
+    HELD (restrained, every one within 0.07 A)
+      Zn1  His164 NE2   2.10 -> 2.08      Zn2  Asp92 OD2   1.92 -> 1.93
+      Zn1  His88  NE2   2.20 -> 2.21      Zn2  His93 NE2   2.23 -> 2.17
+      Zn1  OH     O01   2.24 -> 2.16      Zn2  His226 NE2  2.34 -> 2.37
+                                          Zn2  OH    O01   2.65 -> 2.59
+
+    APPEARED - and the distances at setup are measured in this arm's own
+    `finalsystem.pdb`, not carried from another lineage (the p405 error):
+      Zn1 - Asp185 OD1   5.808 -> 2.08 A    moved 3.73 A   [nothing held it]
+      Zn1 - mer O3x      7.054 -> 2.17 A    moved 4.88 A   [nothing held it]
+      Zn2 - mer O4x      4.617 -> 2.06 A    moved 2.56 A   [nothing held it]
+
+    LEFT
+      Zn1 - mer O2x      2.859 -> out of the 3.0 A sphere   [RESTRAINED]
+
+mcube printed its own reading, and it is the right one:
+
+> *"3 of them are on pairs NOTHING held: a non-bonded metal has no Pauli
+> repulsion to stop a donor collapsing onto it, and a contact that appeared was
+> not there to be restrained at setup. The pairs marked [restrained] were held at
+> a target distance, so a change there is the restraint's doing or the force field
+> fighting it - read it as a restraint to revisit, not as the metal pulling a
+> donor in."*
+
+**What this is, in one line: the substrate rotated.** Its C3 carboxylate swung
+onto both metals - O3x chelating Zn1 at 2.17, O4x chelating Zn2 at 2.06 - while
+the β-lactam carbonyl O2x, **the carbon the hydroxide attacks**, came off Zn1
+altogether. A 4.88 Å migration in 40 ps is not a thermal excursion. Asp185, 5.808
+Å away at setup in this arm's own structure (and 5.78 Å in the crystal-derived WT
+pose, agreeing to 0.03 Å without being quoted for it), is now a 2.08 Å ligand on
+Zn1.
+
+**The user's hard rule earned itself here.** *"We don't use classical MD for
+coordination - that's a hard rule."* Everything inside the restrained set held to
+0.07 Å. Everything that moved was either unrestrained, or restrained at a
+distance mcube had **already warned at setup was not a bond** - the two
+`coordination_beyond_bond_length` entries, `C:1:O2x` at 2.86 Å and `C:2:O01` at
+2.65 Å, and it is the 2.86 Å one that left. The warning predicted the failure
+before the MD started and is recorded in `md_dmmin.results`.
+
+**And it is downstream of the inherited key.** Had `gentle: false` been stated in
+the section, this run would have been the minimisation its own comment describes,
+there would have been no 40 ps at 300 K, and none of this would have happened.
+¶410's addendum records reading `gentle True ... INHERITED from md.inputs` in the
+gate's provenance table without noticing it; **this is what that cost** - about
+11 minutes of compute and a warm-up frame that cannot be used.
+
+## What is and is not usable
+
+* **Usable: `md_dmmin_results/frag-minimized.pdb`.** Written before any MD, and
+  written twice - once by `[STEP] Minimization` (`OpenMM_Opt`, maxiter 500) and
+  then overwritten by `Gentle_warm_up_MD`'s own `initial_opt` 10-step
+  minimisation, which also runs before MD-step 0. So the file on disk is
+  minimised and MD-free, which is what the next stage needs.
+* **Not usable: `warmup_MD_cycle2_lastframe.pdb`**, which `result["gentle"]`
+  points at and which is the 300 K end frame carrying the rotated substrate. Any
+  stage reading `gentle` from this section reads the damaged pose. **Nothing has
+  been pointed at it.**
+* **This says nothing about the equilibration gate of state.md §4 item 3**, which
+  has still never been passed for a two-metal site. That gate was not written to
+  judge a warm-up, and item 2's 2.76 Å band is still void (¶216/¶326, to be
+  re-derived from 6DQH's 5.14 Å). What this says is narrower and harder: on this
+  arm, 40 ps of restrained classical MD is enough to lose the pose, so the gate
+  will have to judge a structure that classical MD never touched.
+
+## Two decisions this hands the user, neither taken here
+
+1. **Re-run `dmmin` with `gentle: false`**, making the section do what its comment
+   says. One key in site.yaml, ~1 minute of compute by the timing above (the
+   minimisation is a small fraction of the 10.9 min).
+2. **Whether Zn1-O2x should be restrained at 2.86 Å at all.** It is the contact
+   mcube flagged, the one that broke, and the one whose geometry the whole
+   mechanism rests on. ¶383 said to re-measure the bridging hydroxide after
+   equilibration before treating it as a result; the same now applies to the
+   carbonyl-metal contact, and `coordination_warn_above` exists precisely so this
+   is set deliberately rather than inherited.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
