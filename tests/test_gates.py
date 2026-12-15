@@ -41,8 +41,10 @@ REGION_A = {"A": {10: "HIS", 12: "ASP"}}
 REGION_B = {"A": {10: "HIS", 12: "ASP", 14: "GLU"}}
 
 
-def require(name, inputs, block, reference=None, reference_from="config.yaml"):
-    return sections.check_require(name, inputs, block, reference, reference_from)
+def require(name, inputs, block, reference=None, reference_from="config.yaml",
+            resolved=None):
+    return sections.check_require(name, inputs, block, reference,
+                                  reference_from, resolved)
 
 
 # =========================================================
@@ -58,7 +60,17 @@ class TestUnset:
     def test_absent_or_falsy_passes_and_says_what_it_checked(self):
         problems, notes = require("arm", {"restraints": []}, {"unset": ["restraints"]})
         assert problems == []
-        assert ("unset", "restraints - absent or falsy") in notes
+        assert ("unset", "restraints - not stated in this section") in notes
+
+    def test_a_base_block_value_does_not_trip_unset(self):
+        """`unset` is NOT base-merged, and the note says so. It exists to stop a
+        hand-written list beating something the stage detects for itself, which
+        is a statement about the section; a value the base supplies is not it."""
+        problems, _ = require(
+            "arm", {}, {"unset": ["restraints"]},
+            resolved=[("restraints", [["A:10:NE2", "A:12:OD1", 2.2]],
+                       "INHERITED from md.inputs")])
+        assert problems == []
 
 
 class TestEquals:
@@ -70,7 +82,23 @@ class TestEquals:
     def test_a_right_value_passes_and_is_reported(self):
         problems, notes = require("arm", {"charge": 2}, {"equals": {"charge": 2}})
         assert problems == []
-        assert ("equals", "charge = 2 - holds") in notes
+        assert ("equals", "charge = 2 - holds (STATED)") in notes
+
+    def test_a_value_the_base_block_supplies_satisfies_equals(self):
+        """`equals` asserts the value the RUN uses, and mcube merges a section
+        over `<stage>.inputs`, so a key the section never states still counts.
+        This is what refused `dmmin` for a `temp` and an `implicit` that the
+        base block set to exactly what the gate asked for."""
+        problems, notes = require(
+            "arm", {}, {"equals": {"temp": 300}},
+            resolved=[("temp", 300, "INHERITED from md.inputs")])
+        assert problems == []
+        assert ("equals", "temp = 300 - holds (INHERITED from md.inputs)") in notes
+
+    def test_a_key_in_neither_the_section_nor_the_base_is_still_refused(self):
+        problems, _ = require("arm", {}, {"equals": {"temp": 300}}, resolved=[])
+        assert len(problems) == 1
+        assert "set nowhere" in problems[0]
 
     def test_a_missing_key_is_refused_rather_than_ignored(self):
         problems, _ = require("arm", {}, {"equals": {"rigid_water": False}})
