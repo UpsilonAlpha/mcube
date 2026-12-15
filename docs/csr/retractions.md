@@ -1770,3 +1770,34 @@ gate fixed in the same entry for exactly this hazard (D317/D320). It was printed
 and read, and the inherited key that changes what the stage *does* was not
 noticed in it. A tool that makes a hazard visible does not remove the reader's
 job. See the ¶410 addendum.
+
+## ¶413: the WT comparison that made it a pose-transfer finding
+
+¶413 reported the mutant's C3 carboxylate at **7.379 Å** from Ser186 OG *"against
+the WT's 3.640"* and concluded that *"the mutant's carboxylate is anchored by
+nothing"*, that this is *"a pose-transfer finding, not only a force-field one"*,
+and that it is *"a second and a third variable"* in the WT-versus-mutant
+comparison under ¶323.
+
+The 3.640 was measured in `CSR_mich/preprocess_results/finalsystem.pdb`, whose
+config names its input as `csr_crystal_restrained_end.pdb` - **the crystal-derived
+pose, not the structure the transfer used**. The transfer's WT input is
+`relax10_nowat.pdb`, identified by the transferred group's internal distances
+(invariant under any rigid fit): 0.0012 Å against 0.81 Å for the def2-SVP frames.
+There, **Ser186 OG - O4x is 6.851 Å**, so the transfer is faithful to **+0.53 Å**,
+with the carbonyl at +0.25 Å and the nucleophile at +0.20 Å.
+
+Withdrawn: "anchored by nothing"; the pose-transfer framing; the second and third
+variables; and the site.yaml comment on `dmmin` that carried them. Not withdrawn:
+O3x and O4x being the two oxygens of one carboxylate; the collapse mechanism;
+O3x arriving by rotation rather than independently; and the metal-model answer -
+none of which rests on the WT comparison.
+
+**It is ¶405's error, committed two entries after citing it, with an explicit
+claim of immunity**: *"same stage, same construction, so this is not a
+cross-lineage comparison (¶405's error)"*. Both files are a `preprocess` output
+named `finalsystem.pdb`, and the matching stage name is what hid the mismatched
+lineage. Matching on filename or stage is not matching on provenance. What the
+right reference does show is a fact about the **wild type** - its own 10 ns NVT
+moved the carboxylate 3.640 -> 6.851 Å and the carbonyl 1.940 -> 2.610 Å - which
+both arms inherit, so it is not a confound in the difference. See ¶415.

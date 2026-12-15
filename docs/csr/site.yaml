@@ -6162,14 +6162,16 @@ sections:
     # of it was already enough to lose the pose. Making this section minimise only
     # defers that problem; it does not solve it.
     #
-    # ¶413 SUPERSEDES THIS SECTION'S READING OF WHY. The restraint set is one
-    # lever and the smaller one: measured in the two arms' own preprocess output,
-    # the mutant's C3 carboxylate sits **7.379 Å from Ser186 OG** against the WT's
-    # **3.640**, and **4.617 Å from Zn2** against the WT's 6.370 from its single
-    # zinc - so in this arm the carboxylate is anchored by nothing and the metal is
-    # the only thing pulling. The attacked carbonyl is 2.859 Å here against the
-    # WT's 1.940. Those are pose-transfer differences (¶363-365 fitted on the metal
-    # site; the C3 end is across the molecule), they are second and third variables
-    # under ¶323, and they are upstream of the metal model, the restraints and the
-    # equilibration protocol alike. Do not tune this section against them.
+    # ¶413 read this as a pose-transfer problem and ¶415 RETRACTED that: it had
+    # compared against `CSR_mich`'s crystal-derived pose, not against
+    # `relax10_nowat.pdb`, which is what the transfer actually used. Measured
+    # against the right reference the transfer is faithful - Ser186 OG-O4x
+    # 6.851 -> 7.379, carbonyl-Zn1 2.610 -> 2.859, nucleophile-Zn1 2.035 -> 2.237,
+    # all within 0.53 Å - and all three fit sets were built and measured (¶415),
+    # with the metal set standing. So the pose is NOT the thing to fix here, and
+    # nothing in this section should be tuned against it. What remains is the
+    # force field: an unrestrained -1 carboxylate goes 4.617 -> 2.003 Å onto Zn2
+    # under minimisation alone, and no nonbonded metal parameter set stops that.
+    # The user's scope decision, 2026-12-15, is that the MM pose is scaffolding
+    # and QM/MM decides the site.
 

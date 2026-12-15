@@ -23,8 +23,17 @@ and **ours 226 LYS -> HIS**. So in OUR numbering the double mutant is
 **Q93H/K226H** - the second of which is the RQK lysine the thesis is about.
 ¶277's "Q121H, K254H" are BBL/depositor numbers for the same two residues.
 
-**Output is written in OUR numbering**, so every selector that works on the WT
-arm works here: `A:88:HIS`, `A:92:ASP`, `C:1:mer`, `C:2:OH`. The zincs are
+**Chains B and C are written in OUR numbering** - `C:1:mer` and `C:2:OH` work
+here as they do on the WT arm. **CHAIN A IS NOT** (415 corrects this docstring):
+`renumber_chains` renumbers each chain 1..N, and this crystal starts at our 16,
+so the output carries **ours = file + 15**. In the output `A:88` is TRP and
+`A:92` is ARG; our His88 is `A:73` and our Asp92 is `A:77`. Every run prints the
+mapping - `chain A  our 16..274 -> file 1..259   offset +15` - and 373's
+verification table lists it residue by residue; read one of those, not this
+paragraph's earlier wording, which claimed our numbering and sent a reader to
+Pro186 for `A:186:SER`. Note the two distinct offsets: **ours - 1 = theirs** for
+the input crystal's own numbering, **ours = file + 15** for the renumbered
+output. The zincs are
 renamed to our convention as well, which matters because the crystal's are
 **inverted** relative to it:
 
@@ -44,6 +53,12 @@ GFN2 -> scan sequence the WT arm ran, and the equilibration gate (state.md §4
 item 3) still has to be passed on it.
 
     python build-mutant.py <wt_complex.pdb> <dmCSR_2metal.pdb> <out.pdb>
+                           [--basis=metal|pocket|anchors]
+
+The inputs that built the structure in use, measured rather than remembered
+(415): the WT side is `docs/csr/structures/relax10_nowat.pdb` - identified by the
+transferred ligand's internal distances, which a rigid-body fit leaves invariant,
+agreeing to 0.0012 A against 0.81 A for the def2-SVP frames.
 
 **Do NOT name the output `*_nowat.pdb`.** `.gitignore` ignores
 `docs/csr/structures/*.pdb` but carries an exception,
@@ -69,6 +84,29 @@ BACKBONE = ("N", "CA", "C", "O")
 # correspondence set - the two histidines and the metal are all there is.
 FIT_METAL_RES = (88, 164)
 FIT_METAL_ATOMS = ("CA", "CB", "CG", "ND1", "CD2", "CE1", "NE2")
+
+# The ANCHORS set (413/414/415). The metal set decides a rigid transform from 15
+# atoms in one corner of the site, and the transferred ligand's far end then lands
+# wherever that leaves it: measured, the C3 carboxylate comes out 7.379 A from
+# Ser186 OG where the WT has 3.640. This set adds the two residues that anchor
+# that end - Ser186, the canonical carboxylate anchor, and Asn225 - so the
+# correspondence spans both ends of the ligand instead of one.
+#
+# Their side-chain atoms are included deliberately and are the risk in this set:
+# OG and the amide are rotamer-dependent, and the mutant crystal's rotamers were
+# not refined against a bound ligand, so a correspondence on them can drag the
+# fit for a reason that is not the fold. That is why all three sets are built and
+# measured rather than argued about (364's pattern).
+FIT_ANCHOR_ATOMS = {
+    88: FIT_METAL_ATOMS,
+    164: FIT_METAL_ATOMS,
+    186: ("CA", "CB", "OG"),
+    225: ("CA", "CB", "CG", "OD1", "ND2"),
+}
+FIT_SETS = {
+    "metal": {r: FIT_METAL_ATOMS for r in FIT_METAL_RES},
+    "anchors": FIT_ANCHOR_ATOMS,
+}
 
 
 def read_pdb(path):
@@ -322,25 +360,34 @@ def fit_atoms(basis, wt, mut, ours, theirs, k, tagged):
         b = np.array([pick(mut, "A", t, "CA") for _, t in pairs])
         return a, b, "%d aligned CA pairs (whole chain)" % len(pairs)
 
-    wt_pts, mut_pts = [], []
+    table = FIT_SETS[basis]
+    wt_pts, mut_pts, used = [], [], []
     zn1 = [z for num, z, _ in tagged if num == 1][0]
     wt_zn = pick(wt, "B", 1, "ZN")
     if wt_zn is None:
         raise SystemExit("no WT zinc at B:1 to anchor a metal-site fit")
     wt_pts.append(wt_zn)
     mut_pts.append(np.array(zn1["xyz"]))
-    for r in FIT_METAL_RES:
-        for name in FIT_METAL_ATOMS:
+    # Sorted, so the summation order inside `kabsch` does not depend on how the
+    # table happens to be written - a reordered fit set is a different float sum.
+    for r in sorted(table):
+        found = 0
+        for name in table[r]:
             p = pick(wt, "A", r, name)
             q = pick(mut, "A", r + k, name)
             if p is not None and q is not None:
                 wt_pts.append(p)
                 mut_pts.append(q)
+                found += 1
+        used.append("%s%d x%d" % (ours.get(r, "???"), r, found))
+        if found == 0:
+            raise SystemExit("fit set %r: residue %d contributed no atom pair; "
+                             "check the atom names against both inputs"
+                             % (basis, r))
     if len(wt_pts) < 4:
-        raise SystemExit("metal-site fit found only %d atoms" % len(wt_pts))
+        raise SystemExit("%s fit found only %d atoms" % (basis, len(wt_pts)))
     return (np.array(wt_pts), np.array(mut_pts),
-            "%d atoms: the zinc and the His%s side chains"
-            % (len(wt_pts), "/His".join(str(r) for r in FIT_METAL_RES)))
+            "%d atoms: the zinc and %s" % (len(wt_pts), ", ".join(used)))
 
 
 def renumber_chains(lines):
@@ -524,6 +571,6 @@ if __name__ == "__main__":
     basis = "metal"
     for f in (a for a in sys.argv[1:] if a.startswith("--basis=")):
         basis = f.split("=", 1)[1]
-    if len(argv) != 3 or basis not in ("metal", "pocket"):
+    if len(argv) != 3 or basis not in ("metal", "pocket", "anchors"):
         raise SystemExit(__doc__)
     main(argv[0], argv[1], argv[2], basis=basis)

@@ -29507,6 +29507,151 @@ pocket fit already shows the other failure mode (Zn1 1.692 Å out, Zn1-O01 3.053
 against a real 1.78-2.14), and a least-squares compromise over both ends could
 simply land in the middle and be worse than either.
 
+**¶415 - THE THREE FIT SETS, BUILT AND MEASURED. AND ¶413'S HEADLINE IS WRONG: IT
+COMPARED THE MUTANT AGAINST THE WRONG WILD-TYPE STRUCTURE.**
+
+The user, 2026-12-15: *"yeah sure, you could just use the whole protein"*. The
+whole protein is `--basis=pocket`, which already existed; all three sets were
+rebuilt from the current inputs so the comparison is matched, and the
+measurement overturned the thing it was built to fix.
+
+## 0. THE CORRECTION, FIRST, BECAUSE IT VOIDS ¶413'S CONCLUSION
+
+¶413 reported the mutant's C3 carboxylate at **7.379 Å** from Ser186 OG *"against
+the WT's 3.640"* and concluded the transferred pose leaves it unanchored. The
+3.640 was measured in `CSR_mich/preprocess_results/finalsystem.pdb`. **That is
+not the structure the pose was transferred from.** Its own config names its input:
+`protein_pdb: csr_crystal_restrained_end.pdb` - the crystal-derived Michaelis
+pose.
+
+**The transfer's actual WT input is `relax10_nowat.pdb`**, identified by
+measurement rather than memory: a rigid-body fit leaves the moved group's internal
+distances invariant, so comparing chain C's internal distances against each
+candidate names the source outright -
+
+    relax10_nowat.pdb        max diff **0.0012 Å**   (PDB rounding)
+    aspdft_final_nowat.pdb   max diff   0.8068 Å
+    aspxtb8_nowat.pdb        max diff   0.8378 Å
+
+And in `relax10_nowat.pdb`, **Ser186 OG - O4x is 6.851 Å**. Against that, the
+matched reference, the transfer is faithful:
+
+    contact                 WT relax10    mutant (metal)   difference
+    Ser186 OG - O4x           6.851          7.379          **+0.53**
+    O2x - Zn1 (carbonyl)      2.610          2.859          **+0.25**
+    O01 - Zn1 (nucleophile)   2.035          2.237          **+0.20**
+
+**So the pose transfer did its job**, and ¶364's 1.155 Å fit RMSD shows up as
+sub-0.5 Å of ligand displacement. ¶413's "anchored by nothing", its "second and
+third variables under ¶323", and its reading of this as a pose-transfer problem
+are **all retracted** (`retractions.md`). The site.yaml comment ¶413 wrote into
+`dmmin` is corrected with them.
+
+**What ¶413 actually caught, once the right reference is used, is a fact about the
+WILD TYPE**: its own 10 ns restrained NVT moved the C3 carboxylate off Ser186,
+**3.640 -> 6.851 Å**, and the carbonyl off the metal, **1.940 -> 2.610 Å**. The
+mutant arm inherits that by design, and the WT's own productive lineage runs from
+the same frame, so **it is shared by both arms and is not a confound** in the
+difference. Whether a pose with the carboxylate 6.85 Å off its canonical anchor
+is the right Michaelis complex is a real question - it is just the wild type's
+question, asked of ¶231's gate, not the mutant's.
+
+**This is ¶405's error committed again, two entries after citing it.** ¶413 even
+claimed immunity - *"same stage, same construction, so this is not a
+cross-lineage comparison (¶405's error)"*. Both files are named
+`preprocess_results/finalsystem.pdb` and both are a `preprocess` output, and that
+is exactly what made it invisible: **the stage name matched and the lineage did
+not.** Matching on filename or stage is not matching on provenance; the check that
+would have caught it is the one used above - read what the config fed in.
+
+## 1. WHAT DOES SURVIVE FROM ¶413
+
+Unaffected, because none of it rests on the WT comparison: **O3x and O4x are the
+two oxygens of one carboxylate** (both on C6x, 1.196 and 1.239 Å); the collapse
+mechanism (3.0 Å is `coordination_redetect`'s detection radius and not a wall; a
+-1 carboxylate against a +2/+2 pair with the IOD Zn-O minimum at 1.89 Å has an
+open downhill path and no barrier, which is why minimisation alone found it; the
+eight restraints pin both metals so the carboxylate is the only mobile party);
+**O3x did not collapse independently** (3.285 Å from Zn2 after minimisation, then
+rotated on, which is mcube's own D120 warning); and the whole metal-model answer,
+which never depended on the pose.
+
+## 2. THE THREE FIT SETS, REBUILT FROM THE CURRENT INPUTS
+
+`build-mutant.py` gained `--basis=anchors` and its zinc+residues path is now
+table-driven (`FIT_SETS`), iterating `sorted(table)` so the float summation order
+inside `kabsch` cannot change with how the table is written. **The refactor is
+verified by reproduction, not by reading:** rebuilding `--basis=metal` gives md5
+**6a584f60b6829384a0aff151db8f9ed5**, byte-identical to the structure in use. The
+`pocket` rebuild reproduces ¶364's 0.886 / 0.886 / 0.974 exactly.
+
+    anchors = the metal set + Ser186 (CA, CB, OG) + Asn225 (CA, CB, CG, OD1, ND2)
+            = 23 atoms, spanning both ends of the ligand
+
+    contact / metric          WT relax10    METAL     POCKET    ANCHORS
+    Ser186 OG - O4x             6.851       7.379     7.920    **7.023**
+    Ser186 OG - O3x             6.821       7.177     7.719    **6.900**
+    Asn225 OD1 - O4x            7.904       8.644   **7.338**    7.941
+    O01 - Zn1  (nucleophile)  **2.035**   **2.237**   3.053      2.568
+    O2x - Zn1  (carbonyl)       2.610     **2.859**   3.149      2.912
+    O4x - Zn2  (collapse risk)    -         4.617   **4.082**    4.369
+    N1x - Zn2  (leaving N)        -         5.444     3.966      5.121
+    fit RMSD over its own atoms   -         1.155     0.886      1.153
+    whole-chain CA RMSD           -         3.609   **0.886**    3.009
+    active-site CA subset         -         1.849   **0.974**    1.548
+    contacts under 2.0 Å          -           28        30         32
+
+`O01-C4x` is **3.481 Å in all four**, as it must be - internal to the transferred
+group. It is printed as the check that the comparison is reading what it thinks.
+
+## 3. WHAT THE NUMBERS SAY
+
+**The whole protein is the worst of the three on every ligand contact.** It is
+much the best on the protein backbone (0.886 Å against 3.009 and 3.609), and that
+is exactly the trade ¶363 described: `O01-Zn1` goes to **3.053 Å** against the
+WT's 2.035, and the attacked carbonyl to 3.149 against 2.610. A nucleophile a
+whole ångström off is not a Michaelis complex, so the pocket set is still out,
+now on a matched comparison rather than on ¶364's retracted clash count.
+
+**The anchors set does what it was built to do, and it is not enough.** It lands
+the carboxylate closest to the WT's own value - 7.023 against 6.851, **0.17 Å
+out**, where metal is 0.53 and pocket 1.07 - and it improves the protein backbone
+too (3.009 against 3.609). The cost is the nucleophile: **2.568 Å against the
+WT's 2.035**, 0.53 Å out where metal is 0.20. So the choice between metal and
+anchors is **0.33 Å better on the nucleophile against 0.36 Å better on the
+carboxylate**, and ¶363's reasoning decides it unchanged: a barrier is more
+sensitive to the Zn-nucleophile distance than to where the ligand's far end sits.
+
+**And the defect anchors was meant to fix does not exist.** Section 0 removed it.
+A 0.53 Å difference from the WT's own pose is not something to re-upload the
+arm's starting structure for.
+
+**DECISION: the metal fit stands, and nothing about the arm changes.** The three
+builds are in the scratchpad, not in `docs/csr/structures/`, and `fit_metal.pdb`
+is md5-identical to what is already on Bunya, so there is nothing to upload. The
+`--basis=anchors` option stays in the script, with this entry as the record of
+what it measured; it is a built and measured alternative that lost, which is worth
+more than an argument that it would have lost.
+
+**The real problem is where ¶412 and ¶413's surviving half put it, and it is not
+the pose:** MM minimisation pulls an unrestrained carboxylate from 4.617 Å onto
+Zn2 at 2.003 Å, and no nonbonded metal parameter set fixes that. The user's
+scoping decision - the MM pose is scaffolding, QM/MM decides the site - is
+unaffected by anything in this entry.
+
+## 4. A DOCUMENTATION DEFECT FOUND ON THE WAY, AND IT IS LOAD-BEARING
+
+`build-mutant.py`'s module docstring says: *"Output is written in OUR numbering,
+so every selector that works on the WT arm works here: `A:88:HIS`, `A:92:ASP`"*.
+**It is not.** In the output, `A:88` is **TRP** and `A:92` is **ARG**; our His88 is
+`A:73` and our Asp92 is `A:77`. The script itself prints the truth every run -
+`chain A  our 16..274 -> file 1..259   offset +15` - and ¶373's own verification
+table lists the mapping, so the behaviour was always known and only the docstring
+was wrong. Two different offsets are in play, which is how it went stale: **ours
+-1 = theirs** for the input crystal's own numbering, and **ours = file + 15** for
+the renumbered output. A reader trusting that sentence writes `A:186:SER` and
+silently selects **Pro186**. Corrected in place.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
