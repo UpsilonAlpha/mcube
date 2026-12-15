@@ -29398,6 +29398,115 @@ is whether the transferred pose should be re-fitted so the C3 carboxylate reache
 Ser186 as it does in the WT - which is a question about `dmcsr_mich_metal.pdb`
 and the fit, not about mcube.
 
+**¶414 - HOW THE FIT WAS PRODUCED: A 15-ATOM KABSCH SUPERPOSITION ON THE ZINC AND
+TWO HISTIDINES. SER186 AND ASN225 CONSTRAIN NOTHING IN IT.**
+
+The user, 2026-12-15: *"how was this fit produced?"*, after ¶413 measured the
+mutant's C3 carboxylate at 7.379 Å from Ser186 OG against the WT's 3.640.
+
+## The anatomy, read from `docs/csr/build-mutant.py`
+
+`python build-mutant.py <wt_complex.pdb> <dmCSR_2metal.pdb> <out.pdb>
+--basis=metal|pocket`. The user chose **"Metal site"** on 2026-12-01 (¶364).
+
+**It is a rigid-body Kabsch superposition** (`kabsch`, SVD with the
+`det(v @ wt) < 0` reflection guard) of the WT frame onto the mutant frame, after
+which **chain C - meropenem and the hydroxide, nothing else - is carried by that
+one transform**. Nothing is docked, minimised or relaxed.
+
+**The metal-basis correspondence set is 15 atoms** (`fit_atoms`):
+
+    the WT's B:1:ZN            paired with the mutant's Zn1          1 atom
+    FIT_METAL_RES = (88, 164)  His88 and His164
+    FIT_METAL_ATOMS = CA, CB, CG, ND1, CD2, CE1, NE2                14 atoms
+
+and the script's own comment says why it is only those: *"Asp92 is off the metal
+in the WT and ON Zn2 in the mutant, and Gln93/Lys226 are the substituted
+residues, so none of those three can enter a correspondence set - the two
+histidines and the metal are all there is."*
+
+**So the answer to ¶413's question is structural, not accidental.** Fifteen atoms,
+all in one corner of the site, decide a rigid transform that then places an atom
+**9.2 Å away** (O3x to Ser186 OG in the WT frame). Ser186, Asn225 and every other
+pocket residue are **absent from the correspondence set**, so nothing in the fit
+asks the C3 carboxylate to land anywhere in particular. It lands where the
+histidines and the zinc put it.
+
+## The script already measured the cost; what it cannot measure is the contact
+
+Every run prints three numbers, and ¶364's table carries them for both bases:
+
+    quantity                          METAL        POCKET
+    fit RMSD over its own atoms       1.155 (15 at)  0.886 (259 CA)
+    whole-chain CA RMSD               3.609          0.886
+    active-site CA subset             1.849          0.974
+      (the subset is exactly 88, 90, 92, 93, 164, 186, 225, 226 - so Ser186
+       and Asn225 ARE in the diagnostic, just not in the fit)
+
+The site subset is backbone CA. A 1.849 Å CA displacement does not say that a
+side-chain OG ends up 3.7 Å further from the ligand's carboxylate than in the WT;
+only ¶413's measurement says that. **The script reported the cost in the units it
+had and the units were too coarse to show this one.**
+
+## And the cancellation argument covers less than it looks
+
+`build-mutant.py`'s own rationale for transferring rather than re-docking: *"the
+pose error enters both arms and cancels in the difference"*, on the user's
+instruction *"do the matched mutant pose since we haven't been able to get a
+better pose"*. **That holds for the ligand's internal geometry and not for its
+contacts with the protein.** `O01-C4x` is 3.481 Å under both bases, and ¶364 says
+quoting it as evidence would be *"quoting an identity"* - because a rigid-body
+transform preserves everything internal to the group it moves, and nothing
+between that group and the rest of the structure.
+
+¶364 named this when it chose the basis: *"the substrate's pocket contacts now
+differ from the WT's - that is exactly the variable the pocket fit was holding
+constant and this one does not."* And ¶373 removed the offsetting argument when
+¶364's clash count turned out to be **28 against 30, not 1 against 30** - in that
+entry's own words, *"the cost ¶363 feared - whole-chain CA RMSD 3.609 Å against
+0.886 - now stands unoffset"*. **¶413 is the first number for that cost, not a
+new discovery**, and the record said in advance that it would be there.
+
+## Structure identity, checked rather than assumed
+
+Three builds exist in the log - 319480 bytes `cd1c7f73`, 315484 `f2b72a14`, and
+**316660 `6a584f60`**. The file in use on Bunya is **316660 bytes**, and the
+local copy is **316660 / md5 6a584f60b6829384a0aff151db8f9ed5**: the current
+build, matching what state.md records (¶383). The superseded ones are not in
+play, which was worth confirming before reading anything into the geometry.
+
+## The pre-registered next move has had its trigger fire
+
+¶364 named a sharper variant and said when to use it: *"fitting on the zinc plus
+the two NE2 atoms only - three points, an exactly determined superposition -
+would place the coordination sphere exactly rather than in a least-squares
+compromise. Worth trying if the minimisation struggles; not needed if it does
+not."*
+
+**The minimisation struggled** (¶412: O4x onto Zn2 at 2.003 Å, Asp185 OD1 to
+2.679, Zn1-Zn2 opening 3.234 -> 4.595). So that trigger has fired, and it is
+pre-registered rather than post-hoc.
+
+**But it is aimed at the wrong defect for ¶413's finding.** Three points on the
+zinc and the two NE2 atoms would place the coordination sphere exactly; it is
+still a metal-corner basis, so it says nothing about where the C3 carboxylate
+lands. It addresses the Zn-Zn and donor geometry, not the anchoring.
+
+**A third basis nobody has built, and the script is already parameterised for
+it.** `FIT_METAL_RES` is a tuple. Adding the carboxylate's own anchors - Ser186
+and Asn225, the residues the active-site diagnostic already names - gives a
+correspondence set spanning both ends of the ligand rather than one corner, and
+the script prints the three diagnostics needed to judge it against both existing
+bases. Both inputs are local, it runs in seconds, and it needs no cluster time.
+
+**Not run, and not to be run quietly:** it changes the arm's starting structure,
+which is the one thing in this arm that cannot travel by git (¶368/¶371) and
+therefore needs a fresh upload. The decision is the user's, and the honest
+framing is that there may be no basis that satisfies both ends at once - the
+pocket fit already shows the other failure mode (Zn1 1.692 Å out, Zn1-O01 3.053 Å
+against a real 1.78-2.14), and a least-squares compromise over both ends could
+simply land in the middle and be worse than either.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
