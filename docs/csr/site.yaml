@@ -6230,3 +6230,81 @@ sections:
       properties:
         Precision: mixed
 
+  # ------------------------------------------------------- step 5, redone
+  # `dmeq2` - ¶419. `dmeq` (job 34740701) RAN and is superseded, not deleted:
+  # it finished clean in 40.2 min and ended with `O01-C4x` at **4.633 Å** against
+  # the WT reference's restrained 3.47, so the frame is not a Michaelis complex
+  # and cannot start the WT's coordinate (¶418).
+  #
+  # The user, 2026-12-17: *"restrain and redo step 5 - didn't we restrain the
+  # ligand for wt anyway?"* **Yes - `relax10` carries three ligand restraints**,
+  # `[C:2:O01, C:1:C4x, 3.47]`, `[B:1:ZN, C:1:O2x, 2.60]` and
+  # `[B:1:ZN, C:1:O1x, 3.82]`, so restraining the ligand here is what matches the
+  # reference arm; ¶416 should have read that off site.yaml instead of proposing
+  # it as a new idea.
+  #
+  # TWO CHANGES FROM `dmeq`, AND THE SECOND IS THE ONE THAT MATTERS.
+  #
+  # 1. `coordination_redetect: false` with the spheres written out at the
+  #    **crystal** distances `preprocess` measured (¶383's eight), exactly as
+  #    `relax10` does. Detection re-reads whatever its INPUT hands it, so running
+  #    it on `dmmin`'s output made `dmeq` restrain that run's two artefacts -
+  #    Asp185 OD1 at 2.68 and mer O4x at 2.00 - at 500 kcal/mol/Å² for 10 ns, and
+  #    both carboxylates then rotated their second oxygen on exactly as mcube's
+  #    own D120 warning said they would (¶418). Detection entrenches drift down a
+  #    chain of `md` stages; crystal values do not.
+  #
+  # 2. **It starts from `preprocess_results/finalsystem.pdb`, not from
+  #    `frag-minimized.pdb`.** Redoing step 5 alone cannot work: `dmmin`'s output
+  #    already has O4x at 2.003 Å and Asp185 at 2.679, and a restraint cannot
+  #    undo a contact that has already formed - it would hold it. The restraints
+  #    have to be present at the FIRST minimisation, so steps 4 and 5 become one
+  #    `md` section, which is what a single mcube `md` run is (minimise -> NPT ->
+  #    NVT) and what `relax10` itself is.
+  #
+  # Targets are this arm's own, not the WT's numbers: `O2x` 2.86 and `O1x` 4.01
+  # as `finalsystem.pdb` has them, where `relax10` used its own crystal's 2.60 and
+  # 3.82. Only the attack distance takes the WT's value, 3.47 against this arm's
+  # 3.48, so the two arms start their coordinate from the same place.
+  #
+  # NOT restrained, and said rather than hidden: **Zn1-Zn2**, which went
+  # 3.234 -> 4.595 under `dmmin` and 4.113 after `dmeq`. No term holds a
+  # metal-metal distance and the user's 3 Å rule is about donors, so adding one
+  # would be a departure from both the rule and the WT protocol (which has one
+  # metal). It is left free and watched.
+  dmeq2:
+    stage: md
+    submit: {partition: gpu_cuda, cores: 4, mem: 32G, time: "03:00:00",
+             extra: [--qos=gpu, --gres=gpu:h100:1]}
+    require:
+      unset: [constraints]
+      equals: {gentle: false, skip_npt: false, skip_nvt: false,
+               nvt_time: 10000, nvt_timestep: 0.002, implicit: false,
+               temp: 300, coordination_redetect: false}
+    inputs:
+      pdb_file: preprocess_results/finalsystem.pdb
+      gentle: false
+      skip_npt: false
+      skip_nvt: false
+      coordination_redetect: false     # see 1 above - this is the fix
+      restraints:
+        # the three `relax10` restrains on the ligand, at this arm's own values
+        - [C:2:O01, C:1:C4x, 3.47]
+        - [B:1:ZN, C:1:O2x, 2.86, 500.0]
+        - [B:1:ZN, C:1:O1x, 4.01, 500.0]
+        # both zinc spheres at the CRYSTAL distances (¶383), not at what an
+        # earlier MM stage produced
+        - [B:1:ZN, A:149:NE2, 2.10, 500.0]    # His164
+        - [B:1:ZN, A:73:NE2, 2.20, 500.0]     # His88
+        - [B:1:ZN, C:2:O01, 2.24, 500.0]      # hydroxide on Zn1
+        - [B:2:ZN, A:77:OD2, 1.92, 500.0]     # Asp92
+        - [B:2:ZN, A:78:NE2, 2.23, 500.0]     # His93
+        - [B:2:ZN, A:211:NE2, 2.34, 500.0]    # His226
+        - [B:2:ZN, C:2:O01, 2.65, 500.0]      # hydroxide on Zn2
+      nvt_time: 10000
+      nvt_timestep: 0.002
+      traj_frequency: 1000
+      platform: CUDA
+      properties:
+        Precision: mixed
+
