@@ -29969,6 +29969,122 @@ that restraint by decision. Nothing further should be launched off
 optimisation from 4.633 Å will relax into whatever basin it starts in (¶94's
 rule) and will not be the WT's reactant.
 
+**¶419 - STEP 5 REDONE AS `dmeq2`, JOB 34827830, WITH THE LIGAND RESTRAINED AND
+DETECTION OFF. AND THE SIX MCUBE CHANGES THIS SEQUENCE ARGUES FOR, WHICH ARE ONE
+CHANGE IN SIX PLACES.**
+
+The user, 2026-12-17: *"restrain and redo step 5 - didn't we restrain the ligand
+for wt anyway?"* and *"what changes should be made to mcube to prevent these
+sorts of issues?"*
+
+## 1. YES, THE WT RESTRAINS THE LIGAND, AND ¶416 SHOULD HAVE SAID SO
+
+`relax10` carries **three ligand restraints**: `[C:2:O01, C:1:C4x, 3.47]`,
+`[B:1:ZN, C:1:O2x, 2.60, 500.0]` and `[B:1:ZN, C:1:O1x, 3.82, 500.0]`. ¶416
+proposed the first of them as though it were a new idea and argued for it from
+the drift; it was in site.yaml the whole time, two sections up. **Restraining the
+ligand here is not an extension of the protocol - it IS the protocol**, and ¶417's
+framing of it as "beyond the coordination sphere" was the long way round to the
+same place.
+
+## 2. WHAT WAS SUBMITTED, AND WHY IT COULD NOT BE "STEP 5 ALONE"
+
+    md_dmeq2   job 34827830, queued 2026-12-17
+      gate: 11 selectors all resolved, 8 `equals` hold, rc=0
+      from **preprocess_results/finalsystem.pdb**, NOT frag-minimized.pdb
+      coordination_redetect: **false**, 10 explicit restraints
+
+**Redoing step 5 from `dmmin`'s output cannot work, and that is worth stating
+once:** a restraint cannot undo a contact that has already formed - it holds it.
+`frag-minimized.pdb` already has O4x at 2.003 Å and Asp185 at 2.679, so
+restraining from there would have frozen the artefact instead of preventing it.
+The restraints have to exist at the **first** minimisation, which makes steps 4
+and 5 one `md` section - which is what a single mcube `md` run already is
+(minimise -> NPT -> NVT) and what `relax10` itself is.
+
+Targets are this arm's own (`O2x` 2.86, `O1x` 4.01 as `finalsystem.pdb` has them)
+rather than the WT crystal's 2.60 and 3.82; only the attack distance takes the
+WT's **3.47** against this arm's 3.48, so both arms start the coordinate from the
+same place. Both zinc spheres are written at ¶383's crystal distances. Zn1-Zn2 is
+left free and watched, for the reason the section states.
+
+## 3. THE SIX CHANGES, AND THE ONE SENTENCE THEY SHARE
+
+**mcube gates configuration thoroughly and outcomes barely.** Every `equals`,
+`unset` and selector check passed on `dmmin` and on `dmeq`; `confirm_produced`
+confirmed a product existed. Nothing asked whether the product was *usable*, and
+the answer was no three stages running. Each item below is that one gap in a
+different place. All are protein-agnostic - no CSR in any of them.
+
+**(a) `coordination_redetect` re-reads its INPUT, so a chain of `md` stages
+entrenches its own drift.** This did the most damage: `dmeq` detected `dmmin`'s
+two artefacts and restrained them at 500 kcal/mol/Å² for 10 ns, and both
+carboxylates then rotated their second oxygen onto a metal exactly as mcube's own
+D120 text predicted.
+  * add `coordination_reference: <pdb>` - detect the sphere in a named structure
+    (normally the `preprocess` output, i.e. the crystal) and apply those pairs at
+    those distances to whatever the stage is actually starting from. Default
+    unchanged.
+  * and **refuse rather than warn** when a detected contact is both beyond
+    `coordination_warn_above` AND absent from the reference's own sphere. That
+    conjunction is the precise signature of a pipeline-generated contact: it is
+    too long to be a bond and it was not there at the start. mcube printed the
+    warning on three pairs here, twice each, and proceeded.
+
+**(b) The after-MD census hides a departure behind an arrival in the same
+residue.** `coordination_shell(..., per_residue=True)` reports the nearest donor
+per residue, so O3x arriving at 2.17 Å deleted O2x from the list without O2x
+moving - which is what made ¶411 wrong (retracted).
+  * the after-MD report should join on `result["coordination_restraints"]` and
+    print **every restrained pair by name with its start and end distance**,
+    outside the per-residue census entirely.
+  * and the census should label itself "nearest donor per residue", so a reader
+    who has not read `preprocess.py:599` knows what they are looking at.
+  Pure reporting; no physics changes.
+
+**(c) Nothing watches the quantities that define the reactant.** `O01-C4x` went
+3.481 -> 4.032 -> 4.588 -> 4.633 over three stages and no stage objected.
+  * give `md` the `monitor:` block `scan` already has - named pairs, reported as
+    start / end / change in the results - plus an optional per-pair tolerance that
+    makes the stage **fail** when a monitored pair moves further than that. A
+    drifting reactant should stop the chain, not be found three stages later.
+
+**(d) Nothing holds or even reports a metal-metal distance.** `Zn1-Zn2` went
+3.234 -> 4.595 Å under minimisation alone and no check noticed, because
+`coordination_redetect` pairs metals with donors only.
+  * when two or more metals are present, report every metal-metal distance in the
+    before and after census automatically. **Restraining** them should stay
+    opt-in: whether a di-metal separation is a bond, a bridge or free is a
+    modelling choice, and mcube should not take it. Reporting it is not.
+
+**(e) Convergence is a separate command, so an unconverged frame can feed the
+next stage.** `dmeq`'s frame had a last-four decile spread of 0.20 Å against
+`relax10`'s 0.03 and would have gone to QM/MM if nobody had run
+`mcube convergence` by hand.
+  * `md` should record the decile RMSD and its last-four spread into its own
+    results, and `require` should gain a check that reads a producer section's
+    results - `require: {producer: {section: dmeq2, rmsd_spread_below: 0.10}}`.
+    The machinery exists: `require.same_as` already reads another section.
+
+**(f) A residue-number option silently selects the wrong residues in a shifted
+frame.** `convergence`'s `--site-residues` took our numbering while this arm's
+files are ours - 15; the CSR wrapper's default would have profiled Trp88 and
+Pro186 and reported numbers that looked fine.
+  * print the residue **names** alongside the numbers (`73:HIS 75:ARG 77:ASP...`),
+    which makes a wrong frame obvious at a glance, and optionally accept
+    `--expect-residues` to refuse a mismatch outright.
+  This generalises to anything in mcube that takes bare residue numbers.
+
+**Priority, if only some are built:** (a) and (b) first - (a) caused the damage
+and (b) caused a false entry in this log. (c) is the one that would have caught
+the whole sequence at `dmmin` instead of at `dmeq`. (d), (e) and (f) are each an
+hour's work and each closes a way of being quietly wrong.
+
+**None of this is implemented.** The standing rule is that anything mcube cannot
+do gets tested and verified before it enters the repo, and the four `GATES`
+subcommands and `STAGE_PRODUCTS` each arrived that way (¶239, ¶411). These are
+proposals with the evidence for each attached, not a branch.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
