@@ -29864,6 +29864,111 @@ in one go past the first scan, and the WT's own history is why: `saddle2` takes
 after the scan are selected, not scheduled. The chain that can be queued ahead is
 `dmeq -> qmmm -> scan`; everything after it is picked from output.
 
+**¶418 - `dmeq` RAN CLEANLY AND THE REACTANT IS GONE. O01-C4x IS 4.633 Å. THE
+DETECTED RESTRAINTS ENTRENCHED THE PREVIOUS STAGE'S ARTEFACTS, AND THE RMSD DID
+NOT CONVERGE.**
+
+The user, 2026-12-17: *"no we've already done the wt - that is our reference,
+check the job"*. **Recorded as a decision**: ¶409's unpaid 129-atom control is
+NOT to be run, and the existing 132-atom WT surfaces are the reference. ¶417
+named that debt and this supersedes it. The consequence stands and is the user's
+to carry: a mutant barrier read against `ringopen_d`'s 22.978 kcal/mol is 136 QM
+atoms against 132, which ¶207 forbids reading as a difference.
+
+## The job
+
+    md_dmeq   job 34740701   [DONE] md_dmeq, Wed 16 Dec 01:12:57 AEST
+    ASH walltime 2409.9 s = **40.2 min** of a 3 h wall (22%)
+      OpenMM_Opt 46.9 s | box equilibration 107.7 s | MD run 2241.8 s (93%)
+    .err is one line, an INFO: OMP_NUM_THREADS=2, binding off
+    every product written: lastframe_imaged, trajfile, csv, minimized
+
+So the 16-core inheritance ¶417 recorded went to **OMP_NUM_THREADS=2** in
+practice - the run.slurm sets it from the allocation, not from `cores`. The
+mismatch ¶417 declined to "fix" had no effect, which is the better reason for
+having left it.
+
+## THE REACTANT IS GONE, AND THAT IS THE RESULT
+
+    O01-C4x, the nucleophile to the scissile carbon
+      setup (transferred pose)              3.481
+      after minimisation (dmmin)            4.032
+      after the 40 ps warm-up (cycle2)      4.588
+      after dmeq's 10 ns NVT              **4.633**
+
+The WT's reference run held this pair at **3.47 Å** by explicit restraint through
+all 10 ns, and every WT barrier is computed from a reactant at ~3.48. For scale:
+[[the-crystal-derived-pose-puts-the-carboxylate-on-the-metal]] records the
+metal-bound hydroxide at **4.702 Å** from the scissile carbon and says in those
+words that it *"cannot attack"*. **This frame is at 4.633 Å.** It is not a
+Michaelis complex and it cannot start the WT's coordinate.
+
+This is ¶416's prediction, which the user declined to prevent, arriving exactly
+where ¶417 said it would. It is recorded as a measured outcome, not an argument.
+
+## THE RESTRAINT MECHANISM ENTRENCHED THE PREVIOUS STAGE'S ARTEFACTS
+
+`coordination_redetect` re-detects whatever its input hands it. `dmmin`'s output
+had the two artefacts, so **`dmeq` opened by restraining them at 500 kcal/mol/Å²
+for the whole 10 ns** - eleven pairs, including `[B:1:ZN, A:170:OD1, 2.68]` and
+`[B:2:ZN, C:1:O4x, 2.00]`. mcube printed its own warning on three of them,
+twice each: *"longer than 2.50 Å, so it is not a bond: this holds a second-shell
+contact against the metal for the whole run, and a carboxylate held that close
+can rotate its other oxygen on (D120)."*
+
+**Both carboxylates then did exactly that.** `coordination_end`:
+
+    Zn1   O01 2.02 | **mer O3x 2.02** | **Asp185 OD2 2.04** | His164 2.13 | His88 2.21
+    Zn2   Asp92 OD2 2.00 | mer O4x 2.01 | His93 2.20 | His226 2.29 | O01 2.49
+
+Asp185 was restrained at OD1 2.68 and brought **OD2 to 2.041**. Meropenem's C3
+carboxylate was restrained at O4x 2.00 on Zn2 and brought **O3x to 2.021 on Zn1**,
+so it now **bridges both metals** - which is not what either deposited B3 complex
+shows (7UHI and 5B15 put the carboxylate on Zn2 alone). The restraint held the
+pair it named and the residue rotated around it.
+
+`Zn1-Zn2` recovered from 4.595 to **4.113 Å**, still long. `Zn2-N1x` is **4.767**
+against the canonical 2.33-2.67, so the leaving nitrogen never arrived.
+
+## AND THE EQUILIBRATION GATE FAILS ON THE CRITERION THAT IS STILL VALID
+
+`mcube convergence md_dmeq_results --site-residues 73,75,77,78,149,171,210,211`
+- the shifted list, because this arm's files are ours - 15 and the CSR wrapper's
+default would have selected Trp88 and Pro186 (¶415's trap, avoided by passing it):
+
+    CA RMSD by decile  0.85 1.26 1.31 1.40 1.33 1.44 1.36 1.42 **1.56 1.50**
+      last four 1.36 / 1.42 / 1.56 / 1.50, spread **0.20**, first -> last +0.65
+    NVT temperature    mean 300.307, sd 1.392, drift **+0.076**
+    NPT box volume     drift **-0.055 nm³**, density drift +0.000
+    RMSF  last-50% vs full r 0.959, last-90% 0.974
+    site CA RMSF       171 (Ser186) **0.65**, the largest of the eight, up from
+                       0.41 in the first 10%
+
+**`relax10`, the reference, had last-four deciles 1.41/1.38/1.38/1.40, spread
+0.03** (¶231). dmeq's spread is **0.20, nearly seven times looser, with the two
+highest deciles last**. That is the same failure mode that got `asppull3`
+cancelled at ¶228 - *"CA RMSD was still climbing, three highest deciles last"*.
+Temperature drift is fine and matches relax10's +0.094.
+
+**The ASH warning "the NPT simulation may not be properly converged" is NOT the
+problem**, and ¶231 is why: it fires on hitting max NPT cycles (10, 100 ps), while
+the measured box volume drift is **-0.055 nm³** against eq6's +0.65 that ¶231
+called converged. The box is the healthiest thing in this run.
+
+So the gate's broken item 2 never came into it. The run fails on **item 3's own
+RMSD criterion**, which is intact, and that verdict needs no re-derived band.
+
+## WHERE THIS LEAVES THE ARM
+
+Running the WT's protocol on this arm has now been done and measured, which is
+what the user asked for, and the matched protocol produces a structure the WT's
+coordinate cannot start from. The two are not in conflict: the WT reached its
+reactant by **restraining** the attack distance, and this arm was run without
+that restraint by decision. Nothing further should be launched off
+`NVTtrajectory_lastframe_imaged.pdb` until that is resolved, because a QM/MM
+optimisation from 4.633 Å will relax into whatever basin it starts in (¶94's
+rule) and will not be the WT's reactant.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

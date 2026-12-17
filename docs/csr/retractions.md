@@ -1801,3 +1801,26 @@ lineage. Matching on filename or stage is not matching on provenance. What the
 right reference does show is a fact about the **wild type** - its own 10 ns NVT
 moved the carboxylate 3.640 -> 6.851 Å and the carbonyl 1.940 -> 2.610 Å - which
 both arms inherit, so it is not a confound in the difference. See ¶415.
+
+## ¶411: "O2x left Zn1" - a census artefact, not a measurement
+
+¶411 read the 40 ps warm-up's `coordination_end` and reported **`LEFT: Zn1-mer
+O2x (was 2.86, restrained)`**; state.md carried it as *"the attacked carbonyl
+**O2x left Zn1**"*.
+
+`coordination_shell(pdb_file, inputs, radius=None, per_residue: bool = True)`
+(`src/mcube/preprocess.py:599`) reports **one donor per residue**. In that frame
+`C:1:mer`'s nearest donor to Zn1 became **O3x at 2.173 Å**, so O2x dropped off
+the printed list without moving. Measured directly in
+`warmup_MD_cycle2_lastframe.pdb`: **Zn1-O2x 2.851 Å**, against 2.859 at setup.
+**It did not leave; it held to 0.008 Å.**
+
+Withdrawn: that the carbonyl left the metal during the warm-up, and state.md's
+sentence. Not withdrawn: that O3x and O4x arrived, that Asp185 collapsed onto
+Zn1, or that everything inside the restrained set held to 0.07 Å.
+
+**The general rule this establishes:** no claim of the form "X left the
+coordination sphere" may be read off `coordination_end` when another atom of the
+same residue arrived nearer - the census hides it by construction. Measure the
+named pair in the frame. ¶412 did exactly that for the minimisation-only run
+("O2x 2.89 HELD") and so was never wrong about it; ¶411 did not, and was.
