@@ -30165,6 +30165,127 @@ must produce the misleading `LEFT` line AND the pair report must say the pair
 held to 0.01 A. If a later change fixes the census, the first half fails and
 that is correct - it should be read, not deleted.
 
+**¶421 - `dmeq2` LANDED. THE LIGAND HELD AND THE ATTACK DISTANCE HELD TO 0.015 A.
+ZINC 1 BROKE ANYWAY, ON TWO PAIRS NOTHING WAS HOLDING, AND THAT IS NOW THE WHOLE
+OF THE PROBLEM.**
+
+`md_dmeq2`, job 34827830, complete 2026-12-17, ASH walltime **2348.3 s = 39.1
+min**. `.err` carries one INFO line (`OMP_NUM_THREADS=2`). All products written.
+
+## 1. THE RESTRAINTS DID WHAT THEY WERE PUT THERE TO DO
+
+Measured in `NVTtrajectory_lastframe.pdb` against `finalsystem.pdb`, with
+`dmeq`'s 10 ns beside it:
+
+    quantity                 setup    dmeq    dmeq2    target
+    O01 - C4x  (attack)      3.481    4.633   **3.496**  3.47
+    Zn1 - O2x                2.86     2.933   **2.849**  2.86
+    Zn1 - O1x                4.01     -       **4.045**  4.01
+    Zn1 - O01                2.24     2.02    2.158      2.24
+    Zn2 - O01                2.65     2.49    2.611      2.65
+    Zn2 - Asp92 OD2          1.92     2.00    1.945      1.92
+    Zn1 - His88 NE2          2.20     2.21    2.14       2.20
+    Zn1 - His164 NE2         2.10     2.13    2.16       2.10
+    Zn2 - His93 NE2          2.23     2.20    2.20       2.23
+    Zn2 - His226 NE2         2.34     2.29    2.30       2.34
+
+**The attack distance held to 0.015 A over 10 ns.** That was the point of the
+redo and it is settled: the drift to 4.633 was the unrestrained coordinate
+moving, not the system telling us the nucleophile cannot reach. Every restrained
+pair is within 0.09 A of its target. The before-MD census is the eight crystal
+contacts and nothing else - `dmeq`'s eleven, with Asp185 at 2.68 and O4x at 2.00
+already among them, are gone, which is what starting from `finalsystem.pdb`
+rather than from `frag-minimized.pdb` was for.
+
+## 2. THE CARBOXYLATE WENT TO Zn2 AGAIN - BUT IT ALSO FOUND SER186
+
+    Zn2 - O4x    4.62 -> **2.034**   (dmeq 2.007)   nothing held it
+    Zn1 - O3x    6.8  ->   5.612     (dmeq 2.021)   no longer bridging
+    Ser186 OG - O3x        **2.718**                 was 6.851 in the WT pose
+
+So the C3 carboxylate still arrives on Zn2, and that part is unchanged from
+`dmeq`. What IS changed is that it no longer bridges both metals: O3x stays
+5.6 A from Zn1 instead of 2.02, because the other end of the ligand was held.
+
+**Ser186 OG - O3x at 2.718 A is the find.** In the transferred pose that
+distance was **6.851** - the basis of
+`the-substrate-carboxylate-end-is-unanchored-in-our-models` - and the
+pose-derived table in
+`the-crystal-derived-pose-puts-the-carboxylate-on-the-metal` records Ser186
+OG - O7 at **2.72**. Over 10 ns with the Zn1 end restrained the carboxylate has
+found the residue that
+`ser186-is-the-canonical-carboxylate-anchor` names, at that distance.
+
+**Care is needed in how far that is pushed.** That same node flags its own
+**1.847 A** Zn-carboxylate figure as *inherited* - "a transfer artefact to within
+~1 A; a global fit gives 2.75" - so **2.034 cannot be called agreement with a
+crystal**; experimentally the canonical Zn2-carboxylate is 7UHI O8 **2.65** and
+5B15 OAE **2.23**, and 2.034 is tighter than both. What the node does call
+measured is **Ser186's position**, protein-only, no ligand involved, and says
+arguments should be run through it. 2.718 is an argument run through it.
+
+## 3. AND Zn1 BROKE ANYWAY
+
+    APPEARED  Zn1 - Asp185 OD1  2.080   (OD2 2.389 - bidentate)
+    APPEARED  Zn1 - Ser186 O    2.166   (backbone carbonyl)
+    APPEARED  Zn2 - mer O4x     2.034
+    Zn1 - Zn2   3.234 -> **4.749**   (dmeq 4.113)
+
+mcube's own line: *"3 of them are on pairs NOTHING held"*, and it is right about
+all three. Asp185 was **5.81 A** from Zn1 at setup and 5.784 in the WT
+`relax10` - the claim node calls it *"too far to be a candidate"* - and it is now
+bidentate on the metal. Ser186's backbone carbonyl is a new contact with no
+precedent in either arm. **Zn1's first shell is now six-coordinate**: His88 2.14,
+His164 2.16, O01 2.16, Asp185 OD1 2.08, Ser186 O 2.17, O2x 2.85. It has moved
+into a pocket it did not start in, and **Zn1-Zn2 is worse than `dmeq`'s**, not
+better - 4.749 against 3.234 at setup.
+
+**This is the user's hard rule arriving as a measurement.** *"We don't use
+classical MD for coordination - that's a hard rule."* Two restraint sets, two
+starting structures, and both times a non-bonded 12-6 zinc pulled in whatever
+carboxylate and carbonyl were nearest and was not stopped, because the standing
+rule restrains what is inside 3.0 A at setup and these were at 5.8. There is no
+restraint list that fixes this without restraining things that are not
+coordinated, which is the opposite rule.
+
+**Asp185 is ours 185 = file `A:170`, and it is NOT in ¶385's QM region.** That
+was a caveat after `dmeq`; after a second run putting an MM carboxylate 2.08 A
+from a QM zinc, bidentate, it is a blocker for `qmmm`. Ser186 (`A:171`) IS in the
+region, but its backbone carbonyl now coordinates, which the region was not drawn
+to carry either.
+
+## 4. CONVERGENCE - BETTER, NOT SETTLED
+
+    CA RMSD deciles  1.01 1.25 1.16 1.17 1.30 1.35 1.36 1.28 1.29 1.34
+    last-four spread  **0.08**   (dmeq 0.20, relax10 0.03)
+    first -> last     +0.33      (dmeq +0.65)
+    NVT  T  mean 300.321  sd 1.410  drift -0.082
+    NPT  box volume  drift **-1.935 nm3**   (dmeq -0.055);  density +0.004
+    site CA RMSF: HIS73 0.46  ARG75 0.91  ASP77 0.53  HIS78 0.45
+                  HIS149 0.57  SER171 0.50  ASN210 0.39  HIS211 0.42
+
+Ser186's CA RMSF is down from `dmeq`'s 0.65 to 0.50 and is no longer the largest;
+Arg90 at 0.91 is. The NPT numbers are worse than `dmeq`'s for a reason that is
+not a fault - this run minimised and heated inside its own NPT phase, so that csv
+covers the ramp (T sd 19.3, drift +30.2) - but **the box volume drift of
+-1.935 nm3 is a measurement, not a cycle-count warning** (¶231), and the box was
+still shrinking when the 10 NPT cycles ran out. A third equilibration would start
+from a box that has not finished contracting.
+
+## 5. ¶420'S TOOLING, SEEN ON A REAL RUN
+
+Pulled onto Bunya after the job finished (`73aaa62`), so `dmeq2` itself ran the
+old code - but `mcube convergence` is the new one, and both changes show:
+
+  * **spread over the last four blocks: 0.08 A (this project calls 0.03
+    settled)** - the figure `require.producer` reads, printed beside the table.
+  * **`HIS73 ARG75 ASP77 HIS78 HIS149 SER171 ASN210 HIS211`** - all eight
+    residue identities correct, so the `+15` frame is confirmed at a glance
+    rather than inferred. This is exactly what (f) was for.
+
+`restrained_pairs` and `rmsd_deciles` will appear from the next `md` run; the
+table in section 1 was measured by hand, which is what ¶418 should have done.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
