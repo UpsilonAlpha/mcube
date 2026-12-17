@@ -30286,6 +30286,106 @@ old code - but `mcube convergence` is the new one, and both changes show:
 `restrained_pairs` and `rmsd_deciles` will appear from the next `md` run; the
 table in section 1 was measured by hand, which is what ¶418 should have done.
 
+**¶422 - `dmqm` SUBMITTED, JOB 34828535: THE MUTANT ARM'S QM/MM, MATCHED TO THE
+WT'S `michrk` KEY FOR KEY. THE REGION IS NAMED RATHER THAN LEFT IN A COMMENT, AND
+ITS CHARGE WAS RE-DERIVED ON THE FRAME THE RUN WILL ACTUALLY READ.**
+
+The user, 2026-12-17: *"keep going with the mcube pipeline now, remember we want
+to replicate what was done on the WT as a matched control"*.
+
+## 1. WHAT THE WT ARM ACTUALLY DID, READ OFF site.yaml RATHER THAN RECALLED
+
+The chain written into site.yaml for this arm (¶363-¶365) runs to five steps and
+ends at *"the equilibration gate of state.md §4 item 3"*. `dmeq2` is step 5, so
+the next step had to come from the WT arm itself, and it is `michrk`:
+
+    michqm   qmmm  *qmreg_mich    charge 0   Arg90/Lys226 in MM     (¶190)
+    michrk   qmmm  *qmreg_michrk  charge 2   both quantum           (¶202)
+    ...      ...   *qmreg_michrks charge 2   + Ser186, 129 atoms    (¶287)
+
+Both ran `skip_equilibrate: false`, `skip_optimize: true`, `time: 50`,
+`resume: true`, `rigid_water: false` - **MD, not an optimisation** - and both ran
+with **nothing restrained**, which is the standing rule and not an omission: MD
+gets crystal restraints because MM cannot be trusted for coordination, QM/MM gets
+none because QM/MM's coordination behaviour is the thing being measured.
+
+**The matched counterpart is the `michrks` surface, not `michqm`'s.** `michqm`
+ran at charge 0 because Lys226 was MM; the mutant region has His226 quantum from
+the start and ¶385 derived +3 for it. One surface each, 129/+2 against 136/+3,
+and ¶207 still holds - those energies may not be subtracted. What is compared is
+each arm's geometry and its own internal differences.
+
+## 2. THE REGION, NAMED AND CHECKED
+
+¶385's region existed only as prose in a site.yaml comment. It is now an anchor,
+`michaelis_dm: &qmreg_dm`, beside the `*qmreg_michrks` it matches:
+
+    B: {1: ZN, 2: ZN}
+    C: {2: OH, 1: mer}
+    A: {73: HIS, 75: ARG, 77: ASP, 78: HIS, 149: HIS, 171: SER, 210: ASN,
+        211: HIS}
+
+**Where the two regions are not one-for-one, stated rather than counted.**
+His226 replaces Lys226 in place. Gln93 is NOT in `*qmreg_michrks` at all, while
+**His93 (`A:78`) is here** - because His93 is one of the two mutations and
+coordinates Zn2 at 2.20 A. An MM imidazole on a QM zinc is a worse change than an
+extra residue, which is the argument that put Ser186 in the WT region rather than
+leaving its hydrogen bonds as point charges (¶287). So the asymmetry is the
+mutation, not a second variable (¶323).
+
+**Asp185 (`A:170`) is in neither region, so leaving it out is the match.** ¶421
+called it a blocker; that was half right. It is not a region mismatch - adding it
+to this arm alone would change the region as well as the mutations. It is a fact
+about the MM frame, and since QM/MM takes no restraints the QM zinc is free to
+leave it. **That makes this run the test of the thing ¶421 could not settle**: two
+MM restraint sets from two starting structures failed to hold Zn1, and no
+restraint list fixes it without restraining atoms that are not coordinated. If
+QM/MM does not pull the zinc back, the frame is the problem and ¶385's region is
+the next question - in that order.
+
+## 3. THE CHECKS, ALL ON THE FRAME THE RUN WILL READ
+
+**`region_charge.py` re-run on `md_dmeq2_results/NVTtrajectory_lastframe.pdb`**,
+not on `finalsystem.pdb` as ¶385 did - because the declared charge has to be
+right for the structure the job opens, and 10 ns of MD sits between them:
+
+    B:1 ZN   1  +2 | B:2 ZN   1  +2 | A:73 HIS 17 +0 HID, NE2 bare
+    A:75 ARG 24  +1 | A:77 ASP 12  -1 | A:78 HIS 17 +0 HID, NE2 bare
+    A:149 HIS 17 +0 | A:171 SER 11 +0 | A:210 ASN 14 +0
+    A:211 HIS 17 +0 | C:1 mer  51  +0 | C:2 OH    2  -1
+    TOTAL  184 atoms  **+3**   "Every residue's charge is justified"
+
+**184 atoms and +3, identical to ¶385**, all four QM histidines HID with NE2
+bare, and NE2 is in each case the atom the coordination restraints show on a
+zinc. 184 whole-residue atoms -> 136 QM atoms after the CA-CB cut.
+
+**Gate `mcube sections $S dmqm --dry-run`: rc=0.** Ten `equals` hold - five
+STATED (charge 3, skip_equilibrate false, skip_optimize true, time 50,
+rigid_water false) and five INHERITED from `qmmm.inputs` (implicit, temp 300,
+timestep 0.001, actradius 8, actregion_origin B:1:ZN) - `unset` on restraints,
+opt_constraints and constraints, 18 resolved keys. **The five inherited ones are
+the match**: `dm-config.py` copied this arm's whole `qmmm` block from the WT's,
+so they are identical by construction rather than by assertion.
+
+**`mcube region-check $S --only dmqm`: rc=0, and it says it did not check.**
+*"Not checked - the structure was not written by a section (a crystal, an md_*
+result, or a hand-built file)"*. That is correct behaviour - it compares a
+section's region against the region of the QM/MM run that produced its structure,
+and an MM frame has none - but it is worth knowing that this gate is silent on a
+QM/MM run that starts from MD, which is every arm's first QM/MM run. The atom
+count and charge came from `region_charge.py` instead. (Note the usage: it takes
+`--only <name>`, not a positional section name.)
+
+## 4. SUBMITTED
+
+    qmmm_dmqm   WRITTEN   Submitted batch job 34828535   running
+    sbatch -J dmqm -p general --cpus-per-task=16 --mem=32G -t 24:00:00
+
+50 ps total with `resume: true`, so the next batch continues rather than
+overwrites - raised per batch as the WT arm does, and a new section rather than a
+`time` bump if the region or charge ever changes (¶152's silent-wrong-species
+failure).
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
