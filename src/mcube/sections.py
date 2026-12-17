@@ -33,6 +33,7 @@ replaced were, and why they kept diverging:
       unset: [restraints, opt_constraints, constraints]
       equals: {charge: 2, rigid_water: false}
       same_as: {section: ref, except: [qm_engine, dft_basis, opt_maxiter]}
+      producer: {section: md_relax, rmsd_spread_last4: {max: 0.10}}
     submit: {cores: 8, mem: 16G, time: "24:00:00", partition: general}
 
 `unset` names keys that must be absent or falsy, `equals` keys that must hold a
@@ -42,6 +43,14 @@ comparison with a second variable changed by accident decides nothing. `same_as`
 compares against the reference section **as written in config.yaml**, i.e. what
 the job will actually read, falling back to site.yaml if it has not been written
 yet and saying which it used.
+
+`producer` is the one check that reads an OUTCOME rather than a configuration:
+it reads the named section's own `results` in config.yaml and bounds a recorded
+number, so a stage can refuse to start from a run that did not settle. Every
+other key here would have passed a chain of three runs whose structure was being
+destroyed, because nothing about the configuration was wrong - what was wrong was
+what came out. A bound on a key the producer never recorded is a refusal, not a
+pass.
 
 `equals` and `unset` read deliberately different things, and the report names
 which for every key. `equals` is about the value the run USES, so it is checked
@@ -178,6 +187,62 @@ def _flat(value):
     return (isinstance(value, bool), value)
 
 
+def check_producer(name, require, written):
+    """(problems, notes) for `require.producer`: a check on what a run MEASURED.
+
+    Every other key in a `require:` block checks configuration - what a stage was
+    asked to do. This one checks what the stage it depends on actually produced,
+    by reading that section's own `results` in config.yaml. The gap it closes is
+    the one that let three stages in a row pass every check while the structure
+    they were passing along became unusable: `equals` and `unset` could not have
+    seen it, because nothing about the configuration was wrong.
+
+        require:
+          producer:
+            section: md_dmeq2
+            rmsd_spread_last4: {max: 0.10}
+
+    A bound on a key the producer never recorded is a refusal, not a pass: the
+    whole point is to stop a frame whose convergence is unknown, and "unknown"
+    is the commonest way for it to be unknown.
+    """
+    spec = dict((require or {}).get("producer") or {})
+    if not spec:
+        return [], []
+    section = spec.pop("section", None)
+    problems, notes = [], []
+    if not section:
+        return (["%s: require.producer needs a `section:` naming the run whose "
+                 "results are being checked" % name], [])
+    results = ((written.get(section) or {}).get("results") or {})
+    if not results:
+        return (["%s: require.producer names `%s`, which has no `results` in "
+                 "config.yaml - it has not run, so there is nothing to check"
+                 % (name, section)], [])
+    for key, bound in spec.items():
+        got = results.get(key)
+        if got is None:
+            problems.append("%s: `%s` has no `%s` in its results, so this "
+                            "cannot be checked - run it with a version that "
+                            "records it" % (name, section, key))
+            continue
+        bound = bound if isinstance(bound, dict) else {"max": bound}
+        for how, limit in bound.items():
+            if how == "max" and got > limit:
+                problems.append("%s: `%s.%s` is %r, over require.producer's "
+                                "max of %r" % (name, section, key, got, limit))
+            elif how == "min" and got < limit:
+                problems.append("%s: `%s.%s` is %r, under require.producer's "
+                                "min of %r" % (name, section, key, got, limit))
+            elif how not in ("max", "min"):
+                problems.append("%s: require.producer understands `max` and "
+                                "`min`, not `%s`" % (name, how))
+            else:
+                notes.append(("producer", "%s.%s = %r - within %s %r"
+                              % (section, key, got, how, limit)))
+    return problems, notes
+
+
 def check_require(name, inputs, require, reference_inputs, reference_from,
                   resolved=None):
     """(problems, notes) for a section's own `require:` block.
@@ -210,7 +275,7 @@ def check_require(name, inputs, require, reference_inputs, reference_from,
     if not isinstance(require, dict):
         return ([u"%s: `require` must be a mapping, not %s"
                  % (name, type(require).__name__)], notes)
-    unknown = sorted(set(require) - {"unset", "equals", "same_as"})
+    unknown = sorted(set(require) - {"unset", "equals", "same_as", "producer"})
     if unknown:
         problems.append("%s: require has no %s - only unset, equals, same_as"
                         % (name, ", ".join(unknown)))
@@ -473,6 +538,9 @@ def main(site_file, names, submit=False, dry_run=False):
                                     if ref else (None, "nowhere"))
             found, req_notes = check_require(name, inputs, body["require"],
                                              ref_inputs, ref_from, resolved)
+            prod_found, prod_notes = check_producer(name, body["require"], written)
+            found = list(found) + prod_found
+            req_notes = list(req_notes) + prod_notes
             problems += found
         planned[section] = (inputs, given[0][1] if given else None,
                             sels + resids, body.get("submit"),

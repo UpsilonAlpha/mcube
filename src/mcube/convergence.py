@@ -122,6 +122,60 @@ def parse_residues(text):
     return tuple(int(tok) for tok in str(text).replace(",", " ").split())
 
 
+def rmsd_blocks(rms, n_frames: int, nb: int = 10) -> list:
+    """`rms` averaged over `nb` equal blocks, so a plateau shows as a plateau.
+
+    Pulled out of `report` so the numbers have exactly one definition: `md`
+    records them and `report` prints them, and a gate that reads the recorded
+    value is then reading what the printed table said.
+    """
+    size = max(1, n_frames // min(nb, max(n_frames, 1)))
+    blocks = []
+    for i in range(0, n_frames - size + 1, size):
+        seg = rms[i:i + size]
+        blocks.append(float(sum(seg)) / len(seg))
+    return blocks
+
+
+def spread_last(blocks, n: int = 4):
+    """max - min over the last `n` blocks: how settled the end of a run is.
+
+    This is the figure the equilibration gate reads. For scale, a run this
+    project calls converged settled to **0.03 A** across its last four deciles,
+    and one that was still climbing gave 0.20 - a multiple, not a margin.
+    """
+    tail = list(blocks)[-n:]
+    return (max(tail) - min(tail)) if tail else None
+
+
+def decile_summary(d, nb: int = 10) -> dict:
+    """`{deciles, first, last, change, spread_last4}` for a results directory.
+
+    `{}` when there is no NVT trajectory to measure - a minimisation-only run
+    has none, and that is not a failure.
+    """
+    import mdtraj as mdt
+
+    d = Path(d)
+    traj_f, top_f = find_traj(d)
+    if not traj_f:
+        return {}
+    t = mdt.load(traj_f.as_posix(), top=top_f.as_posix())
+    ca = t.topology.select("name CA and protein")
+    if len(ca) == 0:
+        return {}
+    t.superpose(t, frame=0, atom_indices=ca)
+    rms = mdt.rmsd(t, t, frame=0, atom_indices=ca) * 10.0
+    blocks = rmsd_blocks(rms, t.n_frames, nb)
+    if not blocks:
+        return {}
+    return {"deciles": [round(b, 3) for b in blocks],
+            "first": round(blocks[0], 3),
+            "last": round(blocks[-1], 3),
+            "change": round(blocks[-1] - blocks[0], 3),
+            "spread_last4": round(spread_last(blocks) or 0.0, 3)}
+
+
 def report(d: Path, site_residues=()):
     import mdtraj as mdt
 
@@ -142,16 +196,15 @@ def report(d: Path, site_residues=()):
     # --- RMSD vs frame 0, as block means so a plateau shows -----------------
     t.superpose(t, frame=0, atom_indices=ca)
     rms = mdt.rmsd(t, t, frame=0, atom_indices=ca) * 10.0
-    nb = min(10, t.n_frames)
-    size = max(1, t.n_frames // nb)
     print("  CA RMSD vs frame 0, by decile of the run (A):")
-    blocks = []
-    for i in range(0, t.n_frames - size + 1, size):
-        seg = rms[i:i + size]
-        blocks.append(sum(seg) / len(seg))
+    blocks = rmsd_blocks(rms, t.n_frames)
     print("    " + "  ".join(f"{b:5.2f}" for b in blocks))
     print(f"    first {blocks[0]:.2f} -> last {blocks[-1]:.2f}"
           f"   (change {blocks[-1] - blocks[0]:+.2f})")
+    tail = spread_last(blocks)
+    if tail is not None:
+        print(f"    spread over the last four blocks: {tail:.2f} A"
+              f"   (this project calls 0.03 settled)")
 
     # --- RMSF over windows of the same trajectory ---------------------------
     # Windows are expressed as frame fractions so this works whatever the
@@ -182,10 +235,20 @@ def report(d: Path, site_residues=()):
         fs = rmsf(t, site_sel)
         i1 = max(int(0.10 * t.n_frames), 2)
         ws = rmsf(t[0:i1], site_sel)
+        # Labelled with the residue NAME the topology actually holds, not with
+        # the number that was asked for. A residue list is written in one
+        # numbering and a structure may be in another - this project has an arm
+        # whose files run 15 lower than its own numbering - and a table of bare
+        # numbers looks equally plausible either way. `HIS73` against `TRP88`
+        # does not. Taken from the selection itself, so the label and the value
+        # cannot fall out of step.
+        labels = ["%s%d" % (t.topology.atom(int(i)).residue.name,
+                            t.topology.atom(int(i)).residue.resSeq)
+                  for i in site_sel]
         print("  site residues (CA RMSF, A): " +
-              "  ".join(f"{r}:{v:.2f}" for r, v in zip(site_residues, fs)))
+              "  ".join(f"{lab}:{v:.2f}" for lab, v in zip(labels, fs)))
         print("    same, first 10% only:     " +
-              "  ".join(f"{r}:{v:.2f}" for r, v in zip(site_residues, ws)))
+              "  ".join(f"{lab}:{v:.2f}" for lab, v in zip(labels, ws)))
     elif site_residues:
         print(f"  site residues {site_residues}: no CA matched them in this "
               f"topology, so the site section is empty")

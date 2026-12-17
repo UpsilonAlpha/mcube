@@ -674,12 +674,82 @@ def coordination_from_rows(rows, cell, inputs, radius=None,
 
 
 def report_coordination(shell, label: str) -> None:
+    # Says what the list IS, because it is not every contact inside the cutoff:
+    # `coordination_shell` keeps the nearest donor PER RESIDUE, so reading an
+    # absence here as "it left the metal" is wrong whenever another atom of the
+    # same residue arrived nearer. `restrained_pair_report` is the one that can
+    # answer that for a named pair.
     print("\n===== Metal coordination: %s =====" % label)
+    print("  (nearest donor per residue, within the detection cutoff)")
     if not shell:
         print("  none within the cutoff")
     for row in shell:
         print("  %-12s %-14s %-4s %5.2f A"
               % (row["metal"], row["donor"], row["resname"], row["distance"]))
+
+
+def restrained_pair_report(restrained, before_pdb: str, after_pdb: str) -> list:
+    """Every restrained pair's start and end distance, measured pair by pair.
+
+    `coordination_shell` reports the NEAREST DONOR PER RESIDUE, so a pair that
+    did not move leaves that census the moment another atom of the same residue
+    arrives nearer, and `compare_coordination` reads the census and inherits the
+    blind spot: it called a carbonyl that held to 0.008 A `LEFT` because the
+    other end of the same ligand arrived 0.7 A closer. A restrained pair is
+    named in the config, so it can always be measured directly, and this does
+    that - in both structures, independently of any cutoff or per-residue rule.
+
+    `restrained` is the list `to_selectors` returns. A pair whose atoms do not
+    both resolve is reported with `None` rather than dropped: a selector that
+    stopped resolving is itself the finding.
+    """
+    maps, coords = {}, {}
+    for label, path in (("before", before_pdb), ("after", after_pdb)):
+        ok = bool(path) and Path(path).is_file()
+        maps[label] = {}
+        if ok:
+            for i, name in enumerate(atom_names(path)):
+                maps[label].setdefault(name, i)
+        coords[label] = _coords_and_cell(path) if ok else (None, None)
+
+    rows = []
+    for entry in restrained or []:
+        atoms = entry.replace(",", " ").split() if isinstance(entry, str) else list(entry)
+        pair = [a for a in atoms[:2] if isinstance(a, str) and a.count(":") == 2]
+        if len(pair) != 2:
+            continue
+        target = next((x for x in atoms[2:]
+                       if isinstance(x, (int, float)) and not isinstance(x, bool)), None)
+        got = {}
+        for label in ("before", "after"):
+            index, (xyz, cell) = maps[label], coords[label]
+            if xyz is None or pair[0] not in index or pair[1] not in index:
+                got[label] = None
+            else:
+                got[label] = round(separation(xyz[index[pair[0]]],
+                                              xyz[index[pair[1]]], cell), 3)
+        rows.append({"pair": list(pair), "target": target,
+                     "before": got["before"], "after": got["after"]})
+    return rows
+
+
+def report_restrained_pairs(rows, label: str = "after MD") -> None:
+    """Print `restrained_pair_report`'s rows, with what the census cannot say."""
+    if not rows:
+        return
+    print("\n===== Every restrained pair, by name: %s =====" % label)
+    print("  (the coordination census lists only the nearest donor per residue,")
+    print("   so a pair that held disappears from it when another atom of the")
+    print("   same residue arrives nearer - these are the pairs themselves)")
+    for row in rows:
+        a, b = row["pair"]
+        if row["before"] is None or row["after"] is None:
+            print("  %-18s %-18s  did not resolve in both structures" % (a, b))
+            continue
+        moved = row["after"] - row["before"]
+        target = "" if row["target"] is None else "  target %.2f" % row["target"]
+        print("  %-18s %-18s %5.2f -> %5.2f A  (%+.2f)%s"
+              % (a, b, row["before"], row["after"], moved, target))
 
 
 def compare_coordination(before: list, after: list, restrained=None) -> list:

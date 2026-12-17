@@ -30085,6 +30085,86 @@ do gets tested and verified before it enters the repo, and the four `GATES`
 subcommands and `STAGE_PRODUCTS` each arrived that way (¶239, ¶411). These are
 proposals with the evidence for each attached, not a branch.
 
+**¶420 - THREE OF THE SIX MCUBE CHANGES BUILT AND TESTED: REPORT THE PAIRS, GATE
+ON THE OUTCOME, NAME THE RESIDUES. THE USER DECLINED THE OTHER THREE, AND WAS
+RIGHT ABOUT AT LEAST ONE OF THEM.**
+
+The user went through ¶419's list item by item, 2026-12-17:
+
+> a) warnings are fine, you should be reading those
+> b) reporting is good
+> c) not necessary
+> d) project specific and not necessary, measure yourself
+> e) yeah that's good
+> f) yeah that's good
+
+**(a) is the correction worth recording.** ¶419 proposed turning the
+`coordination_warn_above` warning into a refusal because mcube had warned on
+three pairs here and nothing stopped. The user's answer is that the warning
+worked and the reader did not: it printed `A:170:OD1`, `C:1:O2x` and `C:2:O01`
+twice each, in the job's own output, and ¶411 and ¶413 were both written without
+reading it. **Hardening a check that fired correctly is the wrong lesson from
+having ignored it**, and it would have cost something real - a refusal cannot be
+read and set aside, so every legitimate long contact would then need a config
+key to allow it. The fix for (a) is procedural and already exists: read the
+warnings in the `.out` before writing an entry about the structure.
+
+**(d) is also fair.** mcube pairs metals with donors; a di-metal separation
+being interesting is a fact about THIS system, not about every metalloprotein,
+and `pair_distances` already measures any pair asked for. Measure it by hand.
+
+**(c)** was the one I ranked highest for catching the sequence early, and it is
+declined. Noted as declined rather than deferred.
+
+## WHAT WAS BUILT
+
+Commit on `wip/d420-outcome-gates` for testing, then onto `fix/pipeline-review`.
+All three are protein-agnostic; none mentions CSR.
+
+**(b) `restrained_pair_report` / `report_restrained_pairs`** in `preprocess.py`,
+called from `md.py` after the after-MD census and recorded as
+`result["restrained_pairs"]`. It measures every restrained pair **by name, in
+both structures**, independently of the census. `report_coordination` now also
+prints what its list IS - *"(nearest donor per residue, within the detection
+cutoff)"* - because the blind spot was never hidden, just unlabelled.
+
+**(e) `rmsd_blocks` / `spread_last` / `decile_summary`** in `convergence.py`,
+with `report` refactored onto the first two so the printed table and the
+recorded number have one definition. `md` now records `rmsd_deciles` and
+`rmsd_spread_last4` into its results, in a `try/except` that warns and continues -
+a run that produced a good structure is not failed because the summary could not
+be taken. And `require.producer` in `sections.py`:
+
+    require:
+      producer: {section: md_relax, rmsd_spread_last4: {max: 0.10}}
+
+It reads the named section's own `results` from config.yaml. **A bound on a key
+the producer never recorded is a refusal, not a pass**, and so is a producer
+that has not run: "unknown" is the commonest way for convergence to be unknown,
+and a gate that passes it is the gate that was missing.
+
+**(f)** `convergence` labels the site-residue RMSF table with the residue NAME
+the topology holds - `HIS73`, not `73` - taken from the selection itself so the
+label and the value cannot fall out of step.
+
+## TESTS - 28 NEW, AND ONE OF THEM FAILED FIRST
+
+`tests/test_restrained_pairs.py`, `tests/test_require_producer.py`,
+`tests/test_rmsd_blocks.py`, run on Bunya in a worktree at
+`/scratch/user/uquadhik/mcube_t420` so the live checkout the queued jobs read was
+not touched. First run **27 passed, 1 failed**, and the failure was in the
+PREMISE test - the one asserting that the per-residue census reports the held
+oxygen as `LEFT`. Cause: `INPUTS` said `coordination_radius`, but the key
+`coordination_from_rows` reads is **`cutoff`**, which then fell back to its
+default **2.8 A** - and the 2.85 contact was never in the census to leave it. A
+wrong key gives an empty census and no error, which is a small argument for the
+same principle the whole entry is about: say what you resolved, from where.
+
+The blind-spot test is deliberately two halves of one frame pair: the census
+must produce the misleading `LEFT` line AND the pair report must say the pair
+held to 0.01 A. If a later change fixes the census, the first half fails and
+that is correct - it should be read, not deleted.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

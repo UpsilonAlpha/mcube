@@ -22,6 +22,8 @@ from .preprocess import (
     coordination_shell,
     pair_distances,
     report_coordination,
+    report_restrained_pairs,
+    restrained_pair_report,
     resolve_cores,
     resolve_forcefields,
     to_selectors,
@@ -734,6 +736,12 @@ def run(args) -> Dict[str, Any]:
         # crystal distance, a pair that MOVED was usually moved BY a restraint,
         # not by an unopposed point charge, and the two have opposite fixes.
         held = to_selectors(restraints, pdb_file)
+        # Measured pair by pair, so a restrained contact always reports what it
+        # did even when the per-residue census above has hidden it.
+        pair_rows = restrained_pair_report(held, pdb_file, final)
+        report_restrained_pairs(pair_rows)
+        if pair_rows:
+            result["restrained_pairs"] = pair_rows
         changes = compare_coordination(shell_before, shell_after, held)
         if changes:
             free = [l for l in changes if "[restrained]" not in l]
@@ -755,6 +763,27 @@ def run(args) -> Dict[str, Any]:
         else:
             print()
             print("The coordination sphere is unchanged.")
+
+        # Recorded, not just printable: `mcube convergence` has always been able
+        # to say whether a run settled, but only if someone ran it by hand before
+        # building on the frame. With the numbers in the results a later section
+        # can `require` them (see `sections.py`, `require.producer`), so a frame
+        # that was still drifting stops the chain instead of being discovered
+        # three stages on. Never fatal: a run that produced a good structure is
+        # not failed because the summary could not be taken.
+        try:
+            from .convergence import decile_summary
+            summary = decile_summary(Path(final).resolve().parent)
+            if summary:
+                result["rmsd_deciles"] = summary["deciles"]
+                result["rmsd_spread_last4"] = summary["spread_last4"]
+                print("\nCA RMSD by decile: %s"
+                      % "  ".join("%.2f" % b for b in summary["deciles"]))
+                print("  spread over the last four: %.2f A   (0.03 is settled "
+                      "here; 0.20 was a run still climbing)"
+                      % summary["spread_last4"])
+        except Exception as exc:
+            print("[WARNING] could not summarise RMSD convergence: %s" % exc)
 
     print("[DONE] Workflow complete")
     save_result(result,  filename=args.config, section=section)
