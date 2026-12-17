@@ -473,6 +473,46 @@ qm_regions:
     C: {2: OH, 1: mer}
     A: {88: HIS, 164: HIS, 92: ASP, 225: ASN, 90: ARG, 226: LYS, 186: SER}
 
+  # ---- The mutant arm's matched region (¶385, named here at ¶422) ----
+  #
+  # `*qmreg_michrks`'s residue set exactly, plus the two mutations and the second
+  # metal they restore, and NOTHING else. Written in the mutant files' own
+  # numbering, where **ours = file + 15 on chain A** - so 73/75/77/78/149/171/
+  # 210/211 are His88/Arg90/Asp92/His93/His164/Ser186/Asn225/His226, the same
+  # residues the WT region carries under their own numbers. Chains B and C are in
+  # our numbering already.
+  #
+  # **184 whole-residue atoms -> 136 QM atoms after the CA-CB cut, charge +3**,
+  # derived by `region_charge.py` in place on this arm's `finalsystem.pdb` and
+  # with the WT control returning the +2 the WT sections declare (¶366, ¶385).
+  # +3 is +2 from the second zinc and -1 from losing Lys226's ammonium.
+  #
+  # **The residue identities are confirmed against a real structure**, not read
+  # off a table: `mcube convergence` on `md_dmeq2_results` prints
+  # `HIS73 ARG75 ASP77 HIS78 HIS149 SER171 ASN210 HIS211` (¶421), which is the
+  # whole point of printing names beside numbers (¶420).
+  #
+  # **Where the two regions are not one-for-one, and why that is the match.**
+  # Lys226's counterpart His226 replaces it in place, so that slot is like for
+  # like. Gln93's is not: `*qmreg_michrks` does not contain Gln93 at all, and
+  # this region contains **His93 (`A:78`)**, because His93 is one of the two
+  # mutations and it coordinates Zn2 at 2.20 A. An MM imidazole on a QM zinc is
+  # not a smaller change than an extra residue, it is a worse one - the same
+  # argument that put Ser186 in the WT region rather than leaving its hydrogen
+  # bonds as point charges. So the asymmetry is the mutation, not a second
+  # variable.
+  #
+  # **Asp185 (file `A:170`) is deliberately NOT here.** It is not in
+  # `*qmreg_michrks` either, and adding it to this arm alone would change the
+  # region as well as the mutations, which decides nothing (¶323). That it
+  # arrives bidentate on Zn1 in this arm's MM frame is a fact about the MM frame
+  # (¶421); QM/MM takes no restraints, so the QM zinc is free to leave it.
+  michaelis_dm: &qmreg_dm
+    B: {1: ZN, 2: ZN}
+    C: {2: OH, 1: mer}
+    A: {73: HIS, 75: ARG, 77: ASP, 78: HIS, 149: HIS, 171: SER, 210: ASN,
+        211: HIS}
+
   # ¶354. `*qmreg_michrks` PLUS ONE WATER - the candidate proton donor for the
   # leaving nitrogen, for the proton-coupled ring-opening grid only.
   #
@@ -6307,4 +6347,59 @@ sections:
       platform: CUDA
       properties:
         Precision: mixed
+
+  # ---- `dmqm` - the mutant arm's QM/MM, matched to the WT's `michrk` (¶422) ----
+  #
+  # The user, 2026-12-17: *"keep going with the mcube pipeline now, remember we
+  # want to replicate what was done on the WT as a matched control"*.
+  #
+  # **What it is matched to.** The WT reference surface is `michrk`/`*qmreg_michrks`
+  # - 129 QM atoms at charge +2 - and this is its counterpart: `*qmreg_dm`, 136 QM
+  # atoms at charge +3, with every other key copied from `michrk`. Those two
+  # regions are not the same surface and their energies may not be subtracted
+  # (¶207); what is compared is each arm's geometry and its own internal
+  # differences, which is what a matched control means here.
+  #
+  # Key for key against `michrk`: `skip_equilibrate: false` (the base says true,
+  # and without it there is no MD), `skip_optimize: true` (MD, not an
+  # optimisation, exactly as both `michqm` and `michrk` ran), `time: 50` ps total,
+  # `resume: true` so the next batch continues rather than overwrites,
+  # `rigid_water: false`. `temp`, `timestep`, `actradius` and `actregion_origin`
+  # are inherited, and `dm-config.py` copied this arm's whole `qmmm` block from
+  # the WT's, so they are identical by construction rather than by assertion.
+  # The only stated differences are the ones the arm IS: region, charge, input.
+  #
+  # **No restraints, and that is the standing rule rather than an omission.** MD
+  # gets crystal restraints because MM cannot be trusted for coordination; QM/MM
+  # gets none, because QM/MM's coordination behaviour is the thing being
+  # measured. `require.unset` states it so a later edit cannot add one quietly.
+  #
+  # **It starts from `dmeq2`'s last frame, with ¶421's caveat attached.** That
+  # frame holds the ligand where it belongs - the attack distance at 3.496 A
+  # against 3.481 at setup, every restrained pair within 0.09 A of target - and it
+  # holds a Zn1 that MM put into a pocket it did not start in: Asp185 bidentate at
+  # 2.080/2.389 from 5.81 at setup, Ser186's backbone carbonyl at 2.166, Zn1-Zn2
+  # out to 4.749 from 3.234. Asp185 is MM here. **This run is therefore a test of
+  # whether QM/MM pulls that back**, which is the only thing that can answer it:
+  # two MM restraint sets from two starting structures have now failed to, and no
+  # restraint list fixes it without restraining atoms that are not coordinated.
+  # If the zinc does not recover, the frame is the problem and ¶385's region is
+  # the next question - not the other way round.
+  dmqm:
+    stage: qmmm
+    submit: {partition: general, cores: 16, mem: 32G, time: "24:00:00"}
+    require:
+      unset: [restraints, opt_constraints, constraints]
+      equals: {charge: 3, skip_equilibrate: false, skip_optimize: true,
+               time: 50, rigid_water: false, implicit: false, temp: 300,
+               timestep: 0.001, actradius: 8, actregion_origin: B:1:ZN}
+    inputs:
+      pdb_file: md_dmeq2_results/NVTtrajectory_lastframe.pdb
+      qm_residues: *qmreg_dm
+      charge: 3                 # DERIVED, not adjusted (¶366, ¶385); stated (¶152)
+      skip_equilibrate: false   # qmmm.inputs sets true; without this there is no MD
+      skip_optimize: true       # MD only, as michqm and michrk both ran
+      time: 50                  # TOTAL ps wanted; raise per batch as the WT does
+      resume: true              # continue rather than overwrite on the next batch
+      rigid_water: false
 
