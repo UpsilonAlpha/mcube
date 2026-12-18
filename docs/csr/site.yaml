@@ -6387,7 +6387,9 @@ sections:
   # the next question - not the other way round.
   dmqm:
     stage: qmmm
-    submit: {partition: general, cores: 16, mem: 32G, time: "24:00:00"}
+    # 8 cores, not 16: qmmm runs ONE xTB process on 8 threads, and mcube's own
+    # [WARNING] in dmqm-34828535.err said the other 8 were wasted (user, 2026-12-18).
+    submit: {partition: general, cores: 8, mem: 32G, time: "24:00:00"}
     require:
       unset: [restraints, opt_constraints, constraints]
       equals: {charge: 3, skip_equilibrate: false, skip_optimize: true,

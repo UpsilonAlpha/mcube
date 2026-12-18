@@ -30386,6 +30386,106 @@ overwrites - raised per batch as the WT arm does, and a new section rather than 
 `time` bump if the region or charge ever changes (¶152's silent-wrong-species
 failure).
 
+**¶423 - `dmqm` DIED AT 8.9 ps ON AN SCC FAILURE, AND IN DYING ANSWERED ¶422'S
+QUESTION: QM/MM TOOK Zn1 OFF Asp185 INSIDE THE FIRST PICOSECOND AND KEPT IT OFF
+(job 34828535, 2026-12-18)**
+
+Job 34828535 ran 8896 of 50000 steps - 8.9 ps of 50 - and exited with ASH code 1
+after 239.1 minutes of its 24 h wall. It was not the wall. xTB's SCC iterator did
+not converge at step 8896, ASH removed the `xtbrestart` MO-file and retried once,
+the retry failed the same way, and the run stopped. `QM_MM_lastframe.pdb` was
+never written. 8896 of 8896 QM calls before it succeeded and there was exactly
+one earlier retry in the whole log, so this is one bad frame, not a sick run.
+
+## 1. ¶422'S QUESTION, ANSWERED - AND THE ANSWER IS THE FAVOURABLE ONE
+
+¶422 asked whether QM/MM pulls Zn1 off the Asp185 that two MM restraint sets from
+two starting structures put on it, *"and if it does not, the frame is the problem
+and ¶385's region is the next question - in that order."* The eight saved frames
+(1-8 ps, measured from `QM_MM.dcd` against `QM_MM_firstframe.pdb`) say it does,
+immediately and permanently. `MM` is `dmeq2`'s last frame, where the run started:
+
+                        MM     1ps   2ps   3ps   4ps   5ps   6ps   7ps   8ps
+    Zn1-Asp185 OD1     2.080  4.37  4.37  4.05  4.00  4.96  5.01  4.61  4.41
+    Zn1-Asp185 OD2     2.389  4.68  4.91  5.29  5.00  6.11  6.16  5.50  5.66
+    Zn1-Ser186 O       2.166  3.34  3.78  3.70  4.99  4.19  5.07  5.22  4.96
+    Zn1-Zn2            4.749  3.76  3.86  3.77  3.60  3.80  3.72  3.93  3.70
+    Zn1-O1x            4.045  2.01  2.12  2.10  2.37  2.11  2.04  2.12  2.27
+    Zn1-O2x            2.849  2.23  2.04  2.34  1.97  1.97  2.12  2.14  2.37
+    Zn1-O01            2.158  1.95  2.12  1.91  1.96  2.03  1.74  2.10  1.89
+    Zn2-O01            2.611  1.92  1.81  1.97  1.74  1.86  1.99  1.85  2.10
+    Zn2-Asp92 OD2      1.945  3.43  2.50  2.55  1.99  2.01  1.97  1.92  2.00
+    Zn2-O4x            2.034  2.40  3.07  3.59  3.69  3.90  2.23  2.52  2.22
+    O01-C4x (attack)   3.496  3.27  3.04  3.24  3.14  3.24  3.15  3.04  3.33
+
+**Asp185 is gone by the first saved frame and never comes back** - 2.08 A
+bidentate in MM, never inside 4.00 A in 8 ps of QM/MM. Ser186's backbone carbonyl
+goes the same way, 2.17 to 3.3-5.2. Both were MM artefacts, both were released by
+the QM zinc in under a picosecond, and **neither needed a restraint, a region
+change or a new starting structure.** ¶421's caveat on the frame is answered: the
+frame was good enough, because the thing wrong with it was MM's to put there and
+QM/MM's to take away. Asp185's absence from ¶385's region is not a blocker, and
+¶422 was right to withdraw that word.
+
+**What the zinc took instead is the chemistry.** Zn1 ends five-coordinate - His88,
+His164, the bridging hydroxide, the beta-lactam carbonyl O2x, and the
+6alpha-hydroxyethyl hydroxyl O1x, which came in from 4.05 A and stayed inside
+2.4 A for the whole 8 ps. The hydroxide bridges both metals at 1.7-2.1 A either
+side, against MM's asymmetric 2.16/2.61, and Zn1-Zn2 closes from 4.749 to 3.6-3.9,
+back to the setup's 3.234 rather than MM's drift. Asp92 arrives on Zn2 by 4 ps and
+holds. **And the attack distance holds at 3.0-3.3 A with nothing restraining it**,
+against 3.496 in the restrained MM frame - the first time in this arm that the
+near-attack geometry is held by the method rather than by a spring.
+
+## 2. WHAT FAILED, AND WHY IT IS NOT THE GEOMETRY
+
+`xtb_.out` names it: `scf: Self consistent charge iterator did not converge`,
+after 500 iterations and 12.8 s of SCC. The reason is printed above it - the
+frontier collapsed:
+
+    HL-Gap        0.0042581 Eh = 0.1159 eV
+    Fermi-level   0.0780625 Eh = 2.1242 eV
+    HOMO occupancy 1.7851   LUMO occupancy 0.1718
+
+Fractional occupations on a closed-shell `--uhf 0` calculation: near-degenerate,
+and at `--etemp 300` there is nothing to smear it with. The geometry at that step
+(`xtb_.xyz`, the 136 QM atoms plus 8 link hydrogens, in order) is chemically
+ordinary and is not a blow-up - Zn1-Zn2 4.009, Zn1 to His88 1.964 / His164 1.982 /
+O01 1.968 / O1x 2.055 / O2x 2.223, Zn2 to Asp92 1.985 / His93 1.965 / His226
+2.020 / O01 2.043 / O4x 2.575, the attack distance 3.022, O01-H03 1.017 so the
+hydroxide is still a hydroxide, and C4x-O2x 1.239 with C4x-N1x 1.316 so the
+beta-lactam is still intact. Nothing has dissociated and nothing has fused.
+
+**The WT arm ran the identical xTB command.** `michrk` (job 31892313) passed
+`--gfn 2 --grad --chrg 2 --uhf 0 --iterations 500 --etemp 300 --acc 0.1`, and this
+run passed the same flags with `--chrg 3`. The only differences are the ones the
+arm is: 136 atoms at +3 against 124 at +2. So raising `--etemp`, the standard fix
+for xTB SCC failure, would be a method change that the reference surface does not
+have - it is available, but it is not free.
+
+**The run was also nowhere near equilibrated.** The QM energy fell monotonically
+from -215.923 Eh at step 0 to -217.425 at step 8895 - about 1.50 Eh, 940 kcal/mol
+- and was still falling about 0.1 Eh per 1000 steps at the end. 8.9 ps is the
+relaxation, not a sample, whatever happens next.
+
+## 3. WHAT IS AVAILABLE NEXT, AND AT WHAT COST
+
+`OpenMM_MD_state.xml` holds `stepCount="8000" time="8.000"`, written at the last
+trajectory save and *not* at the failing step. So `resume: true` restarts from
+8.0 ps, which integrated cleanly, with fresh Langevin noise - 896 steps of margin
+before the frame that killed it, and a different path through that region. 42 ps
+remain, about 18.7 h at the measured 1.61 s/step, inside the 24 h wall. That is
+the only option that changes no method and keeps the match with `michrk` exact.
+It is not guaranteed: if the trajectory revisits small-gap geometries the same
+failure returns, and the next decision then is `--etemp`, applied to both arms or
+to neither (¶323).
+
+**Resources corrected.** `submit.cores` went 16 to 8 on the user's instruction
+(2026-12-18), because mcube's own `[WARNING]` in `dmqm-34828535.err` said so:
+*"16 CPUs allocated but qmmm uses about 8; the rest is wasted."* One xTB process,
+8 threads, binding on. The 16 came from copying `run.slurm`'s header instead of
+the stage's actual use, which is the mistake ¶20's resources table exists to stop.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
