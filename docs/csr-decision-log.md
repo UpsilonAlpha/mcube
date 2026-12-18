@@ -30486,6 +30486,57 @@ to neither (¶323).
 8 threads, binding on. The 16 came from copying `run.slurm`'s header instead of
 the stage's actual use, which is the mistake ¶20's resources table exists to stop.
 
+**¶424 - `dmqm` RESUBMITTED AS-IS AND RESUMED FROM 8.0 ps (job 34879592) - AND
+THE 16-TO-8 CORE CHANGE COST ABOUT 18% OF WALL TIME, WHICH IS WORTH KNOWING
+BEFORE THE NEXT BATCH (2026-12-18)**
+
+The user, after reading ¶423: *"use 8 cores for the next batch"*, then *"code
+server works fine, resubmit as is"*. Both done. Nothing about the method changed
+- no `--etemp`, no region change, no restraint - so the surface is still
+`michrk`'s counterpart and the two arms are still comparable.
+
+Gate: `mcube sections $S dmqm --dry-run` rc=0, the same ten `equals` as ¶422
+(five STATED, five INHERITED from `qmmm.inputs`), `unset` on all three restraint
+keys, 18 resolved keys, and the sbatch line now reads `--cpus-per-task=8`.
+`--submit` wrote `qmmm_dmqm` and returned **`Submitted batch job 34879592`**,
+rc=0. It is running: `[INFO] QM atoms: 136`, and
+
+    [INFO] Resuming from OpenMM_MD_state.xml: 8.000 ps already run, 8000 steps,
+    running the remaining 42.000 of 50 ps. Velocities are restored; the
+    thermostat's random stream is not, which is immaterial for equilibration.
+
+**The unrestored random stream is the point, not a caveat.** ¶423's failure was
+one geometry at step 8896; a resume that reproduced the thermostat exactly would
+walk back into it. It does not, so this run has 896 steps of divergence before it
+reaches that neighbourhood.
+
+## THE CORE CHANGE IS NOT FREE, AND THE WARNING THAT PROMPTED IT IS CALIBRATED ON
+## ALLOCATION RATHER THAN THROUGHPUT
+
+`thread_policy` in `cli.py` gives `qmmm` `OMP_NUM_THREADS = cpus // 2` with
+binding on - half, because binding one thread per *physical* core on an SMT node
+was worth 2-9x. So the allocation does not just size the job, it sets the thread
+count:
+
+    cores 16  ->  OMP_NUM_THREADS=8,  warning fires,  1.61 s/step (34828535, 8896 steps)
+    cores  8  ->  OMP_NUM_THREADS=4,  no warning,     1.87 s/step (34879592, first 26)
+
+The warning fires on `cpus > USEFUL_CPUS[stage] * 1.5`, and `USEFUL_CPUS["qmmm"]`
+is 8 - a figure read off `seff` for *allocated* CPUs. But xTB here is launched
+`--parallel 4` either way (from `cores: 4` in `qmmm.inputs`), and the run with 8
+OpenMP threads was still the faster one, so the second 8 CPUs were not wasted:
+they were buying BLAS threads that `seff`'s CPU-efficiency figure does not credit.
+**On this stage the warning cost about 18% rather than saving anything.** The
+sample is early - 26 steps against an 8896-step average - so this is a measurement
+to confirm, not a settled number, but it is the right direction to doubt.
+
+Consequence for the wall: 42 ps at 1.87 s/step is **21.8 h against a 24 h wall**,
+roughly 2 h of margin where 16 cores would have given about 5. `resume: true`
+means an overrun continues rather than loses the batch, so the risk is a lost day
+rather than lost work. If the next batch is still short of 50 ps, **16 cores is
+the better ask**, and `USEFUL_CPUS["qmmm"]` deserves re-deriving from step rate
+rather than from CPU efficiency.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
