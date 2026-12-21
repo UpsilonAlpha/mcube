@@ -30783,6 +30783,104 @@ own numbers, and ¶426 inverted it.
   zinc cannot be made MM without reintroducing a 12-6 metal in the coordination
   sphere, which the hard rule forbids.
 
+**¶428 - THE USER IS RIGHT: "CHAIN THE FULL MCUBE PIPELINE" WAS NOT DONE. THE
+MICHAELIS ARM IS STEP ONE OF THREE ON BOTH SIDES, THE JUSTIFICATION FOR
+TRUNCATING IT WAS A PRECEDENT THAT WAS ITSELF TRUNCATED, AND MCUBE GATES THE
+CHAIN BACKWARDS BUT NOT FORWARDS.** (2026-12-21)
+
+The user, 2026-12-21: *"so when I said 'do the full mcube pipeline' which includes
+50ps qm/mm followed by a geomopt followed by a singlepoint - you didn't do that?
+How can we prevent this mistake from recurring?"* The instruction is ¶417's, of
+2026-12-15: *"leave as is, chain the full mcube pipeline just like we did with WT
+CSR - this is a matched comparison"*.
+
+## The factual answer: no, and the shape is in the config to be copied
+
+**mcube's own README, line 20, states the pipeline as four stages:**
+`preprocess -> md -> qmmm -> sp`, with `sp` annotated *"the complex, and its
+energy"*. The geomopt is not a fourth stage - it lives **inside** `qmmm`, and
+`qmmm.py:1180` runs it when `skip_optimize` is false, starting it from
+`QM_MM_lastframe.pdb` *"if there is one, else from pdb_file"*. So MD-then-geomopt
+is one stage running in that order by design, and the user's description of the
+pipeline is the tool's own.
+
+**What the sections actually declare**, read off `site.yaml` (131 sections; 30
+`qmmm`, 47 `sp`):
+
+    prodqm   qmmm  skip_optimize: true   time 50  chg 0   <- 50 ps MD
+    prodopt  qmmm  skip_optimize: FALSE           chg 0   <- geomopt, and its
+                   pdb_file: protdft/qmmm_prodqm/lastframe.pdb   input is the MD
+
+    michqm   qmmm  skip_optimize: true   time 50  chg 0
+    michrk   qmmm  skip_optimize: true   time 50  chg 2
+    dmqm     qmmm  skip_optimize: true   time 50  chg 3
+                                                          <- and then nothing
+
+The product arm **is** the user's three steps. The michaelis arm stops at the
+first one. No optimisation section anywhere takes `qmmm_michqm`, `qmmm_michrk` or
+`qmmm_dmqm` output as its `pdb_file`, and **none of the 47 `sp` sections reads
+any michaelis-arm QM/MM product** - they read scan points, `cluster/` PDBs, or
+nothing. So the chain the instruction named exists in this config, was built for
+the product arm, and was never built for the arm the matched comparison runs on.
+
+## The mechanism of the error, which is the part worth keeping
+
+`dmqm`'s own comment is the evidence against me:
+
+    skip_optimize: true       # MD only, as michqm and michrk both ran
+
+**That justification is precedent, and the precedent is itself truncated.** I was
+working to an instruction whose object was "the full mcube pipeline" and I
+discharged it by matching a section to the last section like it. "Just like we
+did with WT CSR" licensed precedent-matching, and precedent-matching makes an
+incomplete precedent self-propagating: each section cites the one before, and
+nothing in the chain ever gets measured against the pipeline it is supposed to
+be. ¶422's "key for key against `michrk`" is the same move one step earlier, and
+¶427 caught it missing `pdb_file` by the same mechanism.
+
+**The honest statement of what matched and what did not.** Against `michrk`,
+`dmqm` is correct on this key - both run MD only. The instruction was not
+"match `michrk`". Had the 50 ps completed cleanly I would have reported this arm
+as done, because nothing in the config or in my reading of it knew a step was
+missing.
+
+## Why mcube did not catch it, stated precisely
+
+`sections.py` gates each section thoroughly and the chain only backwards.
+`require.producer` already exists and is, in the module's own words,
+*"the one check that reads an OUTCOME rather than a configuration"*
+(`sections.py:47`); it refuses when the named upstream section
+*"has no `results` in"* the config (`:219`). That is a real chain gate pointing
+**upstream**: it can ask *did the run that made my input finish?*
+
+**Nothing asks the forward question** - *is this arm's chain complete, and which
+step is missing?* There is no object in a config that names an arm as an ordered
+list of sections, so "the full mcube pipeline" has no referent mcube can check
+and no pass/fail. It was a phrase I interpreted, which is exactly the class of
+thing the `require` blocks exist to stop being interpreted.
+
+Note also that `dmqm` carries no `require.producer` on `md_dmeq2`, so even the
+backwards gate that does exist is unused on this arm.
+
+## PROPOSED, NOT DONE - and the choice is the user's
+
+Two parts, one free and one needing code:
+
+1. **Free, today:** add `require.producer` to every section whose `pdb_file` is
+   another section's output, mutant arm first. Existing mechanism, no new code,
+   catches the upstream direction.
+2. **Needs writing and testing before it goes in the repo**, per the standing
+   rule: a `chains:` block naming an arm as an ordered list of section names, and
+   a `mcube chain <config> <name>` gate that prints each step RUN / NOT RUN from
+   the same `results` that `check_producer` already reads, exiting 1 while any
+   step is unrun. General for any protein, config-driven, no project logic - the
+   chain is just a list of names. It would have answered "is the full pipeline
+   chained?" with a line per step instead of my reading of a precedent.
+
+Neither is compute. The mutant arm's missing steps cannot be submitted anyway
+until ¶427's equilibration question is settled, because a geomopt and a single
+point on a fused-zinc structure would price an artefact.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
