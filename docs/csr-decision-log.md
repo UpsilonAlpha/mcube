@@ -30635,6 +30635,74 @@ roughly the first 11 ps**, and the question is what that is worth.
   with that water in the QM region, started from a pre-collapse frame: if the
   zincs still fuse, GFN2 is the cause and the region was never the issue.
 
+**¶426 - THE SETUP AUDIT ¶425 SHOULD HAVE RUN BEFORE BLAMING THE METHOD: THE
+OBVIOUS ERRORS ARE EXCLUDED, BUT Zn1 HAS ONLY TWO PROTEIN LIGANDS AND A
+GUANIDINIUM 3.8 A AWAY (2026-12-21)**
+
+The user, on reading ¶425: *"zinc's fusing is very unrealistic - the system is
+likely set up or driven incorrectly"*. Correct as a challenge, and ¶425 reached
+for GFN2 on the strength of a smoothly falling energy, which a wrong setup
+produces just as readily. What a wrong setup would look like, checked:
+
+**The fusion is not an artefact of how it was measured.** ¶425 read Zn1-Zn2 from
+`QM_MM.dcd`; `xtb_.xyz`, the geometry xTB itself was handed at the crash step and
+a different file written by a different code path, gives **Zn1-Zn2 2.264** with
+Zn1-His88 6.618, Zn1-His164 5.981, Zn1-O01 3.681 and the attack distance 5.737.
+Two independent files agree.
+
+**First-shell protonation is right.** All four zinc-coordinating histidines carry
+`HD1` and no `HE2` - HID, coordinating through the bare NE2: His88 (`A:73`),
+His164 (`A:149`) on Zn1, His93 (`A:78`), His226 (`A:211`) on Zn2. Asp92 (`A:77`)
+has OD1/OD2 and no HD2, so it is the carboxylate. The hydroxide is `O01` + `H03`.
+A histidine protonated on its coordinating nitrogen would explain a zinc walking
+away, and that is not what is there.
+
+**The charge is right and re-derived, not assumed.** 2 x Zn(II) +4, Arg90 +1,
+Asp92 -1, hydroxide -1, four neutral HID, Ser186/Asn225 neutral, meropenem 0 as
+the zwitterion (51 atoms = C17H25N3O5S, carboxylate off, pyrrolidine amine on) =
+**+3**, which is what `region_charge.py` returns on the frame the job opened.
+
+**The metal positions are crystallographic, and so is the assignment.** Both come
+from `dmcsr_mich_metal.pdb`, and ¶383's crystal contacts are the ones the MD
+restraints held: Zn1-His164 2.10, Zn1-His88 2.20, Zn1-O01 2.24; Zn2-Asp92 1.92,
+Zn2-His93 2.23, Zn2-His226 2.34, Zn2-O01 2.65. Zn1 and Zn2 are not swapped.
+
+## WHAT THE AUDIT DID TURN UP, AND IT IS ARCHITECTURE RATHER THAN ERROR
+
+**Zn1 is held by two protein ligands, not three.** Canonical B3 gives the Zn1 site
+3H - BBL His116/His118/His196. Here His88 and His164 are the first and third of
+those; the middle one is **Arg90**, which is the R of B3-RQK. So the mutations
+Q93H/K226H restore Zn2's DHH set (Asp92/His93/His226) and leave Zn1 one protein
+ligand short by construction. At the collapsed geometry Arg90's guanidinium sits
+**NH1 3.81, HH12 3.43 A from Zn1**, a +1 pressed against a +2 in a site missing a
+third anchor. A zinc leaving that site is a great deal less surprising than a
+zinc leaving a 3H site, and none of it is a setup mistake: it is the enzyme.
+
+**MM and QM/MM disagree by 2.5 A on the one quantity nothing restrained.** Setup
+3.234, after `dmeq2`'s MM 4.749, under QM/MM 2.26. Zn1-Zn2 was deliberately left
+free and watched (¶421). A non-bonded 12-6 zinc pushed the pair apart and GFN2
+pulled it together, through the same crystal starting point, so at least one of
+the two is wrong about this pair and neither is evidence against the other.
+
+**Two live candidates remain, and ¶425 named only the first properly.** (a) GFN2
+genuinely prefers a short Zn-Zn at +3 - the falling energy, the 0.064 eV gap and
+the doubling xTB cost all fit. (b) The MM water: `D:3029` reached Zn1 two
+picoseconds before the collapse began, and in electrostatic embedding a TIP3P
+hydrogen has no LJ radius at all, so an MM water can enter a QM coordination
+sphere with nothing to stop it - half a coordination event done classically,
+which is exactly what the user's hard rule forbids.
+
+**The cheap decisive test is not the one ¶425 proposed.** A few-picosecond QM/MM
+run with the water in the region costs hours and still confounds method with
+embedding. Four single points do not: the 136-atom region as a gas-phase cluster
+at +3, taken at the pre-collapse geometry (Zn-Zn ~3.97) and at the collapsed one
+(2.26), each under GFN2 and under DFT, through `sp` with `cluster: true` exactly
+as `clus_*_xtb`/`clus_*_dft` already do. No MM, no water, no embedding. If GFN2
+puts the collapsed geometry lower and DFT puts it far higher, the method is
+convicted and the water is irrelevant; if both put it higher, the method is
+exonerated and the embedding is the thing to fix. It also discharges part of P1,
+which has wanted a DFT-vs-GFN2 cluster comparison since ¶9.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
