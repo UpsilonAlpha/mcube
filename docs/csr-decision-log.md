@@ -31104,10 +31104,130 @@ Either way the reading is geometric and needs no energy, which is what ¶297
 settled about scan energies and applies here too: this is a minimum, not a
 barrier.
 
+**¶431 - `dmxtb` RETURNED AND CONVERGED: THE METALS DO NOT FUSE UNDER A STATIC
+OPTIMISATION, SO ¶425's FUSION WAS DYNAMICS AND EMBEDDING. THE MUTANT'S SECOND
+SITE IS OCCUPIED, BRIDGED BY THE HYDROXIDE, AND HOLDS THE SUBSTRATE
+CARBOXYLATE.** (2026-12-21)
+
+Job **34949545 finished `[DONE] qmmm_dmxtb` at 12:35:26 AEST**, 2026-12-21. It is
+off the queue; nothing was polled to find that out. (Jobs 34941546 and 34953911
+are other people's or other sessions' and were left alone.)
+
+## ¶430's three pre-registered readings, answered in order
+
+**1. Convergence inside 300 steps: YES, at step 159.** `geometric_OPTtraj.log`
+ends `Converged! =D` with `Displace = 1.258e-03/3.921e-03 (rms/max)` and
+`Grad = 7.605e-05/3.982e-04`, final `E (change) = -4.100e-06`. The mutant now has
+a converged QM/MM minimum, which before this run only the WT had.
+
+**2. Per-step wall time: 3.1 s, not 60-70 s.** `ASH Total Walltime: 501.7
+seconds, 8.4 minutes` over **162 QM/MM evaluations** (QM/MM run 303.06 s, QM step
+104.02 s, MM step 107.16 s - ASH's own module table, whose sum it labels
+"flawed"). **¶20's 60-70 s per step is an 8 A active-region figure and does not
+transfer to `actradius: 0`**, where only the QM region moves. A twenty-fold
+difference is worth knowing before `dmxtb8` is costed, because `dmxtb8` goes back
+to an 8 A active region and so back to the old rate.
+
+**3. Zn1-Zn2 = 4.051 A, and Zn1 keeps both histidines.** This is ¶430's first
+branch: **the fusion was dynamics-and-embedding, not GFN2's description of the
+two-metal site.** With no thermal energy and no mobile solvent the metals stay
+apart, so the ~11 ps window ¶425 identified is what the `dmqm` leg was worth, and
+**the mutant route does not need a different QM level** - which was the expensive
+answer and is now ruled out rather than assumed.
+
+**Stated against the branch, not in its favour:** 4.051 A sits at the top edge of
+the "3-4 A" band ¶430 wrote, not comfortably inside it, and it is **0.82 A longer
+than the 3.234 A in this mutant's own crystal**. The run did not fuse the metals;
+it also did not reproduce the crystal separation. The MM frame it started from
+handed over 4.749 A, so the optimisation moved 0.70 A toward the crystal and
+stopped.
+
+## The matched reading against the WT's `aspxtb`, which is the point
+
+Both are the same section shape - QM/MM geomopt, `actradius: 0`, nothing
+restrained, GFN2 - and differ in the three keys `require.same_as` declared.
+
+    contact                       WT aspxtb      mutant dmxtb
+    Zn count                      1              2   (Zn1-Zn2 4.051)
+    Zn1 - His88 NE2               2.08           2.04
+    Zn1 - His164 NE2              2.01           2.14
+    Zn1 - OH O01                  1.77           1.98   (bridging)
+    Zn1 - O2x  (lactam C=O)       2.28           2.24
+    Zn1 - O1x  (6a-hydroxyethyl)  4.18           2.43
+    Zn1 - C4x                     3.37           2.93
+    Zn2 - OH O01                  -              2.12   (bridging)
+    Zn2 - His93 NE2               -              2.17
+    Zn2 - His226 NE2              -              2.27
+    Zn2 - Asp92 OD1 / OD2         -              2.23 / 2.36
+    Zn2 - O4x  (C3-carboxylate)   -              2.19
+    Lys226 NZ - OH                5.24           - (mutated)
+    water on Zn1 (<2.8 A)         2  (2.36, 2.68) none
+    OH O01 ... C4x                3.673          3.246
+
+**Four things this says, each from the table and nothing else.**
+
+**Both engineered histidines coordinate the second metal.** His93 at 2.17 and
+His226 at 2.27 - the two mutations (Q93H/K226H) are not merely tolerated, they
+are the second site's own ligands. Asp92 completes it, and the WT's Lys226, which
+sat 5.24 A off the hydroxide and did nothing in that minimum, is gone.
+
+**The hydroxide bridges.** 1.98 to Zn1, 2.12 to Zn2 - a mu-OH, which is the
+canonical di-zinc arrangement and not something the mutant was built with. In the
+WT it is terminal at 1.77.
+
+**The substrate is anchored at both ends.** The lactam carbonyl O2x stays on Zn1
+in both arms (2.28 vs 2.24), but in the mutant the C3-carboxylate O4x takes Zn2 at
+2.19 and the 6a-hydroxyethyl O1x comes onto Zn1 at 2.43 from 4.18. Meropenem is
+held by three oxygens across two metals where the WT holds it by one.
+
+**The nucleophile is 0.43 A closer to the carbon it attacks** - 3.246 vs 3.673 -
+and Zn1-C4x is 0.44 A shorter. A reactant minimum sitting closer to the attack is
+suggestive and is **not** a barrier; ¶297 applies.
+
+## What this reading is not allowed to become
+
+**The two totals may not be subtracted.** `dmxtb` is -458.5892865578 Eh and
+`aspxtb` has its own; different QM regions (Ser186 in one, not the other),
+different charge (3 vs 2), different atom count. ¶207's two-surfaces rule governs,
+and the only legitimate use of one arm's structure in the other's is as a starting
+geometry, never as an energy.
+
+**The two asymmetries the comparison carries, both already accepted.** Ser186 is
+in `*qmreg_dm` and not in `*qmreg_michrk`, on the user's "Hold qmreg_dm" (¶430),
+so this first mutant geomopt relaxed a residue the WT's did not. And the WT's
+minimum has **two MM waters inside 2.8 A of its QM zinc** (2.36, 2.68) where the
+mutant's has none.
+
+**That water difference is NOT a result of these optimisations and must not be
+read as one.** `active_atoms_used` matches `Fragment-optimized_QMregion.xyz` atom
+for atom in both runs - **124 active = 124 QM in the WT, 136 = 136 in the mutant**
+(the 12 extra being Ser186) - so `actradius: 0` left **every MM atom frozen,
+waters included**. Those waters could not leave the WT's zinc and none could
+arrive at the mutant's, whatever the gradient wanted. The difference traces
+entirely to the two MM frames handed over, `relax10`'s and `dmeq2`'s, and saying
+the second metal took those positions would be an inference these two files do not
+carry. It is still worth recording, because it means the two minima are embedded
+in different first shells, but it is a property of the inputs.
+
+**Marked as a hypothesis, not a finding:** Asp92 is close to symmetric bidentate
+on Zn2 (2.23 / 2.36, CG at 2.61), where B1 enzymes' Asp120 is monodentate. A
+carboxylate pulling evenly on Zn2 is a candidate explanation for the metals
+sitting 0.82 A long, and nothing here tests it.
+
+## What is not settled, and what is not being submitted
+
+¶427's equilibration gap on the MD leg is untouched, exactly as ¶430 said it
+would be. **¶409's debt is unchanged and is still the long pole:** the WT's acid-
+route surfaces are 132 atoms and until `ringopen_d` is re-run on the 129-atom
+waterless region there is no WT barrier this arm's barrier can be read against.
+`dmxtb8` is the next step on this arm and **is not submitted** - it needs its own
+`same_as` against `aspxtb8` and, at an 8 A active region, its own cost estimate.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
 - QM/MM optimisation: 8 CPUs and 4–16 GB. Measured 0.91 GB peak and about 60–70 s per step. xTB runs in `inputfile` mode.
+  - That 60–70 s is an **8 A active region**. With `actradius: 0`, where only the QM region moves, `dmxtb` measured **3.1 s per step** (501.7 s / 162 QM/MM evaluations, ¶431).
 - MM MD: OpenMM on CPU.
 - Revisit: GPU MD via OpenMM HIP on Bunya's MI355X GPUs, for longer sampling.
 
