@@ -6400,8 +6400,67 @@ sections:
       qm_residues: *qmreg_dm
       charge: 3                 # DERIVED, not adjusted (¶366, ¶385); stated (¶152)
       skip_equilibrate: false   # qmmm.inputs sets true; without this there is no MD
-      skip_optimize: true       # MD only, as michqm and michrk both ran
+      # MD only, as michqm and michrk both ran - but NOTE (¶429): that leg is
+      # TERMINAL in the WT too. `michrk` feeds only its own postprocess, so this
+      # section cannot lead to a barrier. The barrier route is `dmxtb` onward.
+      skip_optimize: true
       time: 50                  # TOTAL ps wanted; raise per batch as the WT does
       resume: true              # continue rather than overwrite on the next batch
       rigid_water: false
 
+  # ---- Step one of the mutant's BARRIER route: `aspxtb`'s counterpart (¶430) ----
+  #
+  # ¶429: every 50 ps QM/MM MD leg in this project terminates. `michqm` feeds
+  # `michrk`, `michrk` feeds only `michrkpost` (its FIRST frame, as topology), and
+  # `aspqm2`, `poseqm`, `pose2qm` and `dmqm` have no consumers at all. So the WT's
+  # barrier does not come from that leg. It comes from a geomopt-and-scan route
+  # that starts at the restrained MM last frame:
+  #
+  #   md_relax10 -> aspxtb -> aspxtb8 -> attack -> attackmin -> attackmin_w
+  #              -> ringopen_d -> dbar01/02/03 (DFT single points)
+  #
+  # This is step one of that route on the mutant side. The mutant arm had none of
+  # it: four sections, all `md` but for the terminal `dmqm`.
+  #
+  # `require.same_as` against `aspxtb` is what makes this a matched control rather
+  # than a claim of one. Three keys are declared different and the gate refuses to
+  # write the section if a fourth is. The three ARE the comparison: `qm_residues`
+  # and `charge` are the mutations, `pdb_file` is this arm's own MM frame. The
+  # reference falls back to this site file, since `aspxtb` lives in the WT run's
+  # config.yaml and this section is written into the mutant's - the report says
+  # which it read.
+  #
+  # The region is `*qmreg_dm` for this whole arm, on the user's instruction
+  # 2026-12-21 ("Hold qmreg_dm"). `aspxtb` runs `*qmreg_michrk`, which has NO
+  # Ser186, and the WT route grows to `*qmreg_michrks_w` (132 atoms) by
+  # `ringopen_d`. One region per arm is the defensible choice because ¶207 forbids
+  # subtracting across regions in any case, so what is compared is each arm's own
+  # internal differences. The cost, stated rather than buried: this first geomopt
+  # carries a residue the WT's first geomopt did not.
+  #
+  # `actradius: 0` is `aspxtb`'s own value (¶235) and it also removes ¶425's crash
+  # mode: everything outside the QM region is frozen, so MM water `D:3029` cannot
+  # travel into `A:211:HE1`. Whether the two zincs still close is then a
+  # measurement on a static surface rather than a point-charge overflow - and it
+  # is a matched one, because `aspxtb` was run the same way.
+  #
+  # No restraints, which is the standing rule for QM/MM and is `aspxtb`'s state.
+  dmxtb:
+    stage: qmmm
+    require:
+      unset: [restraints, opt_constraints, constraints]
+      equals: {charge: 3, rigid_water: false, skip_equilibrate: true,
+               skip_optimize: false}
+      same_as:
+        section: aspxtb
+        except: [pdb_file, qm_residues, charge]
+    submit: {cores: 8, mem: 16G, time: "24:00:00", partition: general}
+    inputs:
+      pdb_file: md_dmeq2_results/NVTtrajectory_lastframe.pdb
+      qm_residues: *qmreg_dm
+      charge: 3               # ¶385, re-derived on this frame by ¶422
+      actradius: 0            # identical to aspxtb (¶235)
+      skip_equilibrate: true
+      skip_optimize: false
+      opt_maxiter: 300
+      rigid_water: false

@@ -30980,6 +30980,84 @@ a residue the WT's first geomopt did not.
 surfaces are 132 atoms and the waterless 129-atom re-run of `ringopen_d` does not
 exist yet.
 
+**¶430 - `dmxtb` IS WRITTEN: THE MUTANT'S FIRST BARRIER-ROUTE STEP, AND THE MATCH
+IS MACHINE-CHECKED RATHER THAN ASSERTED. THREE KEYS DIFFER FROM `aspxtb` AND ALL
+THREE ARE DECLARED.** (2026-12-21)
+
+The user, 2026-12-21, on ¶429's region question: *"Hold qmreg_dm"*. So
+`*qmreg_dm` is this arm's region for the whole barrier route, and the asymmetry
+against `aspxtb`'s Ser186-less region is accepted rather than worked around.
+
+## The section, and why `same_as` carries the weight
+
+    dmxtb:
+      stage: qmmm
+      require:
+        unset: [restraints, opt_constraints, constraints]
+        equals: {charge: 3, rigid_water: false, skip_equilibrate: true,
+                 skip_optimize: false}
+        same_as: {section: aspxtb, except: [pdb_file, qm_residues, charge]}
+      submit: {cores: 8, mem: 16G, time: "24:00:00", partition: general}
+      inputs:
+        pdb_file: md_dmeq2_results/NVTtrajectory_lastframe.pdb
+        qm_residues: *qmreg_dm
+        charge: 3
+        actradius: 0
+        skip_equilibrate: true
+        skip_optimize: false
+        opt_maxiter: 300
+        rigid_water: false
+
+**`require.same_as` is the point of the design, not decoration.** `sections.py`
+compares the two `inputs` dicts key by key and refuses to write the section if
+any key differs that is not named in `except` - its own docstring calls it *"the
+only way a two-arm comparison can be trusted, since a comparison with a second
+variable changed by accident decides nothing"*. ¶422's *"key for key against
+`michrk`"* was that claim made by hand, and it missed `pdb_file`. Here the claim
+is the gate's to check.
+
+**Verified locally before submitting anything:** 8 keys compared, **3 differ -
+`charge`, `pdb_file`, `qm_residues` - and the `except` list is exactly those
+three**. The region resolves to 12 residues (2 Zn, hydroxide, meropenem, 8
+protein). The reference will be read from the site file rather than config.yaml,
+because `aspxtb` lives in `CSR_mich`'s config and this section is written into
+`CSR_dm`'s; `sections.py` reports which source it used, so that is visible rather
+than assumed.
+
+## What this run is, stated before it returns
+
+A **QM/MM geometry optimisation**, 300 steps maximum, `actradius: 0`, nothing
+restrained, from `dmeq2`'s last frame. Not dynamics, and not a barrier by itself:
+it is the reactant minimum the rest of the route is built on, exactly as
+`aspxtb`'s converged minimum is for the WT.
+
+**Two things it settles that ¶425-¶427 could not.** First, `actradius: 0` freezes
+everything outside the QM region, so the point-charge overflow that killed both
+`dmqm` batches cannot recur - water `D:3029` is not mobile. Second, and this is
+the measurement: **if Zn1 still migrates onto Zn2 under a static optimisation
+with no thermal energy and no mobile solvent, the cause is the QM description of
+this two-metal site, not the MM frame it started from and not an MM water.** If
+it does not, then the fusion was a dynamics-and-embedding effect and the ~11 ps
+window ¶425 identified is what `dmqm` was worth. Either answer is useful and
+neither needs a method change.
+
+**What it does NOT settle:** ¶427's equilibration gap on the MD leg is real and
+untouched. It simply does not reach this leg, because `aspxtb` starts from an MM
+frame too.
+
+## The route after it, so the chain is on the record before it is walked
+
+    dmxtb    -> dmxtb8      geomopt, 8 A active region  (aspxtb8's counterpart)
+             -> dmattack    scan                        (attack's)
+             -> dmattackmin geomopt                     (attackmin's)
+             -> ...         -> ringopen counterpart -> DFT single points
+
+Each step is the next one's input, each gets its own `same_as` against the WT
+section it mirrors, and none of them is submitted on the strength of this entry.
+**¶409's debt is unchanged and is still the long pole:** the WT's own acid-route
+surfaces are 132 atoms, and until `ringopen_d` is re-run on the 129-atom waterless
+region there is no WT barrier this arm's eventual barrier may be read against.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
