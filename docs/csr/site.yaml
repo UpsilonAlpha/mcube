@@ -5172,6 +5172,103 @@ sections:
       opt_maxiter: 300
       resume: true
 
+  # ---- ¶409's MISSING CONTROL, SUBMITTED AT ¶432 ---------------------------
+  #
+  # The user, 2026-12-21, asked for this before `dmxtb8`: *"ringopen_d first"*.
+  #
+  # WHAT IT IS. `ringopen_d` is the surface that established the acid route and
+  # carries this project's firmest number - **22.978 kcal/mol** on its def2-SVP
+  # column (¶398) - and it runs on **132** atoms, `*qmreg_michrks_w`, which is
+  # `*qmreg_michrks` plus the single water `D:2550`. ¶409 went waterless on the
+  # user's *"I'd go waterless, but keeping bound waters obviously"*, which left
+  # the mutant arm (136 atoms, waterless) with **no matched wild-type baseline**,
+  # because ¶207 forbids reading a 136-vs-132 difference as a difference. This
+  # is that baseline: the same grid on **129** atoms.
+  #
+  # TWO DECLARED DIFFERENCES, NOT ¶409's ONE, AND THE PROJECT'S OWN RULE PICKS
+  # THE SECOND. ¶409 wrote the control as *"the same C4x-N1x x O01-H03 grid, one
+  # key changed"*. That undercounts. Changing `qm_residues` alone would leave
+  # this scan starting from `attackmin_w`'s minimum, which is a minimum of the
+  # **132**-atom surface, so point 0 would not be a stationary point of the
+  # surface being scanned. ¶336 already decided this exact question, in the
+  # other direction, when it moved `ringopen` off `attackmin9`: a scan left on a
+  # structure minimised under a different region *"makes point 0 a different
+  # structure from the minimum it names and puts leg 2 on a different surface
+  # from leg 1"*. So `pdb_file` moves too, to the 129-atom minimum that already
+  # exists.
+  #
+  # AND IT COSTS NO EXTRA JOB, WHICH ¶409 DID NOT NOTICE. `attackmin`
+  # (`*qmreg_michrks`, 8 A, charge 2) is already the free minimum of the
+  # 129-atom surface, and it is `attackmin_w`'s own producer. `ringopen` - the
+  # 129-atom 1D scan - reads it, and `ringopen_h` declares exactly
+  # `[qm_residues, pdb_file]` against `ringopen` to add the water. **This
+  # section inverts those same two keys and nothing else**, so the pair
+  # `ringopen_d` / `ringopen_d129` differs by the water and by nothing a reader
+  # has to take on trust.
+  #
+  # THE NAME. `_w` already means "with the donor water" throughout this file
+  # (`attackmin_w`, `*qmreg_michrks_w`), so the waterless twin cannot take a
+  # letter suffix without reading like a fifth donor hypothesis. `129` names the
+  # one thing that differs.
+  #
+  # `monitor` IS COPIED VERBATIM, INCLUDING THE WATER ROW, AND THAT IS
+  # DELIBERATE. `[D:2550:H1, C:1:N1x]` still resolves - the water is in the
+  # structure, it is simply MM now - so the row that measured a QM spectator
+  # here measures an MM one, and ¶409's prediction becomes falsifiable rather
+  # than assumed: it predicted a spectator's removal *"should move the barrier
+  # little"* on the strength of H1...N1x holding 2.388-2.923 A across all 96
+  # points of `ringopen_e` without ever transferring (¶404). Keeping the row
+  # also keeps `same_as` down to the two keys above.
+  #
+  # WHAT MAY AND MAY NOT BE DONE WITH THE RESULT. Its row maxima are comparable
+  # with the **mutant's** 136-atom counterpart once that exists, and with
+  # `ringopen`'s and `ringopen_i`'s 129-atom surfaces. They are **not**
+  # comparable with `ringopen_d`'s own 132-atom maxima or with the 22.978
+  # def2-SVP column - ¶207, two regions, two surfaces. What the pair does
+  # legitimately give is the SIZE of the water's contribution, read as the shift
+  # between two internally consistent surfaces, which is ¶409's prediction
+  # under test and not a barrier correction to be applied to anything.
+  ringopen_d129:               # ¶409's control: `ringopen_d` with the water out
+    stage: scan
+    submit: {partition: general, cores: 8, mem: 32G, time: "24:00:00"}
+    require:
+      unset: [restraints, constraints, opt_constraints]
+      equals: {charge: 2, rigid_water: false}
+      same_as:
+        # The whole claim of this section, machine-checked: it is `ringopen_d`
+        # with the water out of the QM region and the matching start structure.
+        # Both columns and rows - `atoms`/`end`/`points`/`atoms2`/`end2`/
+        # `points2` - and every monitor row are identical, which is what makes
+        # the two grids' maxima a measurement of the water and not of the grid.
+        section: ringopen_d
+        except: [pdb_file, qm_residues]
+    inputs:
+      pdb_file: protdft/qmmm_attackmin/QM_MM_optimized.pdb
+      qm_residues: *qmreg_michrks
+      charge: 2                # unchanged: a neutral water leaves the QM region
+      rigid_water: false       # (¶409), so 129 and 132 are both +2
+      atoms: [C:1:C4x, C:1:N1x]
+      end: 2.80
+      points: 12
+      atoms2: [C:2:O01, C:2:H03]
+      end2: 2.10
+      points2: 8
+      monitor:
+        - [C:2:H03, C:1:N1x]
+        - [C:2:H03, C:1:O4x]
+        - [C:2:H03, C:1:O3x]
+        - [A:92:OD1, C:2:H03]
+        - [A:92:OD2, C:2:H03]
+        - [D:2550:H1, C:1:N1x]
+        - [C:2:O01, C:1:C4x]
+        - [C:2:O01, C:1:N1x]
+        - [B:1:ZN, C:1:O2x]
+        - [B:1:ZN, C:1:N1x]
+        - [A:226:NZ, C:1:O4x]
+        - [A:186:OG, C:1:N1x]
+      opt_maxiter: 300
+      resume: true
+
   # ---- ¶403: THE THIRD DONOR, AND THE ONE ¶352 EXCLUDED ON RETRACTED GROUNDS --
   #
   # The user, 2026-12-11, on ¶402's offer: *"Yes, scan it"*.

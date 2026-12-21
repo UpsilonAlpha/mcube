@@ -31223,6 +31223,103 @@ waterless region there is no WT barrier this arm's barrier can be read against.
 `dmxtb8` is the next step on this arm and **is not submitted** - it needs its own
 `same_as` against `aspxtb8` and, at an 8 A active region, its own cost estimate.
 
+**¶432 - ¶409's MISSING CONTROL IS WRITTEN AS `ringopen_d129`, AND IT COSTS NO
+EXTRA JOB. ¶409's "ONE KEY CHANGED" UNDERCOUNTED BY ONE, AND ¶336 PICKS THE
+SECOND.** (2026-12-21)
+
+The user, 2026-12-21, choosing between this and `dmxtb8`: *"ringopen_d first"*.
+So the wild-type debt is paid before the mutant arm takes its second step.
+
+## What the debt is
+
+`ringopen_d` established the acid route and carries **22.978 kcal/mol** on its
+def2-SVP column (¶398, the firmest number in the project), and it runs on **132**
+atoms - `*qmreg_michrks_w`, which is `*qmreg_michrks` plus the single water
+`D:2550`. ¶409 went waterless on the user's *"I'd go waterless, but keeping bound
+waters obviously"*, and the measurement in ¶409 justified it: **neither metal on
+either arm carries a water inside 3.0 A**, so there were no bound waters to keep.
+What that cost is a matched baseline. The mutant arm is 136 atoms and waterless;
+reading a 136-against-132 difference as a difference is what ¶207 forbids. This
+section is the 129-atom surface that makes the eventual comparison legal.
+
+## ¶409 said "one key changed" and that was wrong by one
+
+¶409 wrote the control as *"the same C4x-N1x x O01-H03 grid, one key changed"*.
+Changing `qm_residues` alone would leave the scan starting from `attackmin_w`'s
+minimum - a minimum of the **132**-atom surface - so **point 0 would not be a
+stationary point of the surface being scanned**, and point 0 is what every row
+maximum is measured from.
+
+**¶336 already decided this exact question in the other direction** and its words
+transfer without reinterpretation. Moving `ringopen` off `attackmin9` it said a
+scan left on a structure minimised under a different region *"would re-minimise a
+9 A structure under an 8 A region... harmless to a relative profile, since every
+point shares it, but it makes point 0 a different structure from the minimum it
+names and puts leg 2 on a different surface from leg 1"*. Same defect, same fix:
+`pdb_file` moves with the region.
+
+## And the structure it moves to already exists, which ¶409 did not notice
+
+`attackmin` is already the free minimum of the 129-atom surface - `*qmreg_michrks`,
+`actradius: 8`, charge 2 - and it is `attackmin_w`'s own producer, so there is
+**no new job to pay for**. The pattern is the file's own: `ringopen` (129, 1D)
+reads `qmmm_attackmin/QM_MM_optimized.pdb`, and `ringopen_h` declares exactly
+`except: [qm_residues, pdb_file]` against `ringopen` to add the water.
+**`ringopen_d129` inverts those same two keys and nothing else.** ¶409's estimate
+of the cost - *"~6 h"*, from `ringopen_e` on this grid shape - stands unchanged
+and is now the whole cost.
+
+## Verified locally, key for key, before anything was submitted
+
+    sections in file: 133
+    keys compared:    13
+    differ:           ['pdb_file', 'qm_residues']
+    declared except:  ['pdb_file', 'qm_residues']
+    match: True
+
+    region difference: D: {2550: HOH}  and nothing else
+    monitor rows equal: True (12 rows)
+    grid: [C:1:C4x, C:1:N1x] end 2.80 x 12  by  [C:2:O01, C:2:H03] end 2.10 x 8
+          = 96 points, identical to `ringopen_d`
+
+`charge` stays **2**: a neutral water leaving the QM region does not change it,
+so 129 and 132 are both +2 and the charge is not a second variable (¶409).
+
+**`monitor` is copied verbatim, water row included, and that is the point.**
+`[D:2550:H1, C:1:N1x]` still resolves - the water is in the structure, it is
+simply MM now - so the row that watched a QM spectator here watches an MM one,
+and **¶409's prediction becomes falsifiable instead of assumed**: it predicted a
+spectator's removal *"should move the barrier little"* on the strength of
+H1...N1x holding 2.388-2.923 A across all 96 points of `ringopen_e` without ever
+transferring (¶404). Keeping the row is also what holds `same_as` to two keys.
+
+## The name
+
+`_w` already means "with the donor water" throughout `site.yaml` (`attackmin_w`,
+`*qmreg_michrks_w`), so a waterless twin cannot take the next free letter without
+reading like a fifth donor hypothesis alongside `_d`, `_e`, `_h`, `_i`. `129`
+names the one thing that differs.
+
+## What its result may and may not be used for, stated before it exists
+
+**Legitimate:** against the mutant's 136-atom counterpart once that exists, and
+against `ringopen`'s and `ringopen_i`'s 129-atom surfaces. **Forbidden:** against
+`ringopen_d`'s own 132-atom maxima or the 22.978 def2-SVP column - ¶207, two
+regions, two surfaces. What the pair *does* give legitimately is the **size of the
+water's contribution**, read as the shift between two internally consistent
+surfaces. That is ¶409's prediction under test, not a correction to be applied to
+anything.
+
+**Pre-registered reading (¶178), before it returns.** From
+`scan_ringopen_d129/scan_energies.csv`: (1) whether the grid completes all 96
+points inside 24 h, against `ringopen_e`'s ~6 h on this shape; (2) the row maxima,
+and specifically whether the acid route still clears the anionic route's 48-60
+kcal/mol, because if the route itself does not survive at 129 atoms there is no
+baseline to compare and the waterless decision costs more than a number; (3) the
+`[C:2:H03, C:1:N1x]` monitor - does the proton still arrive at the nitrogen, which
+is what `ringopen_d` showed and `ringopen_i` did not; (4) the `[D:2550:H1,
+C:1:N1x]` row, now MM, against ¶409's spectator prediction.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
