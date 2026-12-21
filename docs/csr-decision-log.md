@@ -31320,6 +31320,55 @@ baseline to compare and the waterless decision costs more than a number; (3) the
 is what `ringopen_d` showed and `ringopen_i` did not; (4) the `[D:2550:H1,
 C:1:N1x]` row, now MM, against ¶409's spectator prediction.
 
+## SUBMITTED AND RUNNING: job 34954374, 2026-12-21
+
+The shell was **fresh** - `pwd` `/home/uquadhik`, `which mcube` empty - which §4
+of `BUNYA_BROWSER_SHELL.md` warns is the failure that looks like the other
+three, and the probe caught it in the round-trip that `echo OK` would have
+wasted. `module load miniforge/26.1.0-0` -> `conda.sh` -> `conda activate ASH`
+then gave `/home/uquadhik/.conda/envs/ASH/bin/mcube`.
+
+Bunya pulled `60569d2..e2dffe2`, fast-forward, 3 files, 361 insertions - so the
+machine that ran the gate had this section's text, not a description of it.
+
+`mcube sections $CCS ringopen_d129 --dry-run`, run in `CSR_mich`:
+
+    structure  protdft/qmmm_attackmin/QM_MM_optimized.pdb  (47979 atoms)
+    selectors  13 checked, every one resolved in that structure
+    unset      restraints, constraints, opt_constraints - not stated in this section
+    equals     charge = 2 - holds (STATED);  rigid_water = False - holds (STATED)
+    same_as    ringopen_d, read from config.yaml (scan_ringopen_d)
+               13 keys compared, 2 differ: pdb_file, qm_residues
+               declared in `except`: pdb_file, qm_residues
+    resolved   13 keys the scan stage will read - every one STATED
+    DRY RUN - config.yaml not touched. Every check above passed.
+
+**Two details in that report are worth more than the pass.** First, `same_as`
+read `ringopen_d` **from `config.yaml` (`scan_ringopen_d`)**, not from the site
+file - so the claim was checked against the section as it was actually written
+into the run that produced the 132-atom surface, which is stronger than checking
+it against the template. `dmxtb` could only be checked against the template,
+because `aspxtb` lives in a different run root (¶430). Second, **all 13 resolved
+keys are STATED and none inherited**, so nothing here can move under this section
+if a base block changes.
+
+**`[D:2550:H1, C:1:N1x]` resolved**, confirming the monitor still finds the water
+now that it is MM, which is the row ¶409's prediction is read from.
+
+    scan_ringopen_d129  WRITTEN  pdb=protdft/qmmm_attackmin/QM_MM_optimized.pdb
+    sbatch -J ringopen_d129 -p general --cpus-per-task=8 --mem=32G -t 24:00:00
+    Submitted batch job 34954374
+
+Confirmed **running** on `general` within a minute of submission. The structure
+resolves at **47,979** atoms against the mutant system's 47,997, which is the two
+arms' own difference and not a discrepancy.
+
+**Jobs 34941546 (`general`, running) and 34953911 (`gpu_cuda`, queued) were not
+submitted from this session.** Noted and left alone, as in ¶430.
+
+**Nothing else was submitted.** `dmxtb8` is the mutant arm's next step and waits
+on the user, who put this first.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
