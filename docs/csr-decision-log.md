@@ -30703,6 +30703,86 @@ convicted and the water is irrelevant; if both put it higher, the method is
 exonerated and the embedding is the thing to fix. It also discharges part of P1,
 which has wanted a DFT-vs-GFN2 cluster comparison since ¶9.
 
+**¶427 - THE ANSWER TO "WAS THIS SYSTEM QM/MM EQUILIBRATED?" IS NO, AND THE WT'S
+MATCHED SECTION WAS. ¶422'S "KEY FOR KEY AGAINST `michrk`" GOT THE ONE KEY THAT
+DECIDES THIS WRONG (2026-12-21)**
+
+The user, after the ¶426 audit: *"was this system qm/mm equilibrated?"* No. And
+the section it was built to match was. Read off site.yaml:
+
+    michqm   pdb_file: cluster/frame_o1x_off.pdb                      <- an MM frame
+    michrk   pdb_file: protdft/qmmm_michqm/QM_MM_lastframe.pdb        <- 50 ps of QM/MM
+    dmqm     pdb_file: md_dmeq2_results/NVTtrajectory_lastframe.pdb   <- an MM frame
+
+`michrk` - the surface `dmqm` is the counterpart of - began from **50 ps of prior
+QM/MM at a different region and charge**, used purely as a structure source.
+`dmqm` began from a classical NVT last frame whose zinc had only ever been a
+12-6 sphere. ¶422 wrote that this section was *"key for key against `michrk`"* and
+listed the protocol keys it matched; `pdb_file` is the key it did not match, and
+it is the one that decides whether the QM region starts anywhere near a QM
+minimum.
+
+**`skip_equilibrate: false` is not an equilibration.** It reads like one and it is
+not: `qmmm.py`'s own comment says *"MD is the equilibrate step, so
+`skip_equilibrate: true` is what switches it off, however the section is named"*.
+Setting it false means *run the QM/MM MD at all*. There is no separate
+equilibration phase in the stage, so nothing in `dmqm` relaxed the structure
+before the production clock started - a reading error of mine, not a code fault,
+and the comment in site.yaml (*"without this there is no MD"*) is in fact exactly
+right about what it does.
+
+**This retires the evidence ¶425 used to blame GFN2.** ¶425 argued the fusion was
+downhill in GFN2 because the QM energy fell monotonically. It did - -215.923 to
+-219.023 Eh across the two batches, about 1,950 kcal/mol over 19 ps, never
+plateauing - and ¶423 and ¶425 both noted the run was *"nowhere near
+equilibrated"* without drawing the obvious conclusion. **A monotone fall that
+never plateaus is what relaxation out of an MM-imposed geometry looks like.** It
+is not evidence of a method preferring a short Zn-Zn; it is evidence that the
+structure was a long way from any QM minimum for the whole run, which is what the
+user said from the start: *"we should start from a QM/MM equilibrated structure,
+not an arbitrarily shifted one."*
+
+It also re-reads ¶423's own headline result. Asp185 and Ser186's carbonyl being
+released inside the first picosecond was reported as QM/MM correcting MM
+artefacts, and it is - but it is also the first picosecond of exactly this
+relaxation, so the two descriptions are the same event, and the release says
+nothing about whether 19 ps was long enough for anything else.
+
+**The MM-versus-QM/MM disagreement is withdrawn as an argument.** ¶426 wrote that
+MM's 4.749 and QM/MM's 2.26 mean *"at least one of the two is wrong about this
+pair and neither is evidence against the other."* The user: *"QM/MM will always
+be more accurate than MM - the disagreement means nothing."* Right, and the
+sentence was worse than useless: MM is the method this project already refuses
+for coordination (the standing hard rule), so its disagreeing with QM/MM is not
+information, and framing it as symmetric implied a contest between them that does
+not exist. **The comparator for 2.26 A is the crystal, which was sitting there
+the whole time**: this mutant's own structure gives Zn-Zn 3.234, di-Zn B3
+structures give 3.4-3.9, and 2.26 is shorter than the nearest-neighbour distance
+in zinc metal. Our own MM minimum should never have been cited where a crystal
+distance was available - the evidence order is crystal, then literature, then our
+own numbers, and ¶426 inverted it.
+
+## WHAT THIS CHANGES, AND WHAT IT DOES NOT
+
+- **Not settled: whether GFN2 would fuse the zincs from a properly relaxed start.**
+  The 0.064 eV gap and the doubling xTB cost are still unexplained and still
+  consistent with a method problem. What has gone is the energy argument.
+- **The mutant arm has no counterpart of `michqm`, and that is the gap to fill.**
+  The WT reached its production surface in two QM/MM steps - one zinc at charge 0
+  on the smaller `*qmreg_mich`, then the full region at +2 starting from its last
+  frame. The mutant arm has one step, and it put two zincs and +3 into GFN2
+  straight off a 12-6 geometry. A first QM/MM run whose only job is to produce a
+  structure is the missing stage, and ¶207's two-surfaces rule does not bite,
+  because a structure is not an energy - which is precisely how `michqm` was used.
+- **`dmqm`'s 19 ps is not wasted.** It is the mutant arm's first QM/MM exposure
+  under another name, and it says the di-zinc site does not survive being thrown
+  into GFN2 cold. Whether it survives a staged approach is the open question.
+- Open design question for the user, because getting it wrong costs another day:
+  what the mutant's equilibration region and charge should be. Mirroring `michqm`
+  exactly would mean a reduced region at a lower charge, but the mutant's second
+  zinc cannot be made MM without reintroducing a 12-6 metal in the coordination
+  sphere, which the hard rule forbids.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
