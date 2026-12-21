@@ -31058,6 +31058,52 @@ section it mirrors, and none of them is submitted on the strength of this entry.
 surfaces are 132 atoms, and until `ringopen_d` is re-run on the 129-atom waterless
 region there is no WT barrier this arm's eventual barrier may be read against.
 
+## SUBMITTED: job 34949545, 2026-12-21
+
+Bunya pulled forward `049a16d..60569d2` (fast-forward, 3 files, 633 insertions)
+before anything was written. `mcube sections $S dmxtb --dry-run` returned rc=0
+and the gate's own `same_as` line is the record worth keeping:
+
+    same_as    aspxtb, read from this site file (not yet in config.yaml)
+               8 keys compared, 3 differ: charge, pdb_file, qm_residues
+               declared in `except`: charge, pdb_file, qm_residues
+
+so the match is checked on the machine that runs it, not only locally. The four
+`equals` all hold STATED, the three restraint keys are unset, the structure
+resolves at **47,997 atoms**, and of 17 resolved keys `actradius 0` and
+`opt_maxiter 300` are STATED while `cores 4` is INHERITED from `qmmm.inputs`
+(xTB's `--parallel 4`, as every other qmmm section here).
+
+    qmmm_dmxtb  WRITTEN   pdb=md_dmeq2_results/NVTtrajectory_lastframe.pdb
+    sbatch -J dmxtb -p general --cpus-per-task=8 --mem=16G -t 24:00:00
+    Submitted batch job 34949545     rc=0
+
+`time: 50`, `temp: 300` and `timestep: 0.001` are inherited and **idle**: with
+`skip_equilibrate: true` there is no MD for them to govern. `aspxtb` inherits the
+same three from the same base block, which is why `same_as` sees no difference.
+
+**Unrelated job 34941546 is running on `general` and was not submitted from this
+session.** Noted and left alone.
+
+**What to read first, pre-registered before it returns (¶178).** From
+`protdft/qmmm_dmxtb/`: whether the optimisation converges inside 300 steps at all
+(`aspxtb` is the project's one converged QM/MM geometry, so this has a
+precedent), the per-step wall time, and **Zn1-Zn2**. Crystal is 3.234 A in this
+mutant's own structure and `dmeq2`'s MM frame handed over 4.749.
+
+* **Zn1-Zn2 stays near 3-4 A and Zn1 keeps His88 and His164** -> the ¶425 fusion
+  was dynamics-and-embedding, not the QM description, and the ~11 ps window of
+  `dmqm` is what that leg was worth.
+* **Zn1-Zn2 closes toward ~2.3 A again** -> it reproduces with no thermal energy
+  and no mobile solvent, so the cause is GFN2's description of this two-metal
+  site and the whole mutant route needs a different QM level before it can carry
+  a barrier. That would be the expensive answer and it is better known now than
+  after four more steps.
+
+Either way the reading is geometric and needs no energy, which is what ¶297
+settled about scan energies and applies here too: this is a minimum, not a
+barrier.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
