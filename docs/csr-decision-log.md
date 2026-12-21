@@ -30881,6 +30881,105 @@ Neither is compute. The mutant arm's missing steps cannot be submitted anyway
 until ¶427's equilibration question is settled, because a geomopt and a single
 point on a fused-zinc structure would price an artefact.
 
+**¶429 - ¶428 FRAMED IT WRONG: THE 50 ps QM/MM LEG IS TERMINAL BY DESIGN IN THE
+WT TOO. THE WT'S BARRIER COMES FROM A SEPARATE GEOMOPT-AND-SCAN ROUTE THAT STARTS
+FROM THE MM FRAME, AND THE MUTANT HAS NONE OF IT. `dmqm` WAS NEVER GOING TO LEAD
+TO A BARRIER.** (2026-12-21)
+
+The user, 2026-12-21: *"nope - unnecessary fixes for a human that can just read
+the config - focus on the task at hand - matched control"*. Both ¶428 proposals
+are dropped, no mcube change. Reading the config for the matched control instead
+turned up the thing that actually matters.
+
+## Which WT outputs are consumed, measured by grep rather than assumed
+
+    michqm       consumers: qmmm_michqm/QM_MM_lastframe.pdb  (-> michrk)
+    michrk       consumers: qmmm_michrk/QM_MM_firstframe.pdb (-> michrkpost only)
+    aspqm2       consumers: (none)
+    poseqm       consumers: (none)
+    pose2qm      consumers: (none)
+    dmqm         consumers: (none)
+
+`michrk`'s only reference is its **first** frame, and that is `michrkpost` using
+it as topology (site.yaml:5838, *"Run it with the batch's OWN first frame as
+topology"*). So **every 50 ps QM/MM MD leg in this project terminates** -
+`michqm` feeds `michrk` and `michrk` feeds nothing structural. `prodqm` is the
+one exception and it is the product arm.
+
+## Where the WT's barrier actually comes from
+
+    md_relax10 (MM, restrained)
+      -> aspxtb       qmmm GEOMOPT  chg 2  from md_relax10_results/NVTtraj_lastframe.pdb
+      -> aspxtb8      qmmm GEOMOPT  chg 2  from qmmm_aspxtb/QM_MM_optimized.pdb
+      -> attack       scan                 from qmmm_aspxtb8/QM_MM_optimized.pdb
+      -> attackmin    qmmm GEOMOPT  chg 2  from scan_attack/scan_15.pdb
+      -> attackmin_w  qmmm GEOMOPT  chg 2  from qmmm_attackmin/QM_MM_optimized.pdb
+      -> ringopen_d   scan                 from qmmm_attackmin_w/QM_MM_optimized.pdb
+      -> dbar01/02/03 sp (DFT)             from scan_ringopen_d/scan_0N_00.pdb
+
+Geomopt, geomopt, scan, geomopt, geomopt, scan, single point. **That is the
+user's "geomopt followed by a singlepoint", and the 50 ps QM/MM is not upstream of
+any of it.** `ringopen_d`'s def2-SVP column - 22.978 kcal/mol, the firmest number
+this project has (¶409) - sits at the end of this route and nowhere near
+`michrk`.
+
+## So ¶428's framing is corrected
+
+¶428 said the michaelis arm is "step one of three" and the geomopt and `sp` are
+missing from its end. The facts it reported are right - no optimisation reads a
+michaelis product, no `sp` reads one - but the conclusion drawn from them was
+that two steps are missing from the end of `dmqm`. **They are not missing from
+its end; they were never on that leg.** `dmqm` is the matched counterpart of a
+WT leg that is itself terminal, so finishing `dmqm` perfectly would still leave
+the mutant with no barrier. The mutant arm has **four sections** - `dmmin`,
+`dmeq`, `dmeq2` (all `md`) and `dmqm` - and **none of the barrier route**.
+
+## And ¶427's equilibration objection does not reach the barrier route
+
+`aspxtb`, read in full:
+
+    pdb_file: md_relax10_results/NVTtrajectory_lastframe.pdb   <- an MM frame
+    skip_equilibrate: true     <- no QM/MM MD at all
+    skip_optimize: false       <- geomopt only
+    actradius: 0               <- only the QM region moves
+    opt_maxiter: 300
+    charge: 2, nothing restrained, 8 cores / 16G / 24 h
+
+So the WT's barrier route **also** begins straight off a restrained MM last frame
+with no QM/MM equilibration before it. ¶427's finding stands for Route A, where
+the WT equilibrated and the mutant did not; it is **not** a defect of a matched
+geomopt leg, because there the WT has no equilibration either. A mutant geomopt
+from `dmeq2`'s last frame is the match, not a shortcut.
+
+**`actradius: 0` also removes the ¶425 crash mode outright:** everything outside
+the QM region is frozen, so MM water `D:3029` cannot travel into `A:211:HE1`.
+Whether the two zincs still close under a static optimisation is then a
+measurement rather than an accident, and it is matched.
+
+## PROPOSED, NOT DONE - the first matched step of the barrier route
+
+`dmxtb`, the counterpart of `aspxtb`: `*qmreg_dm` at charge 3,
+`skip_equilibrate: true`, `skip_optimize: false`, `actradius: 0`,
+`opt_maxiter: 300`, nothing restrained, from
+`md_dmeq2_results/NVTtrajectory_lastframe.pdb`, submit mirroring `aspxtb`'s
+8 cores / 16G / 24 h. Every key is `aspxtb`'s; region and charge are the
+mutations, which is the asymmetry ¶323 permits because it IS the comparison.
+
+**One region question the user must settle, and it is not mine to assume.**
+`aspxtb`'s region is six residues plus one Zn with **no Ser186**; `*qmreg_dm`
+(136 atoms) was built to match `*qmreg_michrks` (129), which **has** Ser186. The
+WT route grows its region along the way - `ringopen_d` runs
+`*qmreg_michrks_w`, 132 atoms, Ser186 plus a water. So either the mutant route
+holds `*qmreg_dm` throughout, or it mirrors each WT step's own region. Holding
+`*qmreg_dm` throughout is the simpler and the more defensible, because ¶207
+forbids subtracting across regions in any case and what the paper compares is
+each arm's internal differences - but it means the mutant's first geomopt carries
+a residue the WT's first geomopt did not.
+
+¶409's debt is unchanged and still the long pole: the WT's own acid-route
+surfaces are 132 atoms and the waterless 129-atom re-run of `ringopen_d` does not
+exist yet.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
