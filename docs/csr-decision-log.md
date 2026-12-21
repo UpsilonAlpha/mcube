@@ -30537,6 +30537,104 @@ rather than lost work. If the next batch is still short of 50 ps, **16 cores is
 the better ask**, and `USEFUL_CPUS["qmmm"]` deserves re-deriving from step rate
 rather than from CPU efficiency.
 
+**¶425 - `dmqm` FAILED AGAIN AT 19 ps, AND THIS TIME THE CAUSE IS LEGIBLE: THE
+TWO ZINCS FUSED TO 2.3 A UNDER GFN2 AND AN MM WATER TOOK Zn1'S SIXTH SITE. ¶423
+WAS WRONG TO CALL THE FIRST FAILURE ONE BAD FRAME (job 34879592, 2026-12-21)**
+
+Job 34879592 resumed correctly from 8.0 ps and ran **11047 steps - to 19.0 ps of
+50 - in 473.0 minutes**, then died on a different error:
+
+    File ".../ash/interfaces/interface_xtb.py", line 1088, in xtbpcgradientgrab
+      val_x=float(line.split()[0])
+    ValueError: could not convert string to float: '************'
+
+Fortran fixed-format overflow in the point-charge gradient: one line of `pcgrad`
+reads `************  8.75536720 62.07138507`. It is MM charge 12979, which is
+**water `D:3029`'s H1**, and in the failing geometry that hydrogen sits **0.033 A
+from `A:211:HE1`** - His226's QM hydrogen. Two nuclei on top of each other, so
+1/r^2 went off the format. A TIP3P hydrogen has no LJ radius, so in electrostatic
+embedding there is nothing whatever to stop it entering a QM nucleus.
+
+## 1. THE CRASH IS THE SYMPTOM. THE DISEASE IS IN THE FRAMES BEFORE IT
+
+Eleven saved frames, 9-19 ps, measured from `QM_MM.dcd` (the 1-8 ps segment is
+now `QM_MM_part1.dcd`):
+
+              9ps  10ps  11ps  12ps  13ps  14ps  15ps  16ps  17ps  18ps  19ps
+    Zn1-Zn2   4.06  3.82  3.97  3.92  3.25  2.65  2.26  2.31  2.30  2.29  2.51
+    Zn1-His88 2.02  2.14  2.08  2.70  2.86  3.77  4.73  5.38  5.82  5.92  6.64
+    Zn1-His164 2.10 2.20  2.13  2.71  4.87  3.59  3.89  3.45  4.01  4.74  6.03
+    Zn1-O01   1.99  2.02  1.97  2.25  2.21  2.72  2.81  2.90  3.22  3.36  4.05
+    Zn1-wat O 3.93  3.51  3.08  3.43  2.64  2.92  2.87  2.34  2.51  2.64  2.76
+    attack    3.35  3.51  3.46  3.45  3.87  4.78  5.59  5.40  6.36  5.59  5.94
+    Zn2-His226 1.85 2.17  2.13  2.05  2.15  2.07  1.94  2.14  2.14  2.20  2.24
+    Zn2-Asp92 2.02  2.00  1.91  2.03  1.91  2.15  2.12  2.22  2.05  2.08  2.16
+
+**The two zincs fuse.** Zn1-Zn2 goes 4.06 to **2.26-2.31 A** over 13-15 ps and
+stays there. That is a metal-metal bond length, not a di-zinc site; no B3 MBL
+structure shows anything near it, and two closed-shell Zn(II) ions do not do this.
+**Zn1 is stripped as it goes**: His88 2.02 to 6.64, His164 2.10 to 6.03, the
+bridging hydroxide 1.99 to 4.05 - so by 19 ps Zn1 has left its entire crystal
+sphere and is sitting on Zn2. Zn2's own sphere never moves (His226 2.24, Asp92
+2.16 at the end), so this is Zn1 migrating, not the site dissolving. The attack
+distance follows it out, 3.35 to 5.94, and the reactant is gone.
+
+**And an MM water arrives on Zn1 before the fusion starts.** Water `D:3029`'s
+oxygen comes from 3.93 to **3.08 by 11 ps and 2.64 by 13 ps**, and stays inside
+2.8 A for the rest of the run - a sixth-site coordination event, carried out
+classically on a QM metal. ¶423 showed Zn1 going five-coordinate after it dropped
+Asp185; this is what filled the sixth site, and the arrival **precedes** the
+collapse by about two picoseconds. That ordering is suggestive, not decisive: 1 ps
+frames cannot separate cause from consequence, and both candidates are live.
+
+**The electronic signature tracks the geometry the whole way.** xTB's cost per
+step rose from **1.59 s over the first fifty steps to 3.06 s over the last fifty**
+- the SCC taking roughly twice as many iterations - and the final converged
+calculation reports **HL-Gap 0.0643 eV**, smaller still than the 0.116 eV that
+stopped batch 1. The trajectory's own QM energy fell smoothly, -217.259 to
+**-219.023 Eh** across the 11 ps, monotone and still falling: the fusion is
+*downhill* in GFN2, which is the problem. (The `-225.847 Eh` in the final
+`xtb_.out` is not part of that series - it is the collided geometry, where a point
+charge 0.033 A from a nucleus adds a spurious several-Eh stabilisation.)
+
+## 2. ¶423'S READING IS CORRECTED
+
+¶423 called batch 1's SCC failure *"one bad frame, not a sick run"*, on the
+grounds that 8896 of 8896 prior QM calls had succeeded. With batch 2 in hand that
+is wrong. The 0.116 eV gap at 8.9 ps and the 0.064 eV gap at 19.0 ps are the same
+process at two points on it, and the rising xTB cost connects them. The run was
+sick from early on and the first failure was its first visible symptom.
+
+What ¶423 established does **not** change: Asp185 and Ser186's carbonyl were
+released inside the first picosecond and stay released (Asp185 is out to 9.63 A by
+19 ps), and the attack distance held at 3.0-3.5 A unrestrained through 11 ps. Both
+rest on frames from before the collapse, and the 9-11 ps frames here (3.35, 3.51,
+3.46) extend rather than undermine them. **The usable window of this surface is
+roughly the first 11 ps**, and the question is what that is worth.
+
+## 3. WHAT IS AND IS NOT AVAILABLE NOW
+
+- **Another `resume` is not available.** `OpenMM_MD_state.xml` now holds
+  `stepCount="19000"`, which is a fused-zinc geometry. Resuming continues from the
+  wreck.
+- **The WT arm has no matched precedent, because it has no second zinc.**
+  `michrk` ran 50 ps at 124 atoms and charge +2 with **one** Zn, so nothing in the
+  reference surface could have warned of this and nothing in it needs re-checking.
+  The di-zinc QM region is the mutant arm's own new object, and GFN2 will not hold
+  it for 50 ps.
+- Three repairs are conceivable and each costs something the comparison values. A
+  **Zn1-Zn2 restraint** in QM/MM breaks the standing rule that QM/MM takes no
+  restraints because coordination is the measurement. **Putting water `D:3029` in
+  the QM region** follows the user's own hard rule - a coordinating atom belongs
+  in QM - but changes the region, so it changes two things at once against the WT
+  (¶323), and it does not touch the fusion if GFN2 is the cause. **Accepting an
+  ~11 ps window** changes no method at all and only shortens the sample, which is
+  the cheapest honest option and the one that keeps the arms comparable.
+- Not to be decided by guessing which of the water and the fusion came first. The
+  measurement that separates them is a short run - a few picoseconds, not 50 -
+  with that water in the QM region, started from a pre-collapse frame: if the
+  zincs still fuse, GFN2 is the cause and the region was never the issue.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
