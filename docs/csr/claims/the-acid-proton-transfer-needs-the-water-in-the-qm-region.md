@@ -67,6 +67,22 @@ the 129-atom 1D cleavage scan, gave **53.03** monotone. Same region, same number
 to 0.03 kcal/mol, two different sections - so the 129-atom region is behaving as
 it did before and the divergence is specific to the proton transfer.
 
+## The water was never justified for this route (¶434)
+
+The donor here is the catalytic hydroxide - `C:2` is `OH`, and
+`ringopen_d`'s driven coordinate is `[C:2:O01, C:2:H03]`, ¶394's
+*"nucleophile-derived hydroxyl's own proton"*. `D:2550` is a separate bulk
+water and is not the donor on this surface.
+
+It is in the region by **inheritance**. ¶354 created `*qmreg_michrks_w` as
+*"the candidate proton donor for the leaving nitrogen"* for `ringopen_h`,
+which drives the water's own proton, justified because *"MM cannot break an
+O-H bond"*. `ringopen_d` changed the donor and kept the region, because its
+`same_as` against `ringopen_h` excepts only `[atoms2, end2, points2,
+monitor]` - **not `qm_residues`** - so the gate required the inherited
+region. ¶354's reason is about a donor, and here the water does not donate.
+**So this node records that the water is load-bearing, not that it belongs.**
+
 ## What this does not say
 
 It does not say the transfer is physically impossible without that water - only

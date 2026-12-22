@@ -31518,6 +31518,107 @@ the same yes/no this entry just ran on the WT, and it must be asked first,
 because a barrier from a surface where the transfer never happens is not a
 barrier. **Nothing has been submitted on any branch.**
 
+**¶434 - THE USER ASKS WHY A WATER AND NOT THE CATALYTIC HYDROXIDE, AND THE
+ANSWER IS THAT THE HYDROXIDE *IS* THE DONOR - THE WATER IS IN THE REGION BY
+INHERITANCE, NOT BY CHOICE, AND `require.same_as` IS WHAT ENFORCED IT. ¶433's
+MEASUREMENT STANDS; ITS BRANCH (a) DOES NOT.** (2026-12-22)
+
+The user, 2026-12-22: *"why are you using a water instead of catalytic
+hydroxide?"*
+
+## The direct answer: the donor is the catalytic hydroxide
+
+`C:2` is `OH` in both arms' regions, it is the nucleophile, and `ringopen_d`'s
+second coordinate is **`atoms2: [C:2:O01, C:2:H03]`** - ¶394's own words,
+*"the nucleophile-derived hydroxyl's own proton, which ¶380 named as the thing no
+grid had ever driven"*. `D:2550` is a separate bulk water and **is not the donor
+on this surface and never was**. So nothing is being used "instead of" the
+hydroxide.
+
+## But the question lands, because the water's presence was never justified for this route
+
+`*qmreg_michrks_w` was created at **¶354** and the site file says exactly what for:
+
+    `*qmreg_michrks` PLUS ONE WATER - the candidate proton donor for the
+    leaving nitrogen, for the proton-coupled ring-opening grid only.
+
+That grid is **`ringopen_h`**, which drives **the water's own proton**, and its
+justification is specific and correct for that job: *"the QM region here is
+`*qmreg_michrks` plus one water, because MM cannot break an O-H bond"*.
+
+**`ringopen_d` then changed the donor and kept the region.** Its gate reads
+
+    same_as: {section: ringopen_h, except: [atoms2, end2, points2, monitor]}
+
+and **`qm_residues` is not in that `except` list**, so `sections.py` *required*
+`ringopen_d` to carry `ringopen_h`'s region. The water is there because the acid
+route was written as a diff against the water route, and the one key that would
+have had to be re-justified was the one the gate silently held fixed. **No entry
+anywhere re-derives a reason for that water on the acid route.** ¶354's reason -
+MM cannot break an O-H bond - is a statement about a donor, and on `ringopen_d`
+the water does not donate.
+
+**This is ¶428/¶429's pattern a third time, now about region rather than stage.**
+There, *"precedent-matching makes an incomplete chain self-propagating"*. Here a
+gate built to stop an undeclared second variable also propagated an undeclared
+first one, because `same_as` can only ask "does this differ from its reference",
+never "should it". That is not an argument against `same_as` - without it ¶432
+would not have caught anything - but it is the limit of what it checks, and it
+belongs on the record next to ¶430's praise of it.
+
+## What this does and does not change about ¶433
+
+**The measurement is untouched.** 0 of 96 against 70 of 96, H03-N1x never below
+2.146 A without the water, the i2=0 row reproducing ¶369's 53.03 to 0.03, the
+water in the same place (3.098 vs 3.043) in both runs. All of that stands.
+
+**¶433's branch (a) - *"put the water back on both arms"* - is withdrawn as a
+recommendation.** It would adopt an inherited accident as a mechanism and then
+spend the mutant arm matching it. The question is not water-in-or-out. It is
+**what accepts or stabilises the proton in flight, and whether one explicit water
+is the right representation of it** - a question ¶354 answered for a different
+route and nobody has answered for this one.
+
+**And there was already a reason to distrust the GFN2 shape of this transfer.**
+¶398's three def2-SVP single points moved the column maximum **off i2=3**: the
+proton **in flight** at i2=2 is the top at **22.978**, with the arrived structure
+**10.366 kcal/mol below it**, so DFT and GFN2 disagree about the shape of this
+very step. A GFN2-only result that the transfer needs a QM water may be reading a
+GFN2 deficiency rather than the chemistry.
+
+## What cannot settle it, named so it is not attempted
+
+**def2-SVP single points on the 129-atom geometries cannot.** None of those 96
+structures has the proton arrived, so there is nothing for DFT to score: ¶206
+rule 3, *"a single point cannot promote the geometry it was handed"*. This is the
+trap that would look most like progress.
+
+**No protein group is a candidate acceptor on the evidence we have.** Asp92's
+OD2-H03 recedes 5.106 -> 6.709 A down the 129 column (5.254 -> 4.045 on the 132),
+and neither carboxylate oxygen of the substrate takes the proton at any point of
+either grid.
+
+## The cheap experiment that would separate path from product
+
+**One QM/MM geometry optimisation**, not a scan. Take the **132**-atom surface's
+transferred geometry - `scan_ringopen_d/scan_03_00.pdb`, H03 at 1.130 A on N1x -
+and re-minimise it under the **129**-atom region, water to MM, everything else
+`attackmin`'s. ¶342's rule: the existing measurement that fails to answer this is
+the pair of grids themselves, because the 129 scan never reaches a transferred
+geometry and the 132 scan never drops the water, so neither can say whether the
+*product* is stable without that hydrogen bond or only the *path* is blocked.
+
+  * **Proton stays on N1x** -> the protonated nitrogen is fine without the water
+    and only the barrier region needs it, which points at the GFN2 description of
+    the in-flight proton and makes ¶398's disagreement the thing to chase.
+  * **Proton falls back to O01** -> the acid product itself requires that
+    hydrogen bond, and then the mechanism genuinely needs an explicit acceptor,
+    which has to be justified on its own terms rather than inherited.
+
+¶431 timed this class of job - `actradius: 0` QM/MM geomopt, 300 steps - at
+**8.4 minutes**. **Not submitted, and not to be submitted without the user's
+word.**
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
