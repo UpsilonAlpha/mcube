@@ -513,6 +513,45 @@ qm_regions:
     A: {73: HIS, 75: ARG, 77: ASP, 78: HIS, 149: HIS, 171: SER, 210: ASN,
         211: HIS}
 
+  # ¶437. `*qmreg_dm` PLUS ONE WATER - the mutant's counterpart to the WT's
+  # `D:2550`, on the user's decision 2026-12-22 ("keep the water in the QM
+  # region? it's clearly involved").
+  #
+  # **Why `D:3029` is the counterpart, measured and not guessed.** In `dmxtb`'s
+  # converged reactant it is the only water with O inside 4 A of the leaving
+  # nitrogen:
+  #
+  #     MUTANT  D:3029   O-N1x 3.593   O-O01 4.108   O-Zn1 4.101   O-Zn2 4.542
+  #     WT      D:2550   O-N1x 3.158   O-O01 4.603
+  #
+  # so it sits on the leaving-nitrogen side at 3.59 A against the WT's 3.16, and
+  # is metal-bound in NEITHER arm. Matched **by role**, not by atom count, which
+  # is ¶409's own standard for these two regions (129/132 against 136/139).
+  #
+  # **The charge does not move.** A neutral water, so this is +3 exactly as
+  # `*qmreg_dm` is, and `dmxtb139` therefore excepts only `qm_residues` from
+  # `dmxtb` - not `charge` (¶354's arithmetic, same as 129 -> 132 at +2).
+  #
+  # **¶425's crash water is this water.** The second `dmqm` batch died in
+  # `xtbpcgradientgrab` because `D:3029`'s H1 ended 0.033 A from `A:211:HE1`, a
+  # TIP3P hydrogen with no LJ radius inside a QM nucleus, and `D:3029` O was the
+  # water that reached Zn1 first (3.93 -> 2.64 A by 13 ps), filling the sixth
+  # site classically on a QM metal. ¶425 listed putting it in QM as one of three
+  # repairs. **That is a free consequence and NOT the justification** - in the
+  # converged reactant it coordinates nothing (4.101 / 4.542 A from the metals,
+  # 6.992 from `A:211:HE1`), so the acceptor role is what puts it here.
+  #
+  # **A new anchor, not `extra_qm_residues`**, for ¶354's reason: on
+  # `qmmm.py:90` `resolve_qm_region` returns on `qm_residues` before it ever
+  # reads `extra_qm_residues`, so setting both leaves the water in MM and the
+  # run finishes looking perfectly normal.
+  michaelis_dm_w: &qmreg_dm_w
+    B: {1: ZN, 2: ZN}
+    C: {2: OH, 1: mer}
+    A: {73: HIS, 75: ARG, 77: ASP, 78: HIS, 149: HIS, 171: SER, 210: ASN,
+        211: HIS}
+    D: {3029: HOH}
+
   # ¶354. `*qmreg_michrks` PLUS ONE WATER - the candidate proton donor for the
   # leaving nitrogen, for the proton-coupled ring-opening grid only.
   #
@@ -6678,6 +6717,50 @@ sections:
       qm_residues: *qmreg_dm
       charge: 3               # ¶385, re-derived on this frame by ¶422
       actradius: 0            # identical to aspxtb (¶235)
+      skip_equilibrate: true
+      skip_optimize: false
+      opt_maxiter: 300
+      rigid_water: false
+
+  # ---- ¶437: THE MUTANT REACTANT WITH THE ACCEPTOR WATER ------------------
+  #
+  # `dmxtb` re-run at **139 atoms**, the only change being `D:3029` moving from
+  # MM into the QM region. Everything else is held by `same_as` against `dmxtb`
+  # itself, which is in turn held against `aspxtb`, so the WT-mutant chain of
+  # custody is unbroken.
+  #
+  # **The comparison this makes available, and the one it does not.** ¶207: this
+  # is a 139-atom surface and `dmxtb`'s is 136, so **their energies may not be
+  # subtracted** - `-458.5892865578317` Eh is not a baseline for this run. What
+  # transfers is the **structure**, which is not an energy (¶207's own carve-out),
+  # so this becomes the reactant the mutant barrier route starts from.
+  #
+  # **What to read.** ¶431 established the mutant reactant at 136: Zn1-Zn2
+  # **4.051 A** (the metals do not fuse), the hydroxide **bridging** at 1.98 /
+  # 2.12, and attack distance OH...C4x **3.246 A**. Those three numbers are what
+  # this run has to reproduce or revise. A water joining the QM region 4.1 A from
+  # the nearer metal should move them very little; if it moves them a lot, the
+  # 136-atom description was leaning on the MM water and ¶431 needs revisiting.
+  #
+  # **`submit.time` is 02:00:00, not `dmxtb`'s 24 h.** ¶431 measured this class
+  # at **3.1 s/step** and `dmxtb` converged in 159 steps / 8.4 minutes; three
+  # more atoms do not turn that into a day. `submit` is outside the `same_as`
+  # comparison, which reads `inputs` only, so this costs nothing in matching.
+  dmxtb139:
+    stage: qmmm
+    require:
+      unset: [restraints, opt_constraints, constraints]
+      equals: {charge: 3, rigid_water: false, skip_equilibrate: true,
+               skip_optimize: false, actradius: 0}
+      same_as:
+        section: dmxtb
+        except: [qm_residues]   # the water is neutral, so charge is NOT excepted
+    submit: {cores: 8, mem: 16G, time: "02:00:00", partition: general}
+    inputs:
+      pdb_file: md_dmeq2_results/NVTtrajectory_lastframe.pdb
+      qm_residues: *qmreg_dm_w
+      charge: 3               # ¶385/¶422, unmoved by a neutral water (¶437)
+      actradius: 0            # identical to aspxtb (¶235) and dmxtb
       skip_equilibrate: true
       skip_optimize: false
       opt_maxiter: 300
