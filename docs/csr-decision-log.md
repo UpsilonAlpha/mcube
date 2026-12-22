@@ -31854,6 +31854,105 @@ endpoint is not what is at risk.
 
 **Nothing further submitted.**
 
+**¶437 - "KEEP THE WATER" IS THE RIGHT CALL AND IT IS ALSO THE CHEAP ONE: IT
+PRESERVES THE 22.978 LINEAGE RATHER THAN VOIDING IT. THE MUTANT HAS A COUNTERPART
+AND IT IS `D:3029`, THE WATER THAT CRASHED `dmqm`. THE ONE THING IT DOES NOT
+CLOSE IS `D:3095`.** (2026-12-22)
+
+The user, 2026-12-22: *"ok so why not just keep the water in the QM region? it's
+clearly involved"*.
+
+## Agreed, and the evidence for "involved" is not marginal
+
+0 of 96 against 70 of 96 (¶433), with the water in the same position to within
+0.06 A in both runs, and ¶436 narrowing the requirement to the transition region
+rather than the product. **And ¶409's removal never rested on a measurement about
+this water:** its justification was *"neither metal carries a water inside
+3.0 A"*, which is true and which `D:2550` was never a counterexample to, because
+¶354 put it in the region as a proton partner and not as a metal ligand (¶434).
+
+## It costs nothing on the wild-type acid route, which is the strongest argument
+
+`*qmreg_michrks_w` **already exists and is already what `ringopen_d` runs**, and
+the **22.978 kcal/mol def2-SVP column - the firmest number in this project - is
+on that region**. So keeping the water is not a change to the WT acid route at
+all; it is declining to make the change ¶409 proposed. Of the branches ¶433 laid
+out this is the only one that leaves the existing lineage standing, and that was
+not obvious when ¶433 wrote them.
+
+What it does retire is **`ringopen_d129` as a baseline**: it was built to pay
+¶409's debt, it ran, and its answer is that the debt should not have been
+incurred. The 96 points are not wasted - they are the measurement that settles it
+(¶433) - but nothing downstream reads them.
+
+## The mutant has a counterpart water, measured
+
+From `dmxtb`'s converged reactant, every water with O inside 6 A of N1x:
+
+    MUTANT   D:3029   O-N1x 3.593   O-O01 4.108   O-Zn1 4.101   O-Zn2 4.542
+    WT       D:2550   O-N1x 3.158   O-O01 4.603
+
+**`D:3029` is the structural counterpart of `D:2550`** - a water on the leaving-
+nitrogen side, 3.59 A against 3.16 A, metal-bound in neither arm. So the matched
+regions are
+
+    WT      `*qmreg_michrks` + D:2550        132 atoms, charge +2   (unchanged)
+    MUTANT  `*qmreg_dm`      + D:3029        139 atoms, charge +3   (new)
+
+the added water being neutral in both, so neither charge moves (¶354's
+arithmetic). The atom counts differ because the enzymes do, which is the standard
+¶409 already set: matched **by role**, not by count.
+
+## And `D:3029` is the water that crashed `dmqm` - three reasons converge on one atom
+
+¶425: the batch-2 crash was `xtbpcgradientgrab` hitting `************` because
+**`D:3029`'s H1 ended 0.033 A from `A:211:HE1`**, a TIP3P hydrogen with no LJ
+radius entering a QM nucleus; and `D:3029` O was the water that reached Zn1
+first, 3.93 -> 2.64 A by 13 ps, filling the sixth site classically on a QM metal.
+¶425 listed *"putting `D:3029` in the QM region"* as one of three repairs and
+noted it **follows the hard rule that a coordinating atom is QM**.
+
+So the acceptor role (this entry), ¶425's crash mode, and the user's coordination
+rule all name the same water. **In the converged reactant it is not coordinating**
+- 4.101 and 4.542 A from the two metals, 6.992 A from `A:211:HE1` - so the
+justification for including it is the acceptor role, and removing ¶425's crash
+mode is a free consequence rather than the reason.
+
+## THE ONE THING THIS DOES NOT CLOSE: `D:3095`
+
+Keeping `D:2550` says nothing about the **zinc's own** water on the WT side.
+`D:3095` sits on Zn1 at 2.510-2.860 A through the whole chain, is MM, and ¶436
+measured what that costs: **2.826 -> 2.271 A, a 0.55 A contraction**, when it was
+made QM with nothing else changed. By the user's rule it belongs in the region,
+and the region it belongs in is then
+
+    WT   `*qmreg_michrks` + D:2550 + D:3095    135 atoms, charge +2
+
+which `ringopen_d` is **not** on. **So the water decision preserves the 22.978
+column and the coordination rule still threatens it**, and those are two separate
+questions that happen to be about waters. This entry settles the first. The second
+is unchanged from ¶435 and is the user's call: a 135-atom rebuild of
+`aspxtb` -> `aspxtb8` -> `attack` -> `attackmin` -> `attackmin_w` -> `ringopen_d`
+plus its DFT column, against leaving a classical water half an angstrom out of
+place on the QM metal.
+
+**The mutant needs no equivalent**: no water lies within 3.0 A of either metal in
+`dmxtb`'s optimised structure (¶435), because the second zinc occupies the site a
+water would. So this asymmetry is chemistry and not an oversight.
+
+## A parsing caveat for whoever writes the next region
+
+These files carry **14,556 and 14,636 waters**, and residue numbers past the
+PDB's four-digit field do not parse - several waters inside 6 A of N1x came back
+with an unreadable id. `D:2550`, `D:3029` and `D:3095` all resolve, so nothing
+here is affected, but **a `qm_residues` entry must name a water whose number
+actually fits the field**, and `build_qm_region` drops an unmatched residue
+**silently** (¶409's own note on `attackmin_w`'s monitor guard).
+
+**Nothing submitted. No region changed yet** - `*qmreg_dm` + `D:3029` is the
+implication of this entry and is not written until the user says so, because it
+changes the arm that has a converged structure.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
