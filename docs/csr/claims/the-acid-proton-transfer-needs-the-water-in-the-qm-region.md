@@ -83,6 +83,18 @@ monitor]` - **not `qm_residues`** - so the gate required the inherited
 region. ¶354's reason is about a donor, and here the water does not donate.
 **So this node records that the water is load-bearing, not that it belongs.**
 
+## Narrowed to the transition region (¶436)
+
+`acidmin129` and `acidmin132z` (jobs 34972172/34972173) re-minimised
+`ringopen_d`'s transferred geometry with `D:2550` in **MM**, and both
+converged with **H03-N1x 1.130 -> 1.004 A** and **C4x-N1x 1.4855 -> 2.69 A**:
+the proton stays on the nitrogen and the ring opens spontaneously, with the
+water classical. So **the product needs nothing from the water and neither
+does the cleavage past it** - the whole requirement is in the region between,
+which is also where ¶398 has def2-SVP and GFN2 disagreeing about the shape of
+this step. The two runs agree to 0.008 A, so `D:3095` in QM rescued nothing
+either: the requirement is not "an acceptor" in general.
+
 ## What this does not say
 
 It does not say the transfer is physically impossible without that water - only

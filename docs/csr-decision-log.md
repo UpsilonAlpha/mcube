@@ -31760,6 +31760,100 @@ the nitrogen; back above ~2.0 with `O01-H03` near 0.97 it fell back to the
 nucleophile. Convergence inside 300 steps and the step rate are secondary and
 ¶431 already set the expectation at 3.1 s/step.
 
+**¶436 - THE TEST ANSWERED, AND IT IS OUTCOME ONE: THE PRODUCT IS STABLE WITHOUT
+`D:2550` IN QM AND THE RING OPENS SPONTANEOUSLY FROM IT. THE WATER IS NEEDED IN
+THE TRANSITION REGION ONLY - WHICH IS EXACTLY WHERE ¶398 ALREADY HAD DFT AND
+GFN2 DISAGREEING. AND THE RULE PAID FOR ITSELF BY 0.55 A.** (2026-12-22)
+
+Jobs **34972172 (`acidmin129`) and 34972173 (`acidmin132z`)**, both converged,
+53 and 55 steps of 300, a few minutes each on the 2 h wall.
+
+## The pre-registered number, from both
+
+                            acidmin129   acidmin132z   started at
+    H03-N1x                  **1.004**    **1.004**      1.130
+    O01-H03                    2.154        2.117        1.456
+    C4x-N1x                  **2.688**    **2.696**      1.4855
+    H03...O(2550)              2.326        2.330        2.163
+    active / QM atoms         129 / 129    132 / 132
+
+**The proton stayed, and tightened.** H03-N1x went 1.130 -> **1.004 A**, a proper
+N-H, while O01-H03 opened to 2.1-2.2 A. With `D:2550` in MM the protonated
+nitrogen is not merely metastable, it is the minimum the optimiser walks to.
+
+**And the amide broke on its own.** C4x-N1x 1.4855 -> **2.688 A**, unconstrained,
+nothing driven. ¶394 inferred from the grid that *"once N1x carries the proton,
+the ring opens downhill"* with no interior maximum; an unconstrained optimisation
+has now walked that hill, and it did so **with the water in MM**. That is more
+than the test was asked for.
+
+**This is ¶435's outcome one, and outcome three is excluded.** The two runs agree
+to 0.008 A on every number that matters, so `D:3095`'s QM membership rescued
+nothing - the proton's fate is the same with it classical or quantum. **So the
+requirement was never "an acceptor" in general, and it is not `D:3095`.**
+
+## What this settles, stated narrowly
+
+**`D:2550` is needed in the transition region and nowhere else.** ¶433 showed the
+path blocked without it, 0 of 96 points; this shows the product needs nothing from
+it and the cleavage past the product needs nothing either. The water's whole
+contribution is to the region between.
+
+**That is precisely where ¶398 already had a disagreement.** Its def2-SVP column
+moved the maximum **off** i2=3 - the proton in flight at i2=2 is the top at
+**22.978**, with the arrived structure **10.366 kcal/mol below it** - so DFT and
+GFN2 disagree about this step's shape exactly in the window where the water
+matters. Two independent indications now point at the same place: **the GFN2
+description of the in-flight proton is the suspect**, not the chemistry, and not
+the region. ¶435 named this as outcome one's consequence before the jobs ran.
+
+## The rule paid for itself, with a number
+
+`D:3095`-Zn1 went **2.826 -> 2.271 A** when the water was moved from MM to QM, a
+**0.55 A contraction** on the same starting structure with nothing else changed.
+So MM was holding a first-shell water about half an angstrom too far out, which
+is the user's rule arriving as a measurement rather than a principle: *"any
+coordinating water or residue should be in the QM/MM region"*. The 129-atom run
+left it at 2.826; the 132-atom run, asked to describe it properly, pulled it onto
+the metal.
+
+**It changed the metal's water and nothing about the proton**, which is the most
+useful possible result: it establishes the rule's effect is real and local, and
+simultaneously shows this particular test did not depend on it.
+
+## What must NOT be read off these two runs
+
+**The energies are not comparable with the scans and I checked rather than
+assumed.** `scan_ringopen_d129` ran **481 active atoms** - `actradius` inherited
+through `ringopen_d` from the `scan` base block, resolving to 8 - while
+`acidmin129` ran **129**. Different movable sets is ¶207 in ¶318's costume, so
+`-439.8297` may not be subtracted from the grid's `-439.80043`, and the tempting
+sentence *"the product is 18.4 kcal/mol below the reactant"* is **not available
+from this pair**. Nor may `acidmin132z`'s `-444.9080` be compared with
+`acidmin129`'s: different regions, ¶207 plainly.
+
+**And `ringopen_d129`'s inherited `actradius` is not a defect to fix.** It
+inherits the same value `ringopen_d` does, which is what makes the two grids
+comparable - the D317/D320 failure was two sections in one *chain* carrying
+different radii, not two sections carrying the same one by inheritance. Stating
+it would be cosmetic and `same_as` would still have to except nothing. Noted so
+the next reader does not "fix" it and break the match.
+
+## What this leaves
+
+**The acid route's product side is clean and needs no QM water.** The open
+question has narrowed from "should the region carry a water" to **"is GFN2's
+in-flight proton trustworthy, and what does DFT do in that window"** - which is P5
+and P1 territory and is a real bill, since ¶206 rule 3 forbids answering it with
+single points on GFN2 geometries that never transferred.
+
+**¶409's debt is now a different shape.** There is still no waterless WT acid
+barrier, and ¶433 says there cannot be one at GFN2. But the product state is
+region-insensitive, so whatever region the comparison finally runs on, the
+endpoint is not what is at risk.
+
+**Nothing further submitted.**
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
