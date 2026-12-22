@@ -32060,6 +32060,77 @@ both are the user's call.**
 
 **Nothing else submitted.**
 
+**¶439 - `dmxtb139` CONVERGED AND ¶431'S THREE NUMBERS ALL HOLD: THE 136-ATOM
+DESCRIPTION WAS NOT LEANING ON THE MM WATER. AND THE Asp185 FINDING NEEDS
+CORRECTING - THE DISCREPANCY IS BIGGER THAN ¶438 SAID (1.1 A) BUT QM/MM VISIBLY
+REPAIRS IT, WHICH MOVES THE PROBLEM ONTO THE MD LEG.** (2026-12-22)
+
+Job **34972503**, converged in **61 steps** of 300, `active atoms = 139 = QM
+atoms`, final QM/MM `-463.6575176621793` Eh.
+
+## ¶431's three numbers, 136 against 139
+
+                     136 (dmxtb)   139 (dmxtb139)   change
+    Zn1-Zn2            4.051          **4.076**      +0.025
+    Zn1-O01            1.982            2.005        +0.023
+    Zn2-O01            2.120            2.092        -0.028
+    OH...C4x           3.246          **3.120**      -0.126
+
+**All three hold.** The metals still do not fuse at 4.08 A, the hydroxide still
+**bridges** at 2.005 / 2.092, and the attack distance moved **in** by 0.13 A.
+So the answer to the question ¶438 pre-registered is: the 136-atom description
+was **not** leaning on the MM water, and ¶431 stands unrevised. `D:3029` itself
+drifted slightly out, O-N1x 3.547 (input) -> **3.748**, and in from Zn1,
+5.203 -> 4.629.
+
+**¶207: `-463.6576` is not comparable with `dmxtb`'s `-458.5893`.** 139 atoms
+against 136. The **structure** transfers and is now the mutant barrier route's
+reactant.
+
+## CORRECTION TO ¶438 ON Asp185
+
+¶438 read Zn1's shell against a 3.0 A cutoff, which put Asp185 inside at 139
+(2.986) and outside at 136. **That was a cutoff artefact and the exact numbers
+tell a different and more useful story:**
+
+    Asp185 (A:170) - Zn1           OD1      OD2
+      input MM frame              2.080    2.389    <- bidentate, first shell
+      dmxtb    136 opt            3.161    3.415
+      dmxtb139 139 opt            2.986    3.320
+
+**QM/MM pushes it out by about 1.1 A and keeps it there, on both region sizes.**
+The 0.175 A between 136 and 139 is noise; the 2.986-against-3.161 straddling of
+the cutoff means nothing. So **¶438's "it is bidentate on Zn1 and it is MM" is
+true of the MD frame and NOT of either converged structure**, and ¶438's framing
+of this as "strictly worse than `D:3095`" was wrong in the way that matters.
+
+**The honest comparison, now that both have been measured:**
+
+    D:3095 (WT)     MM 2.826 -> QM 2.271   QM pulls it IN  by 0.55 A,
+                                           and it STAYS coordinating
+    Asp185 (mutant) MM 2.080 -> QM/MM ~3.1 QM pushes it OUT by ~1.1 A,
+                                           to the second shell, with it still MM
+
+These are different failures. `D:3095` is a species the QM/MM description keeps
+in the first shell and MM mis-places **within** it - so leaving it MM corrupts
+the converged structure, which is why the WT region question is live. Asp185 is a
+species MM puts in the first shell and QM/MM **ejects** - so the converged
+structure is already right, and leaving it MM costs nothing *there*.
+
+**Where it does cost something is the MD leg.** Every structure this arm inherits
+from `md_dmeq2` starts with a carboxylate 1.1 A too close to the zinc, which is
+the existing hard rule - *"we don't use classical MD for coordination"* - earning
+its keep for the second time this week. The optimisation repairs the geometry it
+is handed; it cannot repair what the MD **sampled** on the way. That is ¶427's
+equilibration gap in a new costume and it is not fixed by any QM region.
+
+**So the mutant arm does NOT need Asp185 in QM**, and ¶438's call to put that to
+the user as the twin of `D:3095` is withdrawn. The WT's `D:3095` question stands
+exactly as ¶435 and ¶436 left it; the mutant's Asp185 is a reason to distrust the
+MD frame, not the region. **One unaddressed first-shell MM species, not two.**
+
+**Nothing submitted.**
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
