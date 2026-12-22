@@ -32638,6 +32638,108 @@ open question rather than an assumption**, and `dmringopen_d`'s
 
 **Job 34970766 is not from this session** and was left alone.
 
+**¶445 - `dmattackmin_w` CONVERGED AND THE INTERMEDIATE HELD WHEN THE WATER
+JOINED. THE TWO ARMS' ACCEPTOR WATERS SIT AT **OPPOSITE ENDS OF THE PROTON'S
+PATH** - WT AT THE NITROGEN, MUTANT AT THE HYDROXYL - AND I NEARLY RECORDED THAT
+BACKWARDS. `dmringopen_d` IS JOB 34974500, THE LAST STEP.** (2026-12-22)
+
+Job **34974302** converged in **68 steps**, **590 s**, `active = 452`,
+`QM = 139`.
+
+## The intermediate survived the region change
+
+                            dmattackmin(136)   dmattackmin_w(139)
+    Zn1-Zn2                       5.199               5.195
+    Zn1-O01 (alkoxide)            2.086               2.186
+    Zn2-O01                       3.594               3.791
+    O01-C4x                       1.450               1.440
+    C4x-N1x                       1.488               1.490
+    Zn2-N1x                       3.658               3.786
+
+Adding `D:3029` to the QM region moved the heavy framework by less than 0.1 A and
+the bond being broken not at all. **¶444's mono-zinc alkoxide stands**, and Zn2
+stays off the leaving nitrogen (3.786, still receding).
+
+**Energies are not comparable with `dmattackmin`** - 136 QM against 139. That is
+¶207 proper this time, not ¶444's subtler active-set version; the active count
+happens to be 452 in both, which is exactly the kind of coincidence that would
+make a careless reader think they were comparable.
+
+## THE READING I HAD TO CORRECT
+
+My first measurement was water-O to the leaving nitrogen: **3.976 -> 4.280**, i.e.
+*away*. I was drafting the conclusion that the mutant's water has drifted out of
+position and the proton transfer may fail for want of a donor. **That premise was
+wrong.** ¶436 established what the WT's water actually does: it stabilises the
+**in-flight proton H03**, sitting 2.163 A from it at the transfer point. It is
+not a donor to N1x at all. So the distance that matters is water-O to **H03**,
+and measuring it inverts the picture:
+
+                           WT attackmin_w   MUTANT dmattackmin_w
+      water O ... H03          4.461              **2.985**
+      water O ... O01          4.603              **2.671**
+      water O ... N1x        **3.158**              4.280
+      H03 ... N1x              2.464              **2.253**
+      O01-H03                  0.970                0.976
+      O01 ... C4x              1.446                1.440
+      C4x-N1x                  1.486                1.490
+
+**The two arms' waters sit at opposite ends of the proton's path.** The WT's
+`D:2550` waits at the **destination** - 3.158 A from the nitrogen, 4.461 from the
+proton it will later stabilise. The mutant's `D:3029` is already at the
+**origin**, hydrogen-bonded to the alkoxide oxygen at 2.671 and 2.985 from H03,
+with the nitrogen 4.280 away.
+
+**And the mutant's proton starts closer to its target**, H03...N1x **2.253**
+against 2.464, on an intermediate that is otherwise near-identical in the bonds
+that matter (C4x-N1x 1.490 against 1.486, O01-C4x 1.440 against 1.446).
+
+**Which arrangement is better for the transfer is not readable off a static
+geometry.** The WT's water had to travel to the proton (4.461 -> 2.163 by ¶436's
+transfer point); the mutant's is already there but the nitrogen is further. **The
+grid is what measures this, and that is the point of running it** - what would
+have been wrong is the confident sentence I was two minutes from writing.
+
+**Recorded because the error was in the premise, not the arithmetic** (¶438 was
+the same shape: a cutoff chosen before asking what the number meant). The
+measurement was correct and the conclusion drawn from it would have been false.
+
+## `dmringopen_d` gated and submitted - the last step
+
+    scan_dmringopen_d
+      structure  protdft/qmmm_dmattackmin_w/QM_MM_optimized.pdb  (47997 atoms)
+      selectors  15 checked, every one resolved in that structure
+                   C:2:H03 -> 4029   C:2:O01 -> 4028   D:3029:H1 -> 13115
+                   A:211:ND1 -> 3211  A:211:NE2 -> 3213  B:2:ZN -> 3976
+      equals     charge = 3, rigid_water = False - hold (STATED)
+      same_as    ringopen_d, read from this site file (not yet in config.yaml)
+                 13 keys compared, 4 differ: charge, monitor, pdb_file, qm_residues
+                 declared in `except`: all four
+
+    scan_dmringopen_d  WRITTEN
+    Submitted batch job 34974500
+
+Cross-arm again, so template-deep only (¶442's point). **12 x 8 = 96 points at
+~310 s each is roughly 8 h**, inside the 24 h wall, and it is the one real bill on
+this route (¶441).
+
+## What it has to answer
+
+1. **Does H03 reach N1x at all?** ¶433's WT count was 70 of 96 with the water in
+   QM and 0 of 96 without. The mutant starts with the proton 0.21 A closer and the
+   water on the wrong side; the `C:2:H03 / C:1:N1x` row decides it.
+2. **Does Zn2 come back to the leaving nitrogen as the ring opens?** It has
+   receded at every step since the attack peak (2.922 -> 3.658 -> 3.786). The
+   `B:2:ZN / C:1:N1x` row is the direct test of the live rival
+   `the-metal-can-both-carry-the-nucleophile-and-stabilise-the-leaving-nitrogen`,
+   open since ¶283.
+3. **The ring-opening barrier**, to sit beside the WT's - with ¶443's caveat that
+   a cusp makes the attack number a lower bound, and no such caveat established
+   for this step yet.
+
+**Job 34970766 is not from this session** and was left alone. **The route is now
+fully submitted; nothing is left to gate.**
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
