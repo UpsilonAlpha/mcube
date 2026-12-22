@@ -31721,6 +31721,45 @@ the point.
 and 8.4 minutes, so a 24 h wall would be the kind of unexamined generosity ¶394
 already paid for once.
 
+## SUBMITTED AND RUNNING: jobs 34972172 and 34972173, 2026-12-22
+
+The OnDemand session had **moved** `bun151/31026` -> `bun148/58504` since
+yesterday (§1 of `BUNYA_BROWSER_SHELL.md`: it moves with no error and every
+variable is gone). Fresh shell re-probed - `pwd /home/uquadhik`, `which mcube`
+empty - then `module load miniforge/26.1.0-0` -> `conda.sh` -> `conda activate
+ASH`. Bunya pulled `e2dffe2..4ee216f`, 4 files, 625 insertions.
+
+`mcube sections $CCS acidmin129 acidmin132z --dry-run` passed both, and the two
+`same_as` lines are the record worth keeping:
+
+    acidmin129   same_as  aspxtb, read from config.yaml (qmmm_aspxtb)
+                          8 keys compared, 2 differ: pdb_file, qm_residues
+                          declared in `except`: pdb_file, qm_residues
+    acidmin132z  same_as  acidmin129, read from this site file
+                          8 keys compared, 1 differ: qm_residues
+                          declared in `except`: qm_residues
+
+**`acidmin129` was checked against `aspxtb` as `config.yaml` actually holds it**,
+not against the template - the stronger of the two checks, and available here
+because both live in `CSR_mich` (`dmxtb` could not have it, ¶430). All five
+`equals` hold STATED, `actradius = 0` included, restraints unset, structure
+47,979 atoms.
+
+    qmmm_acidmin129    WRITTEN   pdb=protdft/scan_ringopen_d/scan_03_00.pdb
+    qmmm_acidmin132z   WRITTEN   pdb=protdft/scan_ringopen_d/scan_03_00.pdb
+    Submitted batch job 34972172
+    Submitted batch job 34972173
+
+Both confirmed **running** on `general` within a minute. **Jobs 34970766
+(`general`) and 34972028 (`gpu_sxm`) are not from this session** and were left
+alone.
+
+**The reading, pre-registered (¶178), is one number from each:** `H03-N1x` in
+`QM_MM_optimized.pdb`. It starts at **1.130 A**. Below ~1.1 the proton stayed on
+the nitrogen; back above ~2.0 with `O01-H03` near 0.97 it fell back to the
+nucleophile. Convergence inside 300 steps and the step rate are secondary and
+¶431 already set the expectation at 3.1 s/step.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
