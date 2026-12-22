@@ -6765,3 +6765,187 @@ sections:
       skip_optimize: false
       opt_maxiter: 300
       rigid_water: false
+
+  # ==== ¶441: THE MUTANT BARRIER ROUTE ======================================
+  #
+  # The counterpart of the WT chain, step for step. The WT's own shape, read off
+  # the file rather than remembered:
+  #
+  #   aspxtb       qmmm  *qmreg_michrk   (124)  actradius 0   md lastframe
+  #   aspxtb8      qmmm  *qmreg_michrk   (124)  actradius 8   aspxtb out
+  #   attack       scan  *qmreg_michrks  (129)                aspxtb8 out
+  #   attackmin    qmmm  *qmreg_michrks  (129)  actradius 8   scan_15
+  #   attackmin_w  qmmm  *qmreg_michrks_w(132)  actradius 8   attackmin out
+  #   ringopen_d   scan  *qmreg_michrks_w(132)                attackmin_w out
+  #
+  # **The WT changes region twice**: +Ser186 at `attack`, +`D:2550` at
+  # `attackmin_w`. The mutant changes it **once**, because `*qmreg_dm` already
+  # carries Ser186 (file `A:171`) - that is why ¶409 paired 129 with 136 and not
+  # 124 with 136. So the mutant route is one step shorter in region changes and
+  # the water still enters at the same place in the mechanism, immediately before
+  # the ring-opening grid:
+  #
+  #   dmxtb        qmmm  *qmreg_dm       (136)  actradius 0   md lastframe  DONE
+  #   dmxtb8       qmmm  *qmreg_dm       (136)  actradius 8   dmxtb out
+  #   dmattack     scan  *qmreg_dm       (136)                dmxtb8 out
+  #   dmattackmin  qmmm  *qmreg_dm       (136)  actradius 8   scan_15
+  #   dmattackmin_w qmmm *qmreg_dm_w     (139)  actradius 8   dmattackmin out
+  #   dmringopen_d scan  *qmreg_dm_w     (139)                dmattackmin_w out
+  #
+  # **`dmxtb139` is NOT on this route.** It was ¶437's control and it confirmed
+  # ¶431 (¶439); the route proper runs from `dmxtb` so that the waterless half
+  # mirrors the WT's waterless half. Putting the water in from the reactant would
+  # have made every step differ from its WT counterpart by region AND by arm.
+  #
+  # **The monitor rows are TRANSLATED, not copied.** Ours = file + 15 on chain A,
+  # so Asp92 -> `A:77`, Ser186 -> `A:171`, and `D:2550` -> `D:3029` (¶437). But
+  # **WT `A:226:NZ` has no counterpart**: the mutant's 226 is a HISTIDINE, whose
+  # NE2 coordinates Zn2 (2.149-2.299 A, ¶439) rather than hanging free like the
+  # lysine ammonium. Both of its nitrogens are therefore tracked - `ND1` as the
+  # free one that stands in for NZ, `NE2` as the metal-bound one - so the
+  # mutation's effect is visible instead of being forced into one row. Zn2 and
+  # the Zn1-Zn2 distance are tracked throughout for the same reason: they are the
+  # thing this arm exists to measure.
+  #
+  # **One matched-comparison caveat, stated now rather than discovered later.**
+  # `dmattack` mirrors `attack`'s `end: 1.45` and `points: 16`, but the two
+  # reactants sit at different attack distances (WT `aspxtb` OH...C4x **3.673**,
+  # mutant `dmxtb` **3.246**), so the STEP SIZE will differ, about 0.148 A against
+  # 0.112. That is a consequence of the enzymes differing, not a setup choice, and
+  # barrier height is a max-minus-min along the path rather than a per-step
+  # quantity. Recorded so the next reader does not mistake it for a defect.
+  #
+  # **Walls.** ¶20 measures an 8 A active region at 60-70 s/step; 300 steps is
+  # therefore ~5.8 h, so the geomopts get **12 h** rather than `aspxtb8`'s
+  # unexamined 24. The scans keep 24 h: `ringopen_d129` needed 8.25 h for 96
+  # points at `actradius` 8 (¶433) and this grid is the same size.
+
+  dmxtb8:                      # mirrors aspxtb8: the same region, now at 8 A
+    stage: qmmm
+    require:
+      unset: [restraints, opt_constraints, constraints]
+      equals: {charge: 3, rigid_water: false, skip_equilibrate: true,
+               skip_optimize: false, actradius: 8}
+      same_as:
+        section: dmxtb
+        except: [pdb_file, actradius]
+    submit: {partition: general, cores: 8, mem: 32G, time: "12:00:00"}
+    inputs:
+      pdb_file: protdft/qmmm_dmxtb/QM_MM_optimized.pdb
+      qm_residues: *qmreg_dm
+      charge: 3
+      actradius: 8
+      skip_equilibrate: true
+      skip_optimize: false
+      opt_maxiter: 300
+      rigid_water: false
+
+  dmattack:                    # mirrors attack. NOTE: `attack` itself has no
+    stage: scan                # `same_as` at all; this one does, which is
+    require:                   # strictly better than the section it copies.
+      unset: [restraints, constraints, opt_constraints]
+      equals: {charge: 3, rigid_water: false}
+      same_as:
+        section: attack
+        except: [pdb_file, qm_residues, charge, monitor]
+    submit: {partition: general, cores: 8, mem: 32G, time: "24:00:00"}
+    inputs:
+      pdb_file: protdft/qmmm_dmxtb8/QM_MM_optimized.pdb
+      qm_residues: *qmreg_dm
+      charge: 3
+      atoms: [C:2:O01, C:1:C4x]
+      end: 1.45
+      points: 16
+      monitor:
+        - [B:1:ZN, C:1:O2x]
+        - [C:1:C4x, C:1:N1x]
+        - [A:211:ND1, C:2:O01]    # the free N: stands in for WT Lys226 NZ
+        - [A:211:NE2, C:2:O01]    # the Zn2-bound N: what the mutation changed
+        - [A:171:OG, C:2:O01]     # Ser186
+        - [B:1:ZN, C:2:O01]
+        - [B:2:ZN, C:2:O01]       # the second metal on the nucleophile
+        - [B:1:ZN, B:2:ZN]        # ¶431's 4.051 A, watched down the scan
+      opt_maxiter: 300
+      rigid_water: false
+      resume: true
+
+  dmattackmin:                 # mirrors attackmin. The WT changed region here
+    stage: qmmm                # (129 -> 129 is a no-op; its `same_as` excepts
+    require:                   # qm_residues against aspxtb8's 124). This arm
+      unset: [restraints, opt_constraints, constraints]   # does not: 136 -> 136,
+      equals: {charge: 3, rigid_water: false, skip_equilibrate: true,
+               skip_optimize: false, actradius: 8}        # so only pdb_file
+      same_as:                                            # differs from dmxtb8.
+        section: dmxtb8
+        except: [pdb_file]
+    submit: {partition: general, cores: 8, mem: 32G, time: "12:00:00"}
+    inputs:
+      pdb_file: protdft/scan_dmattack/scan_15.pdb
+      qm_residues: *qmreg_dm
+      charge: 3
+      actradius: 8
+      skip_equilibrate: true
+      skip_optimize: false
+      opt_maxiter: 300
+      rigid_water: false
+
+  dmattackmin_w:               # mirrors attackmin_w: the water enters HERE,
+    stage: qmmm                # at the same point in the mechanism as the WT's
+    require:
+      unset: [restraints, opt_constraints, constraints]
+      equals: {charge: 3, rigid_water: false, skip_equilibrate: true,
+               skip_optimize: false, actradius: 8}
+      same_as:
+        section: dmattackmin
+        except: [pdb_file, qm_residues, monitor]
+    submit: {partition: general, cores: 8, mem: 32G, time: "02:00:00"}
+    inputs:
+      pdb_file: protdft/qmmm_dmattackmin/QM_MM_optimized.pdb
+      qm_residues: *qmreg_dm_w
+      charge: 3               # still +3: the water is neutral (¶437)
+      actradius: 8
+      skip_equilibrate: true
+      skip_optimize: false
+      opt_maxiter: 300
+      rigid_water: false
+      monitor:
+        - [D:3029:O, C:1:N1x]   # mirrors attackmin_w's single row
+
+  dmringopen_d:                # mirrors ringopen_d: the same 12 x 8 grid
+    stage: scan
+    require:
+      unset: [restraints, constraints, opt_constraints]
+      equals: {charge: 3, rigid_water: false}
+      same_as:
+        section: ringopen_d
+        except: [pdb_file, qm_residues, charge, monitor]
+    submit: {partition: general, cores: 8, mem: 32G, time: "24:00:00"}
+    inputs:
+      pdb_file: protdft/qmmm_dmattackmin_w/QM_MM_optimized.pdb
+      qm_residues: *qmreg_dm_w
+      charge: 3
+      atoms: [C:1:C4x, C:1:N1x]
+      end: 2.80
+      points: 12
+      atoms2: [C:2:O01, C:2:H03]
+      end2: 2.10
+      points2: 8
+      monitor:
+        - [C:2:H03, C:1:N1x]
+        - [C:2:H03, C:1:O4x]
+        - [C:2:H03, C:1:O3x]
+        - [A:77:OD1, C:2:H03]     # Asp92
+        - [A:77:OD2, C:2:H03]
+        - [D:3029:H1, C:1:N1x]    # the acceptor water (¶437)
+        - [C:2:O01, C:1:C4x]
+        - [C:2:O01, C:1:N1x]
+        - [B:1:ZN, C:1:O2x]
+        - [B:1:ZN, C:1:N1x]
+        - [A:211:ND1, C:1:O4x]    # free N, for WT Lys226 NZ
+        - [A:211:NE2, C:1:O4x]    # Zn2-bound N
+        - [A:171:OG, C:1:N1x]     # Ser186
+        - [B:2:ZN, C:1:N1x]       # THE mutant question: does Zn2 hold the
+        - [B:1:ZN, B:2:ZN]        # leaving nitrogen as the ring opens?
+      opt_maxiter: 300
+      rigid_water: false
+      resume: true
