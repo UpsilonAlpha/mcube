@@ -32412,6 +32412,122 @@ caller.**
 **Next: `dmattack`'s 16 points, then `dmattackmin`.** At ~310 s a point (¶441)
 that is roughly 1.4 h.
 
+**¶443 - THE FIRST BARRIER COMPARISON. THE MUTANT'S ATTACK BARRIER IS **18.46**
+AGAINST THE WT'S **14.53** kcal/mol, BOTH PEAKING AT THE SAME 2.030 A, AND ITS
+TETRAHEDRAL INTERMEDIATE IS 5.5 kcal/mol LESS STABLE. BUT THE MUTANT'S SURFACE
+HAS A **CUSP** THE WT'S DOES NOT - THE HYDROXIDE STOPS BRIDGING AND THE METALS
+SEPARATE BY 0.92 A AT THE MAXIMUM - SO 18.46 IS A **LOWER BOUND**.**
+(2026-12-22)
+
+Job **34972965** completed, **4870 s (81 min)**, all **16 of 16 points
+`converged: True`**. `dmattackmin` submitted as job **34974066**.
+
+## The two profiles
+
+    O01...C4x      WT (129, +2)        MUTANT (136, +3)
+      3.63            0.29                  -
+      3.48          **0.00**  <- min        -
+      3.34            0.05                  -
+      3.19            0.61               **0.00**  <- min
+      3.08            1.55                  0.26
+      2.96            2.98                  1.03
+      2.84            4.85                  1.25
+      2.73            7.20                  2.07
+      2.61            9.89                  4.02
+      2.47           12.49                  6.58
+      2.32           13.76                  9.63
+      2.18           14.53 <- MAX          12.96
+      2.03           13.79                **18.46** <- MAX
+      1.91           11.04                 14.27
+      1.80            6.84                 13.13
+      1.68              -                  11.74
+      1.57              -                   8.32
+      1.45          **0.85**  product     **6.38**  product
+
+    barrier        14.53               **18.46**   (+3.93)
+    intermediate    0.85               ** 6.38**   (+5.53)
+    peak at          2.18 / 2.03 A        2.03 A
+
+(The WT's own minimum is point 1 at 3.48 A, not point 0; its relE file
+re-references to that, which is where 14.53 and 0.85 come from. The mutant's
+point 0 **is** its minimum.)
+
+**The mutant attacks uphill by ~4 kcal/mol more and lands 5.5 higher.** Both
+surfaces put the maximum at essentially the same O01...C4x distance, so this is a
+difference in height and not in the position of the transition state.
+
+## WHY THIS COMPARISON IS LEGITIMATE, WHICH IS THE CRUX
+
+¶207 forbids differencing **absolute** QM/MM energies from different QM regions,
+and these are 129/+2 against 136/+3 - so a reader could reasonably object. The
+objection does not land: **a barrier height is an INTRA-surface quantity.** Each
+number above is a relative energy referenced to its own scan's own minimum, on its
+own Hamiltonian. Nothing is subtracted across the two. This is exactly the
+comparison ¶409 licensed when it settled on 129-against-136 as *"internally
+consistent"* for the paper's claim, and it is the reason that pairing was allowed
+to stand despite the atom counts differing.
+
+What would NOT be legitimate is quoting `-458.98` against the WT's absolute
+energy, and nothing here does.
+
+## THE CUSP, WHICH IS THE REAL FINDING AND A CAVEAT ON THE NUMBER
+
+The WT's maximum is a **smooth rounded peak** - 12.49, 13.76, 14.53, 13.79, 11.04
+- the shape a 1D scan should give. The mutant's is a **cusp followed by a 4.19
+kcal/mol drop in one step**, and the monitors say exactly what happened across it:
+
+    point 10 -> 11        2.030 -> 1.914 A
+      Zn2-O01            2.396 -> **3.507**   the hydroxide LEAVES Zn2
+      Zn1-Zn2            4.252 -> **5.172**   the metals separate by 0.92 A
+      Zn1-O2x (mer)      3.038 ->   3.116
+      His226 ND1-O01     6.463 ->   7.238
+      Zn1-O01            1.916 ->   1.807     and tightens onto Zn1 alone
+
+**This is mechanistically sensible rather than an artefact.** As O01 forms its
+bond to C4x it becomes a substrate-bound alkoxide and can no longer bridge two
+metals; Zn2 is released and the pair springs apart. The *chemistry* is fine.
+
+**But the scan crossed a basin boundary, so 18.46 is a lower bound.** The highest
+point sampled sits immediately before the jump; the true saddle connecting the
+bridged and non-bridged basins is not on this grid and can only be higher. The
+WT number needs no such qualification. **So the honest statement is "the mutant's
+attack barrier is at least 3.9 kcal/mol higher", not "is 3.9 higher"**, and the
+two numbers are not equally well determined.
+
+**A proper saddle search is what would settle it** - mcube has `neb` and `ts`
+stages and this is what they are for. **Not proposed as a job here**: the route
+the user asked for runs to `dmringopen_d`, and ¶342 applies until the rest of the
+chain says whether this step is the rate-determining one at all.
+
+Also worth noting for the write-up: `Zn1-O2x` runs 2.200 -> 3.038 up to the
+maximum and back to 2.069 by point 15, so the substrate carbonyl detaches from
+Zn1 through the transition region and re-binds in the intermediate.
+
+## `dmattackmin` gated and submitted
+
+    qmmm_dmattackmin
+      structure  protdft/scan_dmattack/scan_15.pdb  (47997 atoms)
+      equals     charge = 3, rigid_water = False, skip_equilibrate = True,
+                 skip_optimize = False, actradius = 8 - all hold (STATED)
+      same_as    dmxtb8, read from config.yaml (qmmm_dmxtb8)
+                 8 keys compared, 1 differ: pdb_file - declared
+
+    qmmm_dmattackmin  WRITTEN
+    Submitted batch job 34974066
+
+**`same_as` read from `config.yaml` this time** - the strong form, because
+`dmxtb8` has actually run in `CSR_dm` (contrast ¶442's cross-arm check, which
+could only be template-deep).
+
+**What it will answer:** whether the post-cusp, non-bridged basin that `scan_15`
+sits in is a **real minimum**. If `dmattackmin` relaxes back to a bridged
+geometry, the 6.38 intermediate is an artefact of the constraint and the whole
+tail of the scan is suspect. If it stays non-bridged at ~5.2 A, the mutant's
+tetrahedral intermediate genuinely has a mono-zinc alkoxide and the second metal
+spectating - which would be a mechanism, not just a barrier height.
+
+**Jobs 34970766 is not from this session** and was left alone.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
