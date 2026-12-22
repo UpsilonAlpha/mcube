@@ -31369,6 +31369,155 @@ submitted from this session.** Noted and left alone, as in ¶430.
 **Nothing else was submitted.** `dmxtb8` is the mutant arm's next step and waits
 on the user, who put this first.
 
+**¶433 - THE CONTROL RETURNED AND ¶409's PREDICTION IS FALSIFIED, NOT CONFIRMED
+WITH A SMALL SHIFT. WITHOUT `D:2550` IN THE QM REGION THE PROTON TRANSFER DOES
+NOT HAPPEN AT ANY OF 96 POINTS, SO THERE IS NO WATERLESS ACID-ROUTE BASELINE AND
+THE WATERLESS DECISION IS NOW A DECISION ABOUT THE MECHANISM, NOT ABOUT A
+NUMBER.** (2026-12-22)
+
+Job **34954374, `[DONE] scan_ringopen_d129` 22:43:47 AEST 2026-12-21**, 495.0
+minutes - **8.25 h**, against ¶409's ~6 h estimate, inside the 24 h wall. All 96
+points written, `scan_00_00` through `scan_07_11`, and **0 of 96 unconverged**
+against `ringopen_d`'s 3, so the waterless surface is the numerically *cleaner*
+of the two and "a bad optimisation" is not available as an explanation for what
+follows.
+
+## First, the reading convention, taken from ¶394 rather than invented here
+
+¶394 reads this grid as **the maximum down column 0** - the proton walking off
+O01 at the reactant C4x-N1x distance - after which the ring opening is downhill:
+*"protonate N1x, then open the ring >= 20.60 (and cleavage is barrierless
+after)"*. Recomputing `ringopen_d`'s own grid from `surface_results.txt`
+reproduces ¶394's row i2=3 **digit for digit** - 20.60 19.73 15.38 11.19 6.87
+2.36 -2.03 -6.27 -10.28 -12.75 -13.58 -11.59 - so the arithmetic below is on the
+same footing as the number it is being compared with.
+
+## Column 0 on both surfaces, which is where the whole result is
+
+    i2  O01-H03   132 atoms (water QM)        129 atoms (water MM)
+                  rel  H03..N1x               rel  H03..N1x
+     0   0.97     0.0    2.465                0.0    2.460
+     1   1.13     3.7    2.525                0.9    2.358
+     2   1.29    17.8    2.564               14.8    2.357
+     3   1.45    20.6  **1.130**             32.1    2.260
+     4   1.62    15.4    1.067               32.9    2.296
+     5   1.78    11.0    1.043               32.4    2.345
+     6   1.94     7.8    1.032               31.5    2.390
+     7   2.10     6.0    1.029               30.7    2.434
+
+The two columns track each other to within ~3 kcal/mol for three rows and then
+part company completely at i2=3. **On 132 atoms the proton arrives**: H03-N1x
+collapses 2.564 -> 1.130 A and stays bonded, 1.029 by the last row, while the
+energy falls 20.6 -> 6.0. **On 129 atoms it never arrives**: H03-N1x goes
+2.46 -> 2.26 -> 2.43 and the energy climbs to ~32 and **stays there**, flat
+across four rows. That plateau is not a barrier to anything. It is the cost of
+stretching O-H with no acceptor reached.
+
+## Across the whole grid, and this is the finding
+
+    points where H03 is bonded to N1x (< 1.30 A)
+      ringopen_d     (132, water QM)   70 of 96     min H03-N1x 1.004 A
+      ringopen_d129  (129, water MM)    0 of 96     min H03-N1x 2.146 A
+
+**Zero.** And not diverted either: no point on either surface puts H03 on `O4x`
+or `O3x`, so ¶380's carboxylate relay is not what happened - the proton simply
+goes nowhere. `O01-C4x` stays bonded throughout (1.231-1.446 A), so leg 1 did
+not run backwards.
+
+**The acid route does not exist on the 129-atom surface.** ¶432 pre-registered
+this exact outcome - *"if the route itself does not survive at 129 atoms there is
+no baseline to compare and the waterless decision costs more than a number"* -
+and that is the branch that happened.
+
+## 32.9 is NOT to be quoted as a waterless acid barrier
+
+The maximum down column 0 at 129 atoms is 32.9 kcal/mol (i2=4), and it is
+**numerically** below the anionic route's 48-60. Quoting it as the waterless
+acid-route barrier would be false: no transfer occurs at that point or anywhere
+else on the grid, so the quantity is the cost of pulling H03 1.62 A off O01 into
+vacuum, not the cost of protonating the nitrogen. **The acid route has no barrier
+on this surface because it has no path on this surface.**
+
+## The run validates itself against the project's own 129-atom work
+
+Row i2=0 - the proton held on O01, pure cleavage-first - runs
+0.0 2.7 8.5 15.8 23.2 30.2 36.7 42.6 47.9 48.7 50.8 **53.0**, and ¶369's
+`ringopen`, the 129-atom 1D cleavage scan, gave **53.03** monotone. Two different
+sections, two different years of this project, same region, **same number to
+0.03 kcal/mol**. So the 129-atom region is behaving exactly as it did before and
+the divergence from `ringopen_d` is specifically about the proton transfer, not
+about the region being broken.
+
+## What the water is doing, measured, and what is only a hypothesis
+
+Measured from the saved geometries at column 0:
+
+    case                        O01-H03  H03..N1x  H03..O(wat)  O(wat)..N1x
+    132  before transfer i2=2    1.293     2.563      4.449        2.914
+    132  at transfer     i2=3    1.456   **1.130**    2.163        3.098
+    129  same point      i2=3    1.454     2.260      5.081        3.043
+    129  far row         i2=7    2.100     2.434      5.277        3.046
+
+**At the moment of transfer the new N-H donates a 2.16 A hydrogen bond to the
+water's oxygen.** And `O(wat)-N1x` is **3.098 vs 3.043** between the two runs -
+the water sits in the *same place* relative to the leaving nitrogen whether it is
+QM or MM, to within 0.06 A. **So what changed is the water's treatment, not its
+position**, and that is as controlled a comparison as this project has produced.
+
+**Hypothesis, explicitly not settled by this run:** pure electrostatics should if
+anything *favour* the transfer - TIP3P's oxygen carries -0.834 at 3.0 A from a
+developing N-H+ - so the missing ingredient is not the water's field but its
+ability to reorganise, the charge-transfer and polarisation component of that
+hydrogen bond, which an MM site cannot supply and which the QM/MM boundary blocks
+the QM density from borrowing. That is a hypothesis about *why*; the *what* above
+needs none of it.
+
+**¶404 is not contradicted, it is reinterpreted.** ¶404 measured that `D:2550`'s
+own H1 never transfers - H1...N1x 2.388-2.923 A across all 96 points of
+`ringopen_e` - and ¶409 read that as "demonstrated spectator". The measurement
+stands; the inference does not. **A water can be a necessary acceptor without
+ever being a donor**, and that distinction is the whole of this entry. ¶409
+justified removing it with a measurement about the *metal* spheres - *"neither
+metal carries a water inside 3.0 A"* - but `D:2550` was never in the region as a
+metal ligand. ¶354 put it there as *"the candidate proton donor"*. It failed as a
+donor and was removed as a spectator, and it was neither.
+
+## What this costs, stated plainly
+
+**¶409's waterless decision cannot stand as it is**, because on the waterless
+region the mechanism the paper claims has no surface on the wild-type side. The
+22.978 kcal/mol def2-SVP column remains the project's firmest number and remains
+**132 atoms**, so the mutant arm still has nothing legal to be read against
+(¶207). Three ways forward, none of them chosen here:
+
+**(a) Put the water back on both arms.** WT stays exactly as it is, `ringopen_d`
+and its def2-SVP column intact; the mutant region becomes `*qmreg_dm` plus one
+water, **139 atoms at charge +3**, and `dmxtb` is redone there - which ¶431 just
+measured at **8.4 minutes**, so the recomputation is nearly free. Cost: "waterless"
+is abandoned, against the user's stated preference and against the literature
+convention ¶409 documented, which includes an extra water only when it is a
+*donor*. The answer to that is now on the record: here it is an acceptor.
+
+**(b) Stay waterless on both arms** and accept there is no acid route on either.
+Cost: the mechanism claim loses its surface on both sides, and the comparison
+becomes one between two anionic routes.
+
+**(c) Ask whether the mutant needs a proton relay at all.** The thesis's own
+difference is that the WT has no Zn2 to stabilise the leaving nitrogen, which is
+the standing explanation for the anionic route costing 48-60 here. The mutant
+restores Zn2 - though ¶431 measured Zn2-N1x at **3.83 A** in the reactant against
+the canonical 2.33-2.67, so it has not arrived yet. If the mutant cleaves by
+metal stabilisation and the WT by protonation, the two arms differ in *route* and
+not only in barrier, and a matched region is still required to say so (¶207) but a
+matched *donor* may not be. This is the scientifically interesting branch and the
+most work.
+
+**Pre-registered for whichever is chosen (¶178):** if (a), the reading is whether
+the mutant's 139-atom surface transfers at all, before any barrier is compared -
+the same yes/no this entry just ran on the WT, and it must be asked first,
+because a barrier from a surface where the transfer never happens is not a
+barrier. **Nothing has been submitted on any branch.**
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
