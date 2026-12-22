@@ -31953,6 +31953,113 @@ actually fits the field**, and `build_qm_region` drops an unmatched residue
 implication of this entry and is not written until the user says so, because it
 changes the arm that has a converged structure.
 
+**¶438 - `dmxtb139` SUBMITTED AS 34972503. AND THE INPUT-FRAME AUDIT FOUND THE
+RULE'S SECOND VIOLATION, ON THE MUTANT ARM THIS TIME: **Asp185 IS BIDENTATE ON
+Zn1 AT 2.080 / 2.389 A AND IT IS MM** - CLOSER THAN THE HYDROXIDE, AND A CHARGED
+CARBOXYLATE RATHER THAN A WATER.** (2026-12-22)
+
+## Submitted
+
+Shell was still live from earlier (`pwd` `/scratch/user/uquadhik/CSR/CSR_mich`,
+`mcube` resolving), so no re-setup. Bunya pulled `4ee216f..7d27325`, 4 files,
+331 insertions. Gate run from **`CSR_dm`**, rc=0:
+
+    qmmm_dmxtb139
+      structure  md_dmeq2_results/NVTtrajectory_lastframe.pdb  (47997 atoms)
+      equals     charge = 3, rigid_water = False, skip_equilibrate = True,
+                 skip_optimize = False, actradius = 0 - all hold (STATED)
+      same_as    dmxtb, read from config.yaml (qmmm_dmxtb)
+                 8 keys compared, 1 differ: qm_residues
+                 declared in `except`: qm_residues
+      resolved   qm_residues ... 'D': {3029: 'HOH'}            STATED
+
+    qmmm_dmxtb139   WRITTEN
+    Submitted batch job 34972503
+
+**`same_as` read from `config.yaml`, the strong form** - checked against `dmxtb`
+as the mutant run actually holds it, not against the site template. And the
+resolved `qm_residues` line is the one that matters for a water: it prints
+`D: {3029: 'HOH'}`, so the residue **resolved** rather than being dropped
+silently, which is the failure mode ¶409 recorded for `build_qm_region`.
+
+**Job 34970766 is not from this session** and was left alone.
+
+**The water was measured on the frame the run reads, not on `dmxtb`'s output:**
+O-N1x **3.547 A** in `md_dmeq2` lastframe against 3.593 in the optimised
+structure, next nearest water **5.352 A**. The memory rule says measure on the
+run's own structure; this is that check, and it passed.
+
+## What to read when it returns
+
+¶431 fixed the mutant reactant at 136 atoms with three numbers: **Zn1-Zn2
+4.051 A** (the metals do not fuse), the hydroxide **bridging** at 1.98 / 2.12,
+and **OH...C4x 3.246 A**. A water joining the QM region 4.7-5.2 A from the metals
+should move those very little. If it moves them a lot, the 136-atom description
+was leaning on the MM water and ¶431 needs revisiting.
+
+**¶207:** 139 atoms against 136, so `-458.5892865578317` Eh is **not** a baseline
+for this run and the two energies may not be subtracted. The **structure**
+transfers, which is not an energy, and becomes the reactant the mutant barrier
+route starts from.
+
+## THE SECOND VIOLATION, AND IT IS WORSE THAN THE FIRST
+
+Auditing the input frame for the rule turned up Zn1's full 3.0 A shell:
+
+    Zn1 < 3.0 A, md_dmeq2 lastframe
+      2.080  A:170:OD1 (ASP)   <- MM
+      2.140  A:73:NE2  (HIS)       QM
+      2.158  C:2:O01   (OH)        QM
+      2.163  A:149:NE2 (HIS)       QM
+      2.166  A:171:O   (SER)       QM
+      2.389  A:170:OD2 (ASP)   <- MM
+      2.849  C:1:O2x   (mer)       QM
+
+    Zn2 < 3.0 A - every one QM (Asp92 1.945/2.143, mer O4x 2.034,
+                  His93 2.201, His226 2.299, OH 2.611)
+
+**`A:170` is Asp185, it is bidentate on Zn1 at 2.080 and 2.389 A - closer than
+the bridging hydroxide - and it is in MM.** Zn2 is clean; this is the only
+violation, and it is on the arm the user told me to hold.
+
+**It was excluded deliberately, and the reasoning predates the rule.** The
+`*qmreg_dm` comment says Asp185 *"is deliberately NOT here... adding it to this
+arm alone would change the region as well as the mutations, which decides nothing
+(¶323). That it arrives bidentate on Zn1 in this arm's MM frame is a fact about
+the MM frame (¶421); QM/MM takes no restraints, so the QM zinc is free to leave
+it."*
+
+**And QM/MM did leave it** - ¶435's audit of `dmxtb`'s optimised structure lists
+Zn1 as OH 1.982, His88 2.037, His164 2.143, mer O2x 2.236, mer O1x 2.431, Ser186
+backbone O 2.884, with **no Asp185**. So the prediction held.
+
+**But it held with Asp185 described by MM, which is the one thing the rule says
+cannot be trusted** - and ¶436 has now measured what that costs on the easy case:
+`D:3095` moved **0.55 A** when it went from MM to QM. "The MM carboxylate left
+the metal" is a statement produced by the model the project has refused for
+coordination, about a species sitting 2.08 A from a QM zinc.
+
+**This is strictly worse than the WT's `D:3095`:**
+
+    WT      D:3095   water, 2.510-2.860 A on Zn1, neutral
+                     -> 135-atom region, charge unchanged at +2
+    MUTANT  A:170    carboxylate, BIDENTATE 2.080 / 2.389 A on Zn1, -1
+                     -> a further region again, and charge +2 NOT +3
+
+A charged bidentate carboxylate half an angstrom closer in is a far larger MM
+misdescription than a water at 2.8 A, **and it moves the QM charge**, so it
+cannot be slipped in as a quiet region tweak the way `D:3095` could.
+
+**Not acted on, and deliberately so.** It collides with ¶323 (region and
+mutations changing together), with the matched-arms standard (`*qmreg_michrks`
+has no Asp185 counterpart - our Asp185 is file `A:170` in the mutant and is not
+in the WT region either), and with the user's own instruction 2026-12-21,
+*"Hold qmreg_dm"*. **The rule has now turned up exactly one unaddressed
+first-shell MM species per arm, neither touched by the water decision (¶437), and
+both are the user's call.**
+
+**Nothing else submitted.**
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
