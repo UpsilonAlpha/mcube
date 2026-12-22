@@ -31619,6 +31619,108 @@ geometry and the 132 scan never drops the water, so neither can say whether the
 **8.4 minutes**. **Not submitted, and not to be submitted without the user's
 word.**
 
+**¶435 - A NEW STANDING RULE, AND IT IS ALREADY BROKEN ON THE WILD-TYPE ARM BY A
+WATER SITTING ON THE QM ZINC. THE TEST IS WRITTEN AS A PAIR BECAUSE THE RULE
+WOULD OTHERWISE CONFOUND IT.** (2026-12-22)
+
+The user, 2026-12-22: *"Run the test"*, and in the same message **the rule: *"any
+coordinating water or residue should be in the QM/MM region"***.
+
+## The rule, and where it already stands
+
+Taken with the existing hard rules - *"we don't use classical MD for
+coordination"* and *"the only thing that needs to be restrained are coordinating
+atoms in the metal's direct environment - roughly 3 angstroms"* - this completes
+the set: a coordinating species is QM, it is restrained if it must be held, and
+it is never left to MM. **Measured on both arms before saying anything about it.**
+
+**The mutant arm already satisfies it.** Every N/O/S within 3.0 A of either zinc
+in `dmxtb`'s optimised structure is inside `*qmreg_dm`:
+
+    Zn1  OH O01 1.982  His88 2.037  His164 2.143  mer O2x 2.236
+         mer O1x 2.431  Ser186 backbone O 2.884                  - all QM
+    Zn2  OH O01 2.120  His93 2.172  mer O4x 2.185  Asp92 OD1 2.229
+         His226 2.275  Asp92 OD2 2.357                           - all QM
+
+No MM water, no MM residue, nothing to change. The second metal took the
+positions a water would otherwise occupy (¶431).
+
+**The wild-type arm does not, and it never has.** `D:3095` sits on Zn1 and is MM
+in `*qmreg_michrks` and `*qmreg_michrks_w` alike, through the whole barrier
+chain:
+
+    aspxtb    QM_MM_optimized    O-Zn1  2.68    (and D:3171 at 2.36, since departed)
+    attackmin                           2.510
+    attackmin_w                         2.516
+    ringopen_d  scan_03_00              2.860
+
+So **every wild-type barrier this project has - including the 22.978 def2-SVP
+column - rests on a structure with a classical water on the QM zinc.** ¶409
+excluded it on this project's own 2.50 A criterion, and at `attackmin` it misses
+by **0.016 A**; the user's rule says *"roughly 3 angstroms"*, which it is
+comfortably inside. It is also not a far-field spectator: **O...O01 2.738 A** at
+`scan_03_00`, a direct hydrogen bond to the nucleophile oxygen.
+
+**What this entry does NOT do is decide to redo the chain.** That is a much
+larger bill and the user's call. It records the violation, in the structures, so
+the decision is made on measurements rather than on a recollection.
+
+## The test, and why it is two jobs rather than one
+
+¶434's test takes `ringopen_d`'s transferred geometry -
+`scan_ringopen_d/scan_03_00.pdb`, H03 at **1.130 A** on N1x, the point ¶394 read
+20.60 off - and re-minimises it with `D:2550` in MM. A geometry optimisation,
+nothing driven, nothing restrained, `actradius: 0`. ¶207 permits it because a
+structure is not an energy.
+
+**The rule arrived in the same message as the instruction to run it, and the two
+interact.** The test as designed leaves `D:3095` on the zinc in MM, which the
+rule forbids. But making it QM is not free of consequence: `D:3095` hydrogen-
+bonds `O01` at 2.738 A, so putting it in the QM region stabilises the alkoxide
+the proton left behind and **biases the answer toward "the proton stays"** -
+which is the interesting outcome. Running only the compliant version would buy
+compliance with a confound. So both run:
+
+    acidmin129    *qmreg_michrks                 129 atoms  - the clean
+                                                              one-variable test
+    acidmin132z   *qmreg_michrks + D:3095        132 atoms  - rule-compliant
+
+and the pair, not either one, is the experiment:
+
+  * **both keep H03 on N1x** -> the product is stable without `D:2550`, only the
+    barrier region needed it, and ¶398's GFN2-against-DFT disagreement about this
+    step's shape is the thing to chase next.
+  * **both fall back to O01** -> the acid product itself requires an acceptor,
+    and that acceptor has to be justified on its own terms rather than inherited
+    (¶434).
+  * **only `acidmin132z` keeps it** -> `D:3095` is doing the stabilising. The
+    requirement is then *"an acceptor"* and not *"this water"*, and the rule has
+    already supplied one that the chain was not using.
+
+**Note the third outcome is the one that would make the rule pay for itself**,
+and it is only visible because both are being run.
+
+## Declarations, verified locally before submission
+
+    acidmin129   vs aspxtb       8 keys, 2 differ: pdb_file, qm_residues    declared
+    acidmin132z  vs acidmin129   8 keys, 1 differs: qm_residues             declared
+    region difference 132z - 129:  D: {3095: HOH}  and nothing else
+
+`charge: 2` at both and unchanged, for ¶354's reason: O01 becomes an alkoxide and
+N1x a neutral amine, so the transfer is charge-neutral overall, and the added
+water is neutral.
+
+**`same_as` references `aspxtb`, not `attackmin`**, deliberately. `aspxtb` is this
+project's `actradius: 0` geomopt at charge 2 with `opt_maxiter: 300`, so only
+`pdb_file` and `qm_residues` differ. `attackmin` runs `actradius: 8`, and **D317
+and D320 were both exactly an inherited radius nobody declared** - which is also
+the defect ¶434 just found in `ringopen_d`'s region, so not repeating it here is
+the point.
+
+`submit.time` is **02:00:00**, not 24 h: ¶431 measured this class at 3.1 s/step
+and 8.4 minutes, so a 24 h wall would be the kind of unexamined generosity ¶394
+already paid for once.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**

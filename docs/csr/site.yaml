@@ -588,6 +588,38 @@ qm_regions:
     A: {88: HIS, 164: HIS, 92: ASP, 225: ASN, 90: ARG, 226: LYS, 186: SER}
     D: {2550: HOH}
 
+  # ---- ¶435: `*qmreg_michrks` PLUS THE WATER THAT IS ON THE ZINC ------------
+  #
+  # The user, 2026-12-22, as a standing rule: *"any coordinating water or
+  # residue should be in the QM/MM region"*. On the wild-type arm that rule is
+  # **not currently satisfied**, and `D:3095` is why - measured on the chain's own
+  # structures, O-Zn1:
+  #
+  #     aspxtb   QM_MM_optimized      2.68   (and D:3171 at 2.36, since departed)
+  #     attackmin                     2.510
+  #     attackmin_w                   2.516
+  #     ringopen_d scan_03_00         2.860
+  #
+  # It is MM in `*qmreg_michrks` and in `*qmreg_michrks_w` alike, so **every WT
+  # barrier this project has rests on a structure with a classical water on the
+  # QM zinc**. ¶409 excluded it on this project's own 2.50 A criterion, by
+  # **0.016 A** at `attackmin`; the user's rule is *"roughly 3 angstroms"*, which
+  # it is comfortably inside. It also hydrogen-bonds the nucleophile directly -
+  # **O...O01 2.738 A** at `scan_03_00` - so it is not a far-field spectator.
+  #
+  # Charge is UNCHANGED at 2: the added water is neutral, exactly as ¶354's
+  # comment reasons for `D:2550`.
+  #
+  # **This anchor is NOT a decision to redo the WT chain.** It exists so the
+  # ¶435 test can be run in a rule-compliant form alongside the uncompliant one.
+  # What the chain itself should be rerun on is a separate question and a much
+  # larger bill.
+  michaelis_rks_z: &qmreg_michrks_z
+    B: {1: ZN}
+    C: {2: OH, 1: mer}
+    A: {88: HIS, 164: HIS, 92: ASP, 225: ASN, 90: ARG, 226: LYS, 186: SER}
+    D: {3095: HOH}
+
   # ¶395: `*qmreg_michrks_w` MINUS Arg90 and Lys226, so the four cations
   # around the site are all in MM and the set can be decomposed by charge
   # deletion as ONE measurement. This is ¶190's decision - the user's, 2026-11-02
@@ -5268,6 +5300,95 @@ sections:
         - [A:186:OG, C:1:N1x]
       opt_maxiter: 300
       resume: true
+
+  # ---- ¶435: DOES THE TRANSFERRED PROTON SURVIVE WITHOUT `D:2550` IN QM? -----
+  #
+  # The user, 2026-12-22: *"Run the test"*, and in the same message the standing
+  # rule *"any coordinating water or residue should be in the QM/MM region"*.
+  # The rule changes the test, so both sections below exist and the pair is the
+  # experiment.
+  #
+  # THE QUESTION. ¶433 found the acid's proton reaches N1x at 70 of 96 points
+  # with `D:2550` in QM and at **0 of 96** with it in MM. That says the *path* is
+  # blocked; it cannot say whether the *product* is unstable, because the 129
+  # grid never reaches a transferred geometry and the 132 grid never drops the
+  # water. ¶342's rule - the existing measurement that fails to answer this is
+  # the pair of grids themselves.
+  #
+  # THE METHOD. Take `ringopen_d`'s transferred geometry,
+  # `scan_ringopen_d/scan_03_00.pdb` - H03 at **1.130 A** on N1x, the point
+  # ¶394 read 20.60 off - and simply re-minimise it with `D:2550` in MM.
+  # A geometry optimisation, not a scan: nothing is driven, nothing restrained,
+  # `actradius: 0` so the comparison is about the QM treatment and not about the
+  # water wandering off. ¶207 permits it - a structure is not an energy, and this
+  # borrows a structure.
+  #
+  # WHY TWO SECTIONS, AND WHY THIS IS NOT SCOPE CREEP. `acidmin129` is the clean
+  # one-variable test: `*qmreg_michrks`, exactly `ringopen_d`'s region minus
+  # `D:2550`, which is what ¶434 proposed. But it leaves `D:3095` on the zinc in
+  # MM, which the user's rule forbids. `acidmin132z` is the rule-compliant twin,
+  # `*qmreg_michrks` plus `D:3095`. **Running only the compliant one would
+  # confound the answer in the direction of the interesting result**, because
+  # `D:3095` hydrogen-bonds `O01` at 2.738 A, so putting it in QM stabilises the
+  # alkoxide the proton left behind and biases toward "the proton stays". Running
+  # only the uncompliant one disobeys the rule. The pair costs ~8 minutes each
+  # (¶431's measured 3.1 s/step at `actradius: 0`) and separates the cases:
+  #
+  #     both keep H03 on N1x      -> the product is stable without `D:2550`;
+  #                                  only the barrier region needed it, and
+  #                                  ¶398's GFN2-vs-DFT disagreement is next
+  #     both fall back to O01     -> the acid product itself needs an acceptor,
+  #                                  which must then be justified and not
+  #                                  inherited (¶434)
+  #     only the compliant one    -> `D:3095` is doing the stabilising, so the
+  #       keeps it                   requirement is "an acceptor", not "this
+  #                                  water", and the rule has already supplied
+  #                                  one the chain was not using
+  #
+  # `charge: 2` at both, unchanged and for ¶354's reason: O01 becomes an
+  # alkoxide and N1x a neutral amine, so the transfer is charge-neutral overall,
+  # and the added water is neutral too.
+  #
+  # Reference for `same_as` is **`aspxtb`**, not `attackmin`: `aspxtb` is this
+  # project's `actradius: 0` geomopt at charge 2 with `opt_maxiter: 300`, so only
+  # `pdb_file` and `qm_residues` differ and the radius is not an undeclared
+  # difference. `attackmin` runs `actradius: 8`, and D317/D320 were both exactly
+  # an inherited radius nobody declared.
+  acidmin129:                  # the acid product, re-minimised with D:2550 in MM
+    stage: qmmm
+    submit: {cores: 8, mem: 16G, time: "02:00:00", partition: general}
+    require:
+      unset: [restraints, opt_constraints, constraints]
+      equals: {charge: 2, rigid_water: false, skip_equilibrate: true,
+               skip_optimize: false, actradius: 0}
+      same_as: {section: aspxtb, except: [pdb_file, qm_residues]}
+    inputs:
+      pdb_file: protdft/scan_ringopen_d/scan_03_00.pdb
+      qm_residues: *qmreg_michrks
+      charge: 2
+      actradius: 0
+      skip_equilibrate: true
+      skip_optimize: false
+      opt_maxiter: 300
+      rigid_water: false
+
+  acidmin132z:                 # the same, with the zinc's own water in QM (the rule)
+    stage: qmmm
+    submit: {cores: 8, mem: 16G, time: "02:00:00", partition: general}
+    require:
+      unset: [restraints, opt_constraints, constraints]
+      equals: {charge: 2, rigid_water: false, skip_equilibrate: true,
+               skip_optimize: false, actradius: 0}
+      same_as: {section: acidmin129, except: [qm_residues]}
+    inputs:
+      pdb_file: protdft/scan_ringopen_d/scan_03_00.pdb
+      qm_residues: *qmreg_michrks_z
+      charge: 2
+      actradius: 0
+      skip_equilibrate: true
+      skip_optimize: false
+      opt_maxiter: 300
+      rigid_water: false
 
   # ---- ¶403: THE THIRD DONOR, AND THE ONE ¶352 EXCLUDED ON RETRACTED GROUNDS --
   #

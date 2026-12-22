@@ -19,6 +19,8 @@ Last updated: 2026-11-07.
 
 ## 1. Settled facts
 
+**HARD RULE, the user 2026-12-22: *"any coordinating water or residue should be in the QM/MM region"*.** With the existing two - *"we don't use classical MD for coordination"* and *"the only thing that needs to be restrained are coordinating atoms in the metal's direct environment - roughly 3 angstroms"* - a coordinating species is **QM**, restrained if it must be held, and never left to MM. **The mutant arm satisfies it:** every N/O/S within 3.0 A of either zinc in `dmxtb`'s optimised structure is inside `*qmreg_dm` (¶435). **The wild-type arm does not, and never has:** `D:3095` is on Zn1 at **2.68 / 2.510 / 2.516 / 2.860 A** at `aspxtb` / `attackmin` / `attackmin_w` / `ringopen_d scan_03_00`, and is MM in `*qmreg_michrks` and `*qmreg_michrks_w` alike - so every WT barrier this project has, the **22.978** def2-SVP column included, rests on a structure with a classical water on the QM zinc. ¶409 excluded it on this project's own 2.50 A criterion, missing by **0.016 A** at `attackmin`, and it is not a far-field spectator either: **O...O01 2.738 A**, a direct hydrogen bond to the nucleophile. `*qmreg_michrks_z` exists now (129 + `D:3095`, charge still 2) so the ¶435 test can run in a compliant form, **but redoing the WT chain on it is not decided and is the user's call** - it would void the barrier lineage and its DFT column.
+
 **Our own structure, added to the record 2026-11-06 (¶217).** `dmCSR-1 S214D`,
 **1.27 Å** (one Zn) and **1.47 Å** (two Zn), at
 `University/Undergrad/Honours/SCIE4481/bioinformatic_data/MM/Structure/CSR/dmCSR_mutant_{1,2}metal_refine_*.pdb`,
