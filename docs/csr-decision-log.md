@@ -32295,8 +32295,27 @@ session** and was left alone.
 
 **The chain is strictly sequential** - each step reads the previous one's
 `QM_MM_optimized.pdb` or `scan_15.pdb`, so nothing further can be gated, let alone
-submitted, until `dmxtb8` lands. At 8 A this is a **~3 h** job rather than the 8
-minutes the `actradius: 0` runs took.
+submitted, until `dmxtb8` lands.
+
+## CORRECTION, MEASURED WITHIN MINUTES OF SUBMITTING: ¶20'S STEP RATE IS 6x WRONG
+
+I justified the 12 h wall from ¶20's *"60-70 s per step"* for an 8 A active
+region. Watching `dmxtb8` run gives **8.0-9.9 s/step** - 43 steps in 346 s, and
+4 steps in a 32 s window - with **446 active atoms** at `actradius: 8` against 136
+at 0.
+
+So the "~3 h" I wrote one paragraph above is wrong too: at this rate `dmxtb8`
+converges in about **20 minutes**, and even the 300-step ceiling is **0.8 h**.
+**¶20's figure should not be used for planning again** - it predates this
+system and overstates the cost by a factor of six, which is the difference
+between a route that runs in an afternoon and one that needs a week. The 12 h
+walls are now harmlessly generous rather than carefully chosen; they are left as
+they are because shrinking a wall mid-chain is a change for its own sake, but
+¶20's bullet should be re-derived from these numbers before it is cited again.
+
+This also means the **scans** are the only expensive steps: `ringopen_d129` took
+8.25 h for 96 points at 8 A (¶433), which is ~310 s per grid point, so
+`dmringopen_d` is the one real bill on this route.
 
 **Nothing else submitted.**
 
