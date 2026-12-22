@@ -32319,6 +32319,99 @@ This also means the **scans** are the only expensive steps: `ringopen_d129` took
 
 **Nothing else submitted.**
 
+**¶442 - `dmxtb8` CONVERGED IN 99 STEPS AND THE REACTANT SURVIVES THE 8 A ACTIVE
+REGION: THE METALS STILL DO NOT FUSE, THE HYDROXIDE BRIDGES MORE SYMMETRICALLY,
+AND **Asp185 RECEDED FURTHER** - A THIRD CONFIRMATION OF ¶439/¶440. `dmattack` IS
+JOB 34972965.** (2026-12-22)
+
+Job **34972658** off the queue, **Converged! =D** at step **99** of 300,
+`active atoms = 446`, `QM atoms = 136`, final QM/MM `-458.98304824909894` Eh. At
+the measured 8.3 s/step that is about **14 minutes**, confirming ¶441's
+correction to ¶20 rather than ¶20 itself.
+
+## The reactant at 8 A against the reactant at 0
+
+                          dmxtb (r0)   dmxtb8 (r8)   change
+    Zn1-Zn2                 4.051        **3.947**    -0.104
+    Zn1-O01 (OH)            1.982          1.997      +0.015
+    Zn2-O01 (OH)            2.120          2.017      -0.103
+    OH...C4x  ATTACK        3.246        **3.191**     -0.055
+    Zn1-O2x (mer)           2.236          2.199
+    Zn2-O4x (mer)           2.185          2.285
+    C4x-N1x                 1.368          1.367        0.000
+    His226 NE2-Zn2          2.275          2.117       -0.158
+    Ser186 OG-O01           4.327          4.123
+
+**The metals do not fuse** - 3.947 A, in by a tenth of an angstrom and nowhere
+near the 2.3-2.5 of a fused pair. **The hydroxide bridges more symmetrically**
+than it did at `actradius: 0`: 1.997 / 2.017 against 1.982 / 2.120, so letting
+the surroundings relax makes the bridge *more* even, not less. The amide is
+untouched at 1.367 and the attack distance tightens by 0.055 to **3.191**.
+
+**Energies are not comparable with `dmxtb`.** Same QM region, but 446 movable
+atoms against 136 - ¶207 in ¶318's costume again. `-458.9830` is not to be
+differenced against `-458.5893`.
+
+## Asp185 went FURTHER out, which is the third independent look
+
+                      MM frame   dmxtb(r0)   dmxtb8(r8)
+    Asp185 OD1-Zn1      2.080       3.161      **3.513**
+    Asp185 OD2-Zn1      2.389       3.415      **3.792**
+
+¶439 established that QM/MM ejects the carboxylate the MD frame had bidentate on
+Zn1; ¶440 showed the analogous water perturbs almost nothing. **This is the
+sharpest test of the three, because `actradius: 8` lets Asp185 move
+classically** - it is MM, it is inside the active region, and it was free to come
+back. It went **further away instead**, another 0.35 A. So the MD frame's 2.08 A
+was the anomaly, the QM zinc genuinely does not want this carboxylate, and
+¶438's alarm is now closed three ways.
+
+`D:3029` drifted slightly toward the metal, O-Zn1 4.101 -> **3.786**, and
+slightly off the leaving nitrogen, O-N1x 3.593 -> 3.635. Still far outside
+coordination, still the nearest water to N1x, so ¶437's basis for putting it in
+the region at `dmattackmin_w` is unchanged.
+
+## `dmattack` gated and submitted
+
+    scan_dmattack
+      structure  protdft/qmmm_dmxtb8/QM_MM_optimized.pdb  (47997 atoms)
+      selectors  9 checked, every one resolved in that structure
+                   A:211:ND1 -> atom 3211      A:211:NE2 -> atom 3213
+                   A:171:OG  -> atom 2564      B:2:ZN    -> atom 3976
+      same_as    attack, read from this site file (not yet in config.yaml)
+                 10 keys compared, 4 differ: charge, monitor, pdb_file, qm_residues
+                 declared in `except`: all four
+
+    scan_dmattack  WRITTEN
+    Submitted batch job 34972965
+
+**The `same_as` is the WEAKER form here and that is correct, not a slip:** it
+reads the site file because **`attack` has never run in `CSR_dm`** - it is the WT
+arm's section and lives in `CSR_mich`'s `config.yaml`. Cross-arm `same_as` can
+only ever be template-deep. Where both sections share a run root (`dmxtb8`
+against `dmxtb`, ¶441) the gate says *"read from config.yaml"* and checks what
+actually ran; across arms it cannot, and the report says so plainly rather than
+pretending otherwise.
+
+**The translated monitor resolved**, `A:211:ND1` and `A:211:NE2` to distinct
+atoms 3211 and 3213, so the histidine-for-lysine substitution (¶441) is being
+watched on both nitrogens as intended.
+
+**Jobs 34970766 and 34972827 are not from this session** and were left alone.
+
+## A monitoring defect fixed mid-chain
+
+The previous firing reported a possible error in `dmxtb8` that turned out to be
+my own loose regex matching **OnDemand's HTML** (`data-download-error-title`)
+rather than job output: the guessed `slurm-34972658.out` path does not exist, and
+the returned page slipped past a bare `startsWith('<!DOCTYPE')` test. The guard is
+now `/^\s*<(!doctype|html)/i` plus a marker check, which is what caught it.
+**Worth keeping: the 200-OK-HTML trap bites the guard itself, not just the
+caller.**
+
+**Next: `dmattack`'s 16 points, then `dmattackmin`.** At ~310 s a point (¶441)
+that is roughly 1.4 h.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
