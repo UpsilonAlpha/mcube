@@ -32197,6 +32197,109 @@ unblocked and nothing is waiting on a decision.**
 
 **Nothing submitted.**
 
+**¶441 - THE MUTANT BARRIER ROUTE IS BUILT AND RUNNING. FIVE SECTIONS, ONE
+REGION CHANGE INSTEAD OF THE WT'S TWO, MONITOR ROWS TRANSLATED RATHER THAN
+COPIED BECAUSE WT `A:226:NZ` HAS NO COUNTERPART. `dmxtb8` IS JOB 34972658.**
+(2026-12-22)
+
+The user, 2026-12-22: *"build and run the route"*, then *"work autonomously until
+bunya access runs out"*.
+
+## The WT chain, read off the file rather than remembered
+
+    aspxtb       qmmm  *qmreg_michrk   (124)  actradius 0   md lastframe
+    aspxtb8      qmmm  *qmreg_michrk   (124)  actradius 8   aspxtb out
+    attack       scan  *qmreg_michrks  (129)                aspxtb8 out
+    attackmin    qmmm  *qmreg_michrks  (129)  actradius 8   scan_15
+    attackmin_w  qmmm  *qmreg_michrks_w(132)  actradius 8   attackmin out
+    ringopen_d   scan  *qmreg_michrks_w(132)                attackmin_w out
+
+**The WT changes region twice** - Ser186 joins at `attack`, `D:2550` at
+`attackmin_w`. **This mattered and I would have got it wrong from memory:** I had
+the chain as 129 throughout the attack half, when `aspxtb`/`aspxtb8` actually run
+**124** atoms without Ser186.
+
+## The route, mirroring it
+
+    dmxtb          qmmm  *qmreg_dm    (136)  actradius 0   md lastframe   DONE
+    dmxtb8         qmmm  *qmreg_dm    (136)  actradius 8   dmxtb out      RUNNING
+    dmattack       scan  *qmreg_dm    (136)                dmxtb8 out
+    dmattackmin    qmmm  *qmreg_dm    (136)  actradius 8   scan_15
+    dmattackmin_w  qmmm  *qmreg_dm_w  (139)  actradius 8   dmattackmin out
+    dmringopen_d   scan  *qmreg_dm_w  (139)                dmattackmin_w out
+
+**One region change, not two,** because `*qmreg_dm` already carries Ser186 as
+file `A:171` - which is exactly why ¶409 paired **129 with 136** and not 124 with
+136. The water still enters at the same point in the *mechanism*, immediately
+before the ring-opening grid, which is what the mirror has to preserve.
+
+**`dmxtb139` is deliberately NOT on this route.** It was ¶437's control and it
+did its job (¶439). Running the route from it instead would have made every
+waterless step differ from its WT counterpart by **region as well as by arm**,
+which is ¶323's "a comparison with a second variable changed decides nothing".
+
+**Verified locally before anything was pushed** - for all five, every differing
+key declared and nothing undeclared:
+
+    dmxtb8        vs dmxtb        8 keys   differ actradius, pdb_file
+    dmattack      vs attack      10 keys   differ charge, monitor, pdb_file, qm_residues
+    dmattackmin   vs dmxtb8       8 keys   differ pdb_file
+    dmattackmin_w vs dmattackmin  9 keys   differ monitor, pdb_file, qm_residues
+    dmringopen_d  vs ringopen_d  13 keys   differ charge, monitor, pdb_file, qm_residues
+
+and the chain of custody is a clean sequence, with `pdb_file` moving together
+with `qm_residues` at the one region change (¶317/¶336).
+
+**`dmattack` carries a `same_as` that `attack` itself does not have.** The WT's
+attack scan is ungated; its counterpart is checked against it.
+
+## The monitor rows are translated, and one of them cannot be
+
+Ours = file + 15 on chain A, so Asp92 -> `A:77`, Ser186 -> `A:171`, `D:2550` ->
+`D:3029`. But **WT `A:226:NZ` has no counterpart at all**: the mutant's 226 is a
+HISTIDINE. Its `NE2` coordinates Zn2 at 2.149-2.299 A (¶439), so the side chain
+is a metal ligand rather than the free ammonium the WT row was watching.
+
+**Both of its nitrogens are therefore tracked** - `ND1` as the free one standing
+in for NZ, `NE2` as the metal-bound one - so the mutation shows up as a
+difference instead of being forced into a single row that quietly means something
+else. Zn2 and the Zn1-Zn2 distance are tracked throughout, being the thing this
+arm exists to measure. **All 16 selectors were confirmed present in the mutant
+structure before submitting**, which is cheap insurance against discovering a bad
+atom name three chain steps later: `A:211` came back `HIS` with both `ND1` and
+`NE2`, as it should.
+
+## One matched-comparison caveat, recorded before it is discovered
+
+`dmattack` mirrors `attack`'s `end: 1.45` and `points: 16`, but the reactants sit
+at different attack distances - WT `aspxtb` OH...C4x **3.673 A**, mutant `dmxtb`
+**3.246** - so the **step size differs**, about 0.148 A against 0.112. That is a
+consequence of the enzymes differing rather than a setup choice, and a barrier
+height is a max-minus-min along the path and not a per-step quantity. Noted so
+the next reader does not read it as a defect.
+
+## Submitted
+
+Bunya pulled `7d27325..36a9c34`. Gate rc=0 from `CSR_dm`: structure 47,997 atoms,
+all five `equals` STATED including `actradius = 8`, restraints unset, and
+**`same_as dmxtb, read from config.yaml (qmmm_dmxtb)`, 8 keys, 2 differ, both
+declared**.
+
+    qmmm_dmxtb8   WRITTEN
+    Submitted batch job 34972658
+
+**Walls: 12 h for the 8 A geomopts, not `aspxtb8`'s 24.** ¶20 measures that class
+at 60-70 s/step, so 300 steps is ~5.8 h. The scans keep 24 h - `ringopen_d129`
+needed 8.25 h for the same grid size (¶433). **Job 34970766 is not from this
+session** and was left alone.
+
+**The chain is strictly sequential** - each step reads the previous one's
+`QM_MM_optimized.pdb` or `scan_15.pdb`, so nothing further can be gated, let alone
+submitted, until `dmxtb8` lands. At 8 A this is a **~3 h** job rather than the 8
+minutes the `actradius: 0` runs took.
+
+**Nothing else submitted.**
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
