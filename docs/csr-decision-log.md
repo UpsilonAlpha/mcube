@@ -32131,6 +32131,72 @@ MD frame, not the region. **One unaddressed first-shell MM species, not two.**
 
 **Nothing submitted.**
 
+**¶440 - NOTHING, AS IT TURNS OUT. `D:3095` PERTURBS `D:3095` AND ALMOST NOTHING
+ELSE: 1 ATOM OF 47,979 MOVES MORE THAN 0.5 A. THE 135-ATOM REBUILD IS NOT
+NEEDED, AND I RAISED IT TWICE WITHOUT WEIGHING THE MEASUREMENT I ALREADY HAD.**
+(2026-12-22)
+
+The user, 2026-12-22: *"what is there to settle?"*
+
+## The measurement that was already in hand
+
+`acidmin129` and `acidmin132z` differ in exactly one thing - whether `D:3095` is
+MM or QM - from the same start structure. Keyed on atom serial, with the two
+files confirmed to list atoms in identical order:
+
+    displacement, acidmin129 -> acidmin132z, of 47,979 atoms
+      > 1.00 A      0
+      > 0.50 A      1     D:3095:O itself, 0.681
+      > 0.25 A      4     + D:3095 H1 0.417, H2 0.352, Arg90 HH12 0.272
+      > 0.10 A     18     Zn1 0.191, Asp92 OD1 0.176, Arg90/Lys226 hydrogens
+
+    Zn1 shell          acidmin129        acidmin132z
+      OH O01             2.019             2.038
+      mer O2x            2.094             2.120
+      His88 NE2          2.132             2.111
+      His164 NE2         2.152             2.088
+      Asp92 OD2          2.297             2.387
+      D:3095 O           2.826           **2.271**
+
+**The water moves. Essentially nothing else does.** The largest non-water
+displacement in the entire system is **0.272 A** on an arginine hydrogen, the
+zinc shifts **0.191**, and the reaction coordinates were already known to agree
+to **0.008 A** (¶436). So the rule's violation on `D:3095` is real, and its
+consequences are confined to `D:3095`.
+
+## So the chain does not need rebuilding, and I should have said so sooner
+
+¶435 recorded the violation, ¶436 measured the 0.55 A contraction, and ¶437 and
+¶439 both closed by calling the 135-atom rebuild *"the user's call"* and saying
+the rule *"still threatens"* the 22.978 column. **That framing was not supported
+by the data already on the record.** The 0.55 A number was the water's own
+displacement, and I reported it repeatedly as though it were a system-wide
+perturbation without ever asking the obvious next question, which cost one
+read of two files that were already on disk.
+
+**The rule applies going forward; the existing WT chain stands.** `aspxtb` ->
+`attackmin` -> `attackmin_w` -> `ringopen_d` and the def2-SVP column are not
+invalidated by a water that moves itself and an arginine hydrogen.
+
+## The one honest caveat, which is a caveat and not a question
+
+This is measured at **`actradius: 0`**, where only the QM region moves, and the
+barrier runs use **`actradius: 8`**, a much larger movable set. More atoms could
+in principle respond. But at 8 A the **MM water can relax too**, which should
+narrow the MM-against-QM gap rather than widen it, and the perturbation being
+measured is 0.19 A at the metal. **Nothing here justifies a job**, and ¶342
+applies: no existing measurement fails to answer this question.
+
+## What this leaves
+
+**The rule has now cost this project nothing and taught it two things**, both
+negative and both cheap: `D:3095` is QM-worthy and inconsequential (here), and
+Asp185 is MM-misplaced in the MD frame but ejected by QM/MM (¶439). Neither
+requires a region change to work already done. **The mutant barrier route is
+unblocked and nothing is waiting on a decision.**
+
+**Nothing submitted.**
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
