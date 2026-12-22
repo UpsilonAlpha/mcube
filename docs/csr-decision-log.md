@@ -32528,6 +32528,116 @@ spectating - which would be a mechanism, not just a barrier height.
 
 **Jobs 34970766 is not from this session** and was left alone.
 
+**¶444 - THE NON-BRIDGED BASIN IS REAL: `dmattackmin` MOVED NOTHING. THE MUTANT'S
+TETRAHEDRAL INTERMEDIATE IS A **MONO-ZINC ALKOXIDE WITH Zn2 SPECTATING**. AND A
+GATE LIMIT FOUND THE HARD WAY - A CLEAN `same_as` DOES NOT IMPLY COMPARABLE
+ENERGIES, BECAUSE THE ACTIVE SET IS COMPUTED FROM THE STRUCTURE.** (2026-12-22)
+
+Job **34974066** converged in **29 steps**. `dmattackmin_w` submitted as job
+**34974302**.
+
+## ¶443's question, answered: the basin is a minimum
+
+                        scan_10 (peak)   scan_15 (in)   dmattackmin (out)
+    Zn1-Zn2                  4.252          5.201          **5.199**
+    Zn1-O01                  1.916          2.086            2.086
+    Zn2-O01   BRIDGE?        2.396          3.592            3.594
+    O01-C4x   BOND           2.031          1.450            1.450
+    C4x-N1x                  1.429          1.489            1.488
+    Zn1-O2x (mer)            3.039          2.070            2.069
+    Zn2-O4x (mer)            2.238          1.959            1.958
+    Zn2-N1x                  2.922          3.651            3.658
+    His226 NE2-Zn2           2.165          1.970            1.971
+    Asp92 OD1-Zn2            2.033          2.148            2.146
+
+**Twenty-nine steps of unconstrained optimisation moved every one of these by
+less than 0.01 A.** With the constraint released - the gate confirmed
+`restraints`, `opt_constraints` and `constraints` all unset - the geometry stayed
+exactly where the scan left it. So the post-cusp basin ¶443 flagged is a **true
+minimum**, not an artefact of the 1.45 A constraint, and the tail of the attack
+scan is not suspect.
+
+**The mutant's tetrahedral intermediate, stated as a structure:**
+
+- the nucleophile's C-O bond is **formed**, 1.450 A
+- the alkoxide sits on **Zn1 alone**, 2.086 A, with **Zn2 3.594 A away** - no
+  bridge
+- the metals are **5.199 A apart**, up from 3.947 in the reactant
+- the amide is lengthened but intact, **1.488 A** (from 1.367)
+- **Zn2 has swapped jobs**: it now holds the substrate carboxylate (O4x 1.958,
+  in from 2.285) and His226 tightens onto it (NE2 1.971, in from 2.117)
+
+So the second metal does not follow the nucleophile - it stays behind on the
+carboxylate end while Zn1 carries the alkoxide. **And it is NOT stabilising the
+leaving nitrogen at this stage**: Zn2-N1x goes 2.922 at the peak to **3.658** in
+the intermediate, i.e. it recedes. That bears directly on the live rival
+`the-metal-can-both-carry-the-nucleophile-and-stabilise-the-leaving-nitrogen`
+(open since ¶283), and it bears against it for this arm at this step. Whether
+Zn2 returns to N1x once the ring opens is what `dmringopen_d` will show, and its
+monitor has a `B:2:ZN / C:1:N1x` row for exactly this.
+
+## THE GATE LIMIT, WHICH I NEARLY WALKED INTO
+
+I was about to quote the relaxed intermediate as **2.63 kcal/mol** above the
+reactant, from `-458.97886` against `dmxtb8`'s `-458.98305`. **That number is not
+available**, and checking rather than assuming is the only reason it is not in
+this entry:
+
+    dmxtb8        active = 446   QM = 136
+    dmattack      active = 446   QM = 136
+    dmattackmin   active = 452   QM = 136     <- six MORE
+
+The six extra atoms are a **strict superset** - nothing dropped. **The metals
+separating by ~1.25 A moved the 8 A sphere around `B:1:ZN` over six atoms that
+were outside it before.** Same `actradius`, same origin, same QM region,
+different movable set. ¶207 in ¶318's costume once more, and the energies may not
+be differenced.
+
+**The new part, and it is a real limit worth stating plainly: `same_as` passing
+does not imply comparable energies.** The gate reported *"8 keys compared, 1
+differ: pdb_file"* and was entirely correct - every stated input matches. But
+**the active set is not a stated input; it is computed from `actradius` plus the
+structure.** So two sections can be identical in configuration and still sit on
+different surfaces whenever the geometry has moved enough to change what falls
+inside the sphere. No `require` block can catch this, because there is nothing in
+the config to compare.
+
+**What this does NOT touch:** `dmattack` ran 446 throughout, the same set as the
+`dmxtb8` structure it started from, so **¶443's profile (0 -> 18.46 -> 6.38) is
+internally consistent and stands.** The incomparability is only between the
+relaxed minimum and the scan.
+
+**And the same trap sits in the WT chain**, where `attackmin` follows `aspxtb8`
+across a geometry change at the same `actradius: 8`. Not chased here - it would
+need the WT's `active_atoms_used` files read and compared, and nothing currently
+quoted depends on it - but **any future statement that differences a WT geomopt
+against a WT scan has to check this first.**
+
+## `dmattackmin_w` gated and submitted
+
+    qmmm_dmattackmin_w
+      structure  protdft/qmmm_dmattackmin/QM_MM_optimized.pdb  (47997 atoms)
+      selectors  2 checked, every one resolved
+                   C:1:N1x -> atom 3983      D:3029:O -> atom 13114
+      equals     charge = 3, rigid_water = False, skip_equilibrate = True,
+                 skip_optimize = False, actradius = 8 - all hold (STATED)
+      same_as    dmattackmin, read from config.yaml (qmmm_dmattackmin)
+                 9 keys compared, 3 differ: monitor, pdb_file, qm_residues
+                 declared in `except`: all three
+
+    qmmm_dmattackmin_w  WRITTEN
+    Submitted batch job 34974302
+
+This is the step where **the water enters the QM region** (¶437), 136 -> 139,
+charge still +3. Note `D:3029` is currently **3.976 A from N1x** in the
+intermediate, having drifted out from 3.635 in the reactant - still the nearest
+water, but it is not pre-positioned for the proton transfer the way the WT's
+`D:2550` was at 3.158. **Whether it comes back in as the ring opens is now an
+open question rather than an assumption**, and `dmringopen_d`'s
+`D:3029:H1 / C:1:N1x` row is what will answer it.
+
+**Job 34970766 is not from this session** and was left alone.
+
 ## Resources (see `running-on-bunya.md`)
 
 **¶20 – Job resources.**
